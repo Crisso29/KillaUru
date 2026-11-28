@@ -30,8 +30,10 @@ internal sealed class EscenarioProcesamiento
     internal EscenarioProcesamiento(bool commitFalla = false)
     {
         _transaccion.AlConfirmar(Arg.Do<Func<Task>>(_alConfirmar.Add));
+        // Solo responde con reprocesable = true (F3): procesar un reporte tiene su copia en recepción.
+        // Si el caso de uso pidiera false, el doble no respondería y todas las pruebas de procesamiento fallarían.
         _transaccion.EjecutarAsync(Arg.Any<IReadOnlyCollection<long>>(), Arg.Any<Guid?>(), Arg.Any<Guid?>(),
-                Arg.Any<Func<Task<ResultadoProceso>>>(), Arg.Any<CancellationToken>())
+                Arg.Any<Func<Task<ResultadoProceso>>>(), true, Arg.Any<CancellationToken>())
             .Returns(async llamada =>
             {
                 var resultado = await llamada.Arg<Func<Task<ResultadoProceso>>>()();

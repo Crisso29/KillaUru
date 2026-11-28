@@ -327,7 +327,9 @@ flowchart LR
 | 4. Recuperación | Barredor cada 60 s y al arrancar | EQ-09 |
 | 5. Idempotencia | Llave primaria `evento_id` en las dos tablas | DA-02 |
 
-**Capacidad estimada:** un evento cuesta ~5 consultas indexadas (~5–15 ms). Con 4 trabajadores son ≥ 250 eventos por segundo. El pico de RNF-03 (300 clientes × 500 eventos en 10 min) es de ~250 eventos por segundo, así que la cola se mantiene por debajo del límite de 30 s de RNF-23. Si no alcanza en la prueba de carga (k6 fuera de la VM contra el entorno de pruebas R-11, con límites de CPU y memoria; VM A1 de 4 OCPU / 24 GB), se suben los trabajadores por configuración.
+**Capacidad estimada:** un evento cuesta ~5 consultas indexadas (~5–15 ms). Con 4 trabajadores son ≥ 250 eventos por segundo. El pico de RNF-03 (300 clientes × 500 eventos en 10 min) es de ~250 eventos por segundo, así que la cola se mantiene por debajo del límite de 30 s de RNF-23. Si no alcanza en la prueba de carga (k6 fuera de la VM contra el entorno de pruebas R-11, con límites de CPU y memoria), se suben los trabajadores por configuración.
+
+**Capacidad medida (2026-11-28, `killauru-local` imitando la VM real de 1 OCPU / 6 GB):** ~10 idas y vueltas por evento (no 5) y 1 trabajador. Procesamiento: 113 eventos/s al empezar y **166 eventos/s** tras marcar el lote en una instrucción (005/T042) y confirmar cada reporte sin esperar al disco (004/T060). Subir trabajadores **empeora** con un solo núcleo (evidencia del 2026-11-22). 10 000 conductores reales generan unos 44 eventos/s (16 por hora cada uno, sección 3.6). Evidencia: `docs/seguimiento/evidencias/carga/2026-11-28-local-etapa1/README.md`.
 
 ## 6. Código de referencia (backend)
 

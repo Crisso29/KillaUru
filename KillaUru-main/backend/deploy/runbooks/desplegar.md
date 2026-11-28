@@ -7,7 +7,7 @@ completar las puertas de [preparación de la versión](../../../docs/guias/cierr
 Los comandos siguientes se ejecutan desde `/opt/killauru/KillaUru-main/backend/deploy`
 con un checkout del SHA que se va a desplegar.
 
-1. VM Oracle A1 (4 OCPU / 24 GB, arm64, Santiago) con Docker y el repositorio en `/opt/killauru`.
+1. VM Oracle A1 (1 OCPU / 6 GB, arm64, Santiago; R-04) con Docker y el repositorio en `/opt/killauru`.
 2. Copiar `deploy/.env.example` a `deploy/.env` y llenar los secretos (ver `secretos.md`). Nunca subir `.env`.
 3. Construir las imágenes locales: `docker compose build postgres backup`.
 4. Levantar solo la base: `docker compose up -d postgres`.

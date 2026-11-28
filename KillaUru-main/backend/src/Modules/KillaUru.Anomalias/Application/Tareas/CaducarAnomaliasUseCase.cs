@@ -14,7 +14,7 @@ internal sealed class CaducarAnomaliasUseCase(ICaducidadRepository caducidad, IT
     internal async Task EjecutarAsync(CancellationToken ct)
     {
         int caducadas;
-        do caducadas = await transaccion.EjecutarAsync([], null, null, () => CaducarLoteAsync(ct), ct);
+        do caducadas = await transaccion.EjecutarAsync([], null, null, () => CaducarLoteAsync(ct), reprocesable: false, ct);
         while (LoteMantenimiento.QuedanPendientes(caducadas));
         metricas.RegistrarTareaCorrecta("caducidad");
     }

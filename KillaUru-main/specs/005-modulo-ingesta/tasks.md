@@ -104,6 +104,8 @@ description: "Tareas del módulo Ingesta"
 
 - [x] T041 Procesamiento al menos tan rápido como la llegada en el pico de RNF-03 (~250 eventos/s; retraso de cola p95 ≤ 30 s, RNF-23). Primero medir el historial de 15 días por evento (`ProcesarReporteUseCase.cs:58`) y el commit aparte de `MarcarAsync` (`ProcesarLoteUseCase.cs:36`); el cambio a una transacción por lote necesita ADR. Detalle y evidencia en `docs/seguimiento/deuda-tecnica.md` DT-01 · (RNF-23; relacionada con 004/T053) _(implementado 2026-11-24: Fix A `MarcarLoteAsync` 1 commit WAL/lote + Fix B proyección slim 5 campos; 1182 pruebas, 9 nuevas unidad Ingesta)_
 
+- [x] T042 Marcar el lote con UNA instrucción (`UPDATE … FROM unnest(@ids, @estados, @motivos)`) en vez de un `UPDATE` por evento (etapa 1 de escala, F4, 2026-11-28). Solo escribe `estado` y `motivo`; los datos del sensor no se tocan y las reglas (confidence ≥ 0,75, vía, velocidad…) siguen decidiendo antes. Primero se fijó el contrato con PostgreSQL real (5 casos, en verde con el código anterior y con el nuevo; 4 mutaciones detectadas) — `tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/MarcarLoteRepositorioTests.cs`. Medido con 1 núcleo: 113 → 117 eventos/s (mejora pequeña: el costo mayor es el commit por evento de Anomalías, F3) · (FR-013, FR-014, R-015; DT-01)
+
 ## Dependencies & Execution Order
 
 Phase 1 → Phase 2 → US1 → US3 → US2 → (US4, US5 en paralelo) → Polish. US1 y US3 pueden avanzar con dobles de `IAnomaliasService` antes de que 004 termine su US2; T024, T027 y T035 necesitan Anomalías real; T035 necesita los scripts de carga de 001.

@@ -64,7 +64,7 @@ public sealed class TareasProgramadasTests
     private static ServiceProvider Servicios(TimeProvider reloj, IMetricas metricas)
     {
         var transaccion = Substitute.For<ITransaccionAnomalias>();
-        transaccion.EjecutarAsync(Arg.Any<IReadOnlyCollection<long>>(), null, null, Arg.Any<Func<Task<int>>>(), Arg.Any<CancellationToken>())
+        transaccion.EjecutarAsync(Arg.Any<IReadOnlyCollection<long>>(), null, null, Arg.Any<Func<Task<int>>>(), false, Arg.Any<CancellationToken>())
             .Returns(llamada => llamada.Arg<Func<Task<int>>>()());
         var caducidad = Substitute.For<ICaducidadRepository>();
         caducidad.CaducarAsync(Arg.Any<DateTimeOffset>(), Arg.Any<CancellationToken>()).Returns(Array.Empty<AnomaliaCambiada>());

@@ -188,6 +188,7 @@ description: "Tareas de la plataforma base del backend"
 ## Entregables del sprint 2 (2026-11-23)
 
 - [x] T085 Colección de Postman de la API (`backend/tests/postman/`): generada desde los contratos 001–007, recorrido del conductor y los 16 endpoints de administrador protegidos (401/403); `test_coleccion.py` en CI y corrida con Newman contra `killauru-local`
+- [x] T086 El despliegue cabe en la VM real de 1 OCPU / 6 GB (R-04 actualizado 2026-11-28; Oracle redujo su capa gratuita): el compose de producción pedía 4,5 CPU y 13,75 GB y no habría arrancado. Ahora API y BD con `cpus: 1.0` / 2 GB, `shared_buffers=512MB`, auxiliares reducidos (5 GB en total); pruebas con los mismos límites (en VM A1 temporal, R-11); local fija API y BD al mismo núcleo — `tests/KillaUru.Arquitectura.Tests/RecursosVmProduccionTests.cs` (3 casos, en rojo antes del cambio) · evidencia `docs/seguimiento/evidencias/carga/2026-11-28-local-etapa1/` · (R-04, R-11; D11)
   **Hecha 2026-11-23:** 62 peticiones y 281 comprobaciones, 0 fallas. Al correrla encontró 3 defectos de la API, corregidos con su prueba: el mapa devolvía JSON inválido con 2+ anomalías en una celda (006), los errores del mapa y de la exportación salían como GeoJSON y no como `problem+json` (006, 004), y el correo reintentaba errores 4xx definitivos (+2 s por registro, 003) — [evidencia](../../docs/seguimiento/evidencias/pruebas/2026-11-23-postman/README.md).
 
 ## Dependencies & Execution Order

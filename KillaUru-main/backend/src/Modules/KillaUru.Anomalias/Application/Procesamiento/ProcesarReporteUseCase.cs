@@ -19,7 +19,7 @@ internal sealed class ProcesarReporteUseCase(IAnomaliaRepository anomalias, IRep
             var (reporte, motivo) = MapearReporte.Desde(evento, contexto);
             var celdasABloquear = reporte is null ? [] : CeldasDelRadio(reporte);
             return await transaccion.EjecutarAsync(celdasABloquear, evento.EventoId, evento.Seudonimo,
-                () => ProcesarAsync(evento.EventoId, reporte, motivo, contexto, ct), ct);
+                () => ProcesarAsync(evento.EventoId, reporte, motivo, contexto, ct), reprocesable: true, ct);
         }
         // Se mide siempre, también si el commit falla: el p95 debe incluir los casos lentos (FR-031).
         finally { metricas.RegistrarDuracionProceso(reloj.GetElapsedTime(inicio)); }

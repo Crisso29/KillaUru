@@ -1,0 +1,50 @@
+# Etapa 1 de escala: mapa y procesamiento · local · 2026-11-28
+
+> Evidencia de rendimiento (RNF-01, RNF-23; AC-06). [Evidencias](../../README.md) · [Estado del proyecto](../../../estado-implementacion.md) · [Pruebas de carga](../../../../../backend/tests/carga/README.md)
+
+| Campo | Valor |
+|---|---|
+| Objetivo | Saber cuánto aguanta la VM real y optimizar sin cambiar la arquitectura (etapa 1 de 3) |
+| VM real | Oracle A1 de **1 OCPU / 6 GB** (R-04 actualizado este día: Oracle redujo su capa gratuita en 2026) |
+| Entorno | `killauru-local`: API y PostgreSQL fijadas al **mismo núcleo** (`cpuset`), 2 GB cada una, `shared_buffers=512MB`. Antes de este día tenía 1,25 + 0,75 CPU (2 núcleos) |
+| Datos | Base con lo acumulado por corridas anteriores (~166 000 reportes, 3 648 anomalías activas, 848 en el tramo demo) |
+| Máquina | PC del autor, k6 v2.0.0-rc1 en la **misma máquina**: los números sirven para comparar antes y después, no como medida de producción |
+| Scripts | `backend/tests/carga/mapa-solo.k6.js` (mapa) y `progresiva-2000.k6.js` con `ESCALONES=600 SUBIDA_S=10 MANTENER_S=30` (ráfaga de lotes) |
+
+## Qué se encontró
+
+1. **El mapa era el que tumbaba la API.** Cada consulta anónima arma un GeoJSON de ~300 KB. Con 600 usuarios
+   (ráfaga de 1 200 en 2 núcleos, [`rafaga-1200-dos-nucleos-antes.txt`](rafaga-1200-dos-nucleos-antes.txt)) se descargaron
+   1,4 GB en 2 minutos, el mapa llegó a p95 6,45 s y arrastró a los lotes (p95 3,7 s).
+2. **Causa principal: `CorredorMapa` se creaba en cada petición** y volvía a clasificar miles de celdas contra el
+   polígono demo (~5 ms de CPU por consulta), aunque su comentario decía «una vez». Arreglo: 006/T033.
+3. **El procesamiento esperaba al disco en cada reporte** y marcaba el lote con 50 instrucciones. Arreglos: 005/T042 y 004/T060.
+4. **El compose de producción no cabía en la VM real** (pedía 4,5 CPU y 13,75 GB). Arreglo y prueba: `RecursosVmProduccionTests`.
+
+## Mapa (`mapa-solo.k6.js`, 50 usuarios sin pausa, 30 s)
+
+| Caso | Al empezar (2 núcleos) | Con T033 (2 núcleos) | Con T033 (1 núcleo) |
+|---|---:|---:|---:|
+| Respuesta completa | 115 consultas/s, p95 583 ms | 236 consultas/s, p95 300 ms | **374 consultas/s, p95 217 ms** |
+| `304` (el mapa no cambió) | 208 consultas/s, p95 376 ms | 1 186–1 863 consultas/s | **1 051 consultas/s, p95 93 ms** |
+
+Con un núcleo rinde más que con 1,25. No se midió la causa; la hipótesis es que .NET usa un recolector de memoria
+más liviano con un solo núcleo. La variación del `304` entre corridas se debe a que k6 comparte la máquina.
+
+## Procesamiento (ráfaga de lotes, luego se mide el vaciado de la cola durante ~60 s)
+
+| Momento | Eventos procesados por segundo | Archivo de k6 |
+|---|---:|---|
+| Inicio, 1 núcleo | 113 | [`rafaga-600-un-nucleo-inicio.txt`](rafaga-600-un-nucleo-inicio.txt) |
+| + marcar el lote con una instrucción (005/T042) | 117 (dentro del ruido) | [`rafaga-600-un-nucleo-T042.txt`](rafaga-600-un-nucleo-T042.txt) |
+| + confirmar cada reporte sin esperar al disco (004/T060) | **166** | [`rafaga-600-un-nucleo-T060.txt`](rafaga-600-un-nucleo-T060.txt) |
+
+En las tres ráfagas: 0 errores 5xx y 0 respuestas 503. El vaciado se midió contando
+`ingesta.evento_recibido` con `estado = 0` cada ~10 s.
+
+## Lectura
+
+- 10 000 conductores reales generan unos **44 eventos/s** (16 por hora cada uno, diseño §3.6): la VM de 1 núcleo
+  procesa hoy casi 4 veces eso. Las ráfagas al recuperar señal se absorben con la cola y el 503 con `Retry-After` (DA-05).
+- **Pendiente** en la etapa 1: el mapa en frío (primera consulta ~0,8 s), un k6 que imite a la app (reintentos,
+  `ETag`, velocidad creíble) y repetir en una VM A1 temporal con k6 fuera de ella (R-11).

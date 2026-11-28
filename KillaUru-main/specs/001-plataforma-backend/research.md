@@ -78,7 +78,7 @@ Cada decisión indica de qué documento sale. Las marcadas **«Decisión de dise
 
 ## R-012 · Entorno de pruebas (R-11, D11)
 
-- **Decision**: `docker-compose.pruebas.yml` con nombre de proyecto `killauru-pruebas`, otra BD en un **volumen aparte**, otros puertos, sin `cloudflared` público, con `db/semillas/` sintéticas, `ASPNETCORE_ENVIRONMENT=Pruebas` (`appsettings.Pruebas.json` con límites de tasa altos) y límites `cpus: 2` y `mem_limit: 6g` para API + BD de pruebas. Admite simulacros **y pruebas de carga**, en horario de poco tráfico. Se levanta solo para eso y se apaga al terminar. La VM es una A1 de 4 OCPU / 24 GB (Always Free) y producción también tiene límites por contenedor.
+- **Decision**: `docker-compose.pruebas.yml` con nombre de proyecto `killauru-pruebas`, otra BD en un **volumen aparte**, otros puertos, sin `cloudflared` público, con `db/semillas/` sintéticas, `ASPNETCORE_ENVIRONMENT=Pruebas` (`appsettings.Pruebas.json` con límites de tasa altos) y los mismos límites que producción (API y BD con `cpus: 1.0` y `mem_limit: 2g`). Admite simulacros **y pruebas de carga**, en horario de poco tráfico. Se levanta solo para eso y se apaga al terminar. Desde el 2026-11-28 la VM es una A1 de 1 OCPU / 6 GB (R-04) y el compose de pruebas no cabe junto a producción: se levanta en una VM A1 temporal (R-11).
 - **Rationale**: R-11 (no restar recursos a producción) y OPS-21/QA-04 (k6 en la misma VM competiría con producción).
 
 ## R-013 · CI/CD con GitHub Actions (D10)

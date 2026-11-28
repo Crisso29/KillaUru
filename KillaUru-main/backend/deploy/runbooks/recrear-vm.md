@@ -2,7 +2,7 @@
 
 Para cuando Oracle recupera la instancia o la VM se pierde (RS-01).
 
-1. Crear una VM A1 Always Free (4 OCPU / 24 GB, Ubuntu LTS arm64) en Santiago.
+1. Crear una VM A1 Always Free (1 OCPU / 6 GB, Ubuntu LTS arm64; R-04) en Santiago.
 2. Instalar Docker y `cloudflared`; **no** abrir puertos en la lista de seguridad (todo entra por el túnel).
 3. Clonar el repositorio en `/opt/killauru`.
 4. Recuperar los secretos de su copia cifrada fuera de la VM (`secretos.md`) y escribir `deploy/.env`.

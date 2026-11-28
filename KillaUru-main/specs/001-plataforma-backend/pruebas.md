@@ -126,6 +126,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 - [ChequeoDeSaludPostgresTests.cs](../../backend/tests/KillaUru.Arquitectura.Tests/ChequeoDeSaludPostgresTests.cs) — todo compose chequea PostgreSQL por TCP (DT-03, T083)
 - [LegibilidadTests.cs](../../backend/tests/KillaUru.Arquitectura.Tests/LegibilidadTests.cs)
 - [LimiteDeLineasTests.cs](../../backend/tests/KillaUru.Arquitectura.Tests/LimiteDeLineasTests.cs)
+- [RecursosVmProduccionTests.cs](../../backend/tests/KillaUru.Arquitectura.Tests/RecursosVmProduccionTests.cs) — el compose de producción cabe en la VM de 1 OCPU / 6 GB y local la imita (T086, 2026-11-28)
 - [PoolDeConexionesTests.cs](../../backend/tests/KillaUru.Arquitectura.Tests/PoolDeConexionesTests.cs) — tope de 30 conexiones en cada cadena (§3.7)
 - [ReglasAnomaliasTests.cs](../../backend/tests/KillaUru.Arquitectura.Tests/ReglasAnomaliasTests.cs)
 - [ReglasDeCapasTests.cs](../../backend/tests/KillaUru.Arquitectura.Tests/ReglasDeCapasTests.cs)

@@ -18,7 +18,7 @@ internal sealed class ModerarAnomaliaUseCase(IAnomaliaRepository anomalias, IDet
         // Primera lectura sin bloqueo, solo para saber qué celda bloquear.
         var previa = await anomalias.ObtenerAsync(id, ct);
         if (previa is null) return new(null, "no_encontrado");
-        return await transaccion.EjecutarAsync([previa.Celda.Id], null, null, () => AplicarAsync(id, comando.Accion.Value, actor, ct), ct);
+        return await transaccion.EjecutarAsync([previa.Celda.Id], null, null, () => AplicarAsync(id, comando.Accion.Value, actor, ct), reprocesable: false, ct);
     }
 
     /// <summary>

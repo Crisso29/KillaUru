@@ -7,10 +7,16 @@ namespace KillaUru.Mapa.Application;
 /// Resuelve la consulta de mapa por celdas: ETag, 304 y ensamblado de bytes pre-serializados.
 /// FR-006, FR-007, FR-008, FR-009; diseño-interno §4.
 /// </summary>
+/// <remarks>
+/// El cuerpo armado se reutiliza mientras el ETag sea el mismo. Su <c>generadoUtc</c> es la hora en que se armó:
+/// sigue siendo exacto (con el mismo ETag nada cambió desde entonces) y, usado como próximo <c>updatedSince</c>,
+/// una hora algo anterior solo puede traer cambios de más, nunca de menos (FR-013).
+/// </remarks>
 internal sealed class ConsultarPorCeldasUseCase(
     CorredorMapa corredor,
     IFuenteCeldas fuente,
     CalculadorETag etag,
+    IRespuestasMapa respuestas,
     IMetricasMapa metricas,
     TimeProvider reloj)
 {
@@ -27,11 +33,15 @@ internal sealed class ConsultarPorCeldasUseCase(
             metricas.RegistrarCache("no_modificado");
             return new ResultadoMapaNoModificado(etagActual);
         }
-        var fragmentos = await LeerFragmentosAsync(celdasOrdenadas, alcance, ct);
-        var generadoUtc = reloj.GetUtcNow();
-        var cuerpo = SerializadorGeoJson.EnsamblarColeccion(fragmentos, generadoUtc);
+        var cuerpo = await respuestas.ObtenerOArmarAsync(etagActual, () => ArmarAsync(celdasOrdenadas, alcance, ct));
         metricas.RegistrarCache("acierto");
         return new ResultadoMapaContenido(cuerpo, etagActual, Publico: alcance == Alcance.Anonimo);
+    }
+
+    private async Task<byte[]> ArmarAsync(List<long> celdasOrdenadas, Alcance alcance, CancellationToken ct)
+    {
+        var fragmentos = await LeerFragmentosAsync(celdasOrdenadas, alcance, ct);
+        return SerializadorGeoJson.EnsamblarColeccion(fragmentos, reloj.GetUtcNow());
     }
 
     private async Task<List<byte[]>> LeerFragmentosAsync(List<long> celdasOrdenadas, Alcance alcance, CancellationToken ct)
@@ -43,6 +53,5 @@ internal sealed class ConsultarPorCeldasUseCase(
             if (bytes.Length > 0) fragmentos.Add(bytes);
         }
         return fragmentos;
-
     }
 }

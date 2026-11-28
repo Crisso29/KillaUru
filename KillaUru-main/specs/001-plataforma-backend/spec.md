@@ -212,7 +212,7 @@ Como autor, quiero pruebas de carga combinada, picos, estrés, resistencia y cao
 - **FR-003**: Las migraciones MUST aplicarse en dos fases (agregar primero, borrar en un despliegue posterior) para que la versión anterior funcione con el esquema nuevo. *(RNF-18)*
 - **FR-004**: El sistema MUST crear un esquema por módulo (`identidad`, `ingesta`, `anomalias`, `auditoria`, `dashboard`), sin llaves foráneas entre esquemas (comprobado por prueba). *(ADR-012; T-BD-CHK)*
 - **FR-005**: El sistema MUST volver a la versión anterior en < 5 min desplegando la etiqueta anterior (`desplegar.sh <sha-anterior>`). *(RNF-18; D10)*
-- **FR-006**: El sistema MUST ofrecer un entorno de pruebas aislado (otra BD en un volumen aparte, otros puertos, datos sintéticos) que se levanta solo para simulacros y pruebas de carga en la misma VM, con límites por contenedor (`cpus: 2`, `mem_limit: 6g` para API + BD de pruebas) y `ApiOptions` de pruebas con límites de tasa altos; la VM es una A1 de 4 OCPU / 24 GB (Always Free), con límites por contenedor también en producción. *(R-11; D11)*
+- **FR-006**: El sistema MUST ofrecer un entorno de pruebas aislado (otra BD en un volumen aparte, otros puertos, datos sintéticos) que se levanta solo para simulacros y pruebas de carga en la misma VM, con los mismos límites por contenedor que producción (API y BD con `cpus: 1.0` y `mem_limit: 2g`) y `ApiOptions` de pruebas con límites de tasa altos; la VM es una A1 de 1 OCPU / 6 GB (Always Free, R-04), con límites por contenedor también en producción; como el compose de pruebas no cabe junto a producción, se levanta en una VM A1 temporal (R-11). *(R-11; D11)*
 - **FR-007**: El sistema MUST leer los secretos del inventario de RNF-34 desde variables de entorno fuera del repositorio (incluidos `KU_PG_SUPERUSUARIO` y, como secretos de GitHub, `KU_CF_ACCESS_CLIENT_ID`, `KU_CF_ACCESS_CLIENT_SECRET` y `KU_DEPLOY_SSH_KEY`), y documentar su copia cifrada fuera de la VM y su rotación. *(RNF-34; D10, T-BD01)*
 
 **B. Seguridad común**
@@ -323,7 +323,7 @@ Como autor, quiero pruebas de carga combinada, picos, estrés, resistencia y cao
 
 ## Assumptions
 
-- Hay una VM Oracle Cloud ARM Always Free A1 de 4 OCPU / 24 GB en Santiago y una cuenta de Cloudflare con `killauru.pe` (R-04, R-05; D11).
+- Hay una VM Oracle Cloud ARM Always Free A1 de 1 OCPU / 6 GB en Santiago y una cuenta de Cloudflare con `killauru.pe` (R-04, R-05; D11).
 - La imagen PostGIS arm64 se verifica antes de fijar el *compose* (RS-02; `research.md` R-008).
 - Grafana Cloud sin tarjeta y UptimeRobot con su página pública gratuita (RNF-32, RS-03).
 - El repositorio está en GitHub; GitHub Actions, GHCR y Cloudflare Access (plan gratuito) alcanzan para el CI/CD (D10).

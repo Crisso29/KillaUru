@@ -13,7 +13,7 @@ internal interface IPendientesRepositorio
     Task<int> ContarEnLaHoraAsync(Guid seudonimo, DateTimeOffset inicioHora, CancellationToken ct);
 
     /// <summary>
-    /// Actualiza todos los eventos del lote en un único commit (ADR-005 punto 4, optimización DT-01).
+    /// Actualiza estado y motivo de todos los eventos del lote en una sola instrucción y un solo commit (ADR-005 punto 4; DT-01, F4).
     /// Los eventos con fallo de procesamiento no deben incluirse: quedan Recibido para el barredor (R-015).
     /// No hace nada si la lista está vacía.
     /// </summary>

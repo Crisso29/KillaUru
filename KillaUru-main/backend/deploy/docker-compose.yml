@@ -1,4 +1,6 @@
-# Producción en la VM Oracle A1 (4 OCPU / 24 GB, arm64). Un comando: `docker compose up -d` (HU-16, RNF-17).
+# Producción en la VM Oracle A1 (1 OCPU / 6 GB, arm64; R-04 actualizado 2026-11-28). Un comando: `docker compose up -d` (HU-16, RNF-17).
+# Todos los servicios comparten el único núcleo: `cpus` es un techo por servicio (Docker no acepta más que los
+# núcleos de la máquina), no una reserva. La memoria suma 5 GB y deja 1 GB al sistema (RecursosVmProduccionTests).
 # Sin puertos publicados: todo el tráfico entra por el túnel de Cloudflare (ADR-010).
 name: killauru
 
@@ -23,13 +25,16 @@ services:
       Identidad__CorreoApiKey: ${KU_CORREO_API_KEY:?}
       Api__Telemetria__OtlpEndpoint: ${KU_GRAFANA_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_HEADERS: "Authorization=Basic ${KU_GRAFANA_OTLP_TOKEN:-}"
-    cpus: "2.0"
-    mem_limit: 4g
+    cpus: "1.0"
+    mem_limit: 2g
 
   postgres:
     <<: *comun
     build: ./postgres
     image: killauru-postgres:17-postgis
+    # shared_buffers ≈ 25 % de su memoria (el valor por defecto, 128 MB, obliga a releer del disco los índices
+    # del mapa y de la ingesta); effective_cache_size le dice al planificador cuánto cachea además el sistema.
+    command: postgres -c shared_buffers=512MB -c effective_cache_size=1536MB
     environment:
       POSTGRES_DB: killauru
       POSTGRES_PASSWORD: ${KU_PG_SUPERUSUARIO:?}
@@ -40,8 +45,8 @@ services:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d killauru"]
       interval: 10s
       retries: 6
-    cpus: "1.5"
-    mem_limit: 8g
+    cpus: "1.0"
+    mem_limit: 2g
 
   cloudflared:
     <<: *comun
@@ -50,7 +55,7 @@ services:
     networks:
       interna: { ipv4_address: 172.30.0.10 }   # Api:RedTunel = 172.30.0.0/24 confía solo en esta red
     cpus: "0.25"
-    mem_limit: 256m
+    mem_limit: 128m
 
   backup:
     <<: *comun
@@ -62,7 +67,7 @@ services:
       - ../db:/killauru/db:ro
       - metricas-backup:/metricas
     cpus: "0.5"
-    mem_limit: 1g
+    mem_limit: 512m
 
   migrador:   # solo se usa con `docker compose run --rm migrador` desde desplegar.sh
     <<: *comun
@@ -89,7 +94,7 @@ services:
       - /:/host/root:ro
       - metricas-backup:/metricas:ro
     cpus: "0.25"
-    mem_limit: 512m
+    mem_limit: 384m
 
 volumes:
   pgdata: {}

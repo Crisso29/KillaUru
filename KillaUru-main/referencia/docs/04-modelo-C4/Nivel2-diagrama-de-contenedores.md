@@ -119,7 +119,7 @@ flowchart TB
 
 | Nodo | Contenido | Notas |
 |---|---|---|
-| **VM Oracle Cloud ARM (Always Free, Santiago)** | `docker compose` de producción: `api`, `postgres` (volumen persistente), `cloudflared`, `backup`, `alloy` (imagen oficial `grafana/alloy`, fija por versión); `restart: unless-stopped`, `healthcheck`, límites por contenedor y rotación de logs (`json-file`, `max-size: 10m`, `max-file: 3`). VM A1 de 4 OCPU / 24 GB | Sin puertos abiertos: todo entra por el Tunnel (ADR-010) |
+| **VM Oracle Cloud ARM (Always Free, Santiago)** | `docker compose` de producción: `api`, `postgres` (volumen persistente), `cloudflared`, `backup`, `alloy` (imagen oficial `grafana/alloy`, fija por versión); `restart: unless-stopped`, `healthcheck`, límites por contenedor y rotación de logs (`json-file`, `max-size: 10m`, `max-file: 3`). VM A1 de 1 OCPU / 6 GB (R-04) | Sin puertos abiertos: todo entra por el Tunnel (ADR-010) |
 | Misma VM, bajo demanda | `docker compose` de pruebas («killauru-pruebas»): BD propia, volumen aparte y datos sintéticos, con límites (`cpus: 2`, `mem_limit: 6g` para API + BD) | Simulacros y pruebas de carga y estrés (k6 corre fuera de la VM, en horario de poco tráfico); se apaga al terminar (R-11) |
 | **Cloudflare** | Pages (panel), R2 (archivos y backups), caché de borde | Plan gratuito |
 | **Celular** | APK de la app | Sin Play Store en el MVP (S-02) |

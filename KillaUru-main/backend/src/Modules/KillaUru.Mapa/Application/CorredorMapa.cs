@@ -5,32 +5,13 @@ using KillaUru.Shared.Domain;
 namespace KillaUru.Mapa.Application;
 
 /// <summary>
-/// Celdas del corredor y su clasificación demo; se inicializa una vez (perezoso).
-/// Envuelve <see cref="IAnomaliaLectura.CeldasDelCorredor"/> (spec 006 §CorredorMapa).
+/// Celdas del corredor y su clasificación demo (spec 006 §CorredorMapa).
+/// Envuelve <see cref="IAnomaliaLectura.CeldasDelCorredor"/>; vive una petición porque esa lectura usa el
+/// DbContext de Anomalías. La clasificación, que es cara, la guarda el singleton <see cref="ClasificacionDemo"/>.
 /// </summary>
-internal sealed class CorredorMapa(IAnomaliaLectura anomalias, ZonaDemo zona)
+internal sealed class CorredorMapa(IAnomaliaLectura anomalias, ClasificacionDemo clasificacionDemo)
 {
-    private IReadOnlyDictionary<long, ClaseCelda>? _clasificacion;
-    private readonly object _candado = new();
-
     internal IReadOnlySet<long> Celdas => anomalias.CeldasDelCorredor();
-
-    private IReadOnlyDictionary<long, ClaseCelda> Clasificacion
-    {
-        get
-        {
-            if (_clasificacion is not null) return _clasificacion;
-            lock (_candado)
-            {
-                if (_clasificacion is not null) return _clasificacion;
-                var dict = new Dictionary<long, ClaseCelda>();
-                foreach (var id in anomalias.CeldasDelCorredor())
-                    dict[id] = zona.Clasificar(new Celda(id).Limites());
-                _clasificacion = dict;
-            }
-            return _clasificacion;
-        }
-    }
 
     /// <summary>Celdas del corredor que intersecan con el bbox dado (o todas si bbox es null).</summary>
     internal IReadOnlyList<long> CeldasDeRegistrado(Bbox? bbox)
@@ -43,8 +24,9 @@ internal sealed class CorredorMapa(IAnomaliaLectura anomalias, ZonaDemo zona)
     /// <summary>Celdas del corredor que están dentro o en borde del demo, filtradas por bbox.</summary>
     internal IReadOnlyList<long> CeldasDeAnonimo(Bbox? bbox)
     {
-        var clasif = Clasificacion;
-        return Celdas
+        var celdas = Celdas;
+        var clasif = clasificacionDemo.De(celdas);
+        return celdas
             .Where(id => clasif.TryGetValue(id, out var c) && c != ClaseCelda.Fuera)
             .Where(id => bbox is null || bbox.Intersecta(new Celda(id).Limites()))
             .ToList();

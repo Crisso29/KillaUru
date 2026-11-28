@@ -83,9 +83,10 @@ Las suites de arquitectura, carga y E2E compartidas se detallan en [pruebas de p
 </details>
 
 <details>
-<summary>Integración (15 archivos)</summary>
+<summary>Integración (16 archivos)</summary>
 
 - [AtomicidadAuditoriaTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/004-modulo-anomalias/integracion/AtomicidadAuditoriaTests.cs)
+- [EsperaDelDiscoTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/004-modulo-anomalias/integracion/EsperaDelDiscoTests.cs) — procesar un reporte no espera al disco; moderar y caducar sí; la conexión vuelve normal (T060, 2026-11-28)
 - [ConcurrenciaAdicionalTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/004-modulo-anomalias/integracion/ConcurrenciaAdicionalTests.cs)
 - [CorredorMigracionTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/004-modulo-anomalias/integracion/CorredorMigracionTests.cs)
 - [DisponibilidadCorredorTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/004-modulo-anomalias/integracion/DisponibilidadCorredorTests.cs)

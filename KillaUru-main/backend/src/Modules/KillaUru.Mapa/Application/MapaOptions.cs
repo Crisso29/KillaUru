@@ -17,6 +17,13 @@ internal sealed class MapaOptions
     [Range(1, 3600)]
     public int MaxAgeBordeSegundos { get; init; } = 60;
 
+    /// <summary>
+    /// Tope de memoria de los cuerpos del mapa ya armados, guardados por ETag (006/T033). Cada versión pesa
+    /// ~300 KB con el tramo demo actual: 32 MB guardan unas 100 versiones sin arriesgar los 2 GB de la API (R-04).
+    /// </summary>
+    [Range(1, 512)]
+    public int TamanoRespuestasMb { get; init; } = 32;
+
     /// <summary>Límite de memoria del HybridCache (ADR-006).</summary>
     [Range(1, 512)]
     public int TamanoCacheMb { get; init; } = 64;

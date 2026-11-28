@@ -8,7 +8,7 @@ las tareas de carga. [Volver al backend](../../README.md) · [Pruebas de carga](
 
 | Aspecto | `killauru-local` | `killauru-pruebas` (VM) |
 |---|---|---|
-| Recursos | API 1,25 CPU / 3 GB; BD 0,75 CPU / 3 GB | Iguales |
+| Recursos | API y BD fijadas al **mismo núcleo** (`cpuset`), 2 GB cada una: imita la VM real de 1 OCPU / 6 GB (R-04, 2026-11-28) | `cpus: 1.0` y 2 GB cada una, como producción; en una VM A1 temporal (R-11) |
 | Configuración | `ASPNETCORE_ENVIRONMENT=Pruebas` (límites de tasa altos, D11) | Igual |
 | Migraciones | El mismo `migrar.sh`, con los mismos roles y orden | Igual |
 | Imagen de la API | Construida aquí desde `deploy/Dockerfile` (amd64) | Publicada en GHCR (arm64) |

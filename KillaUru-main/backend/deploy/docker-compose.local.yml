@@ -1,6 +1,8 @@
 # Entorno LOCAL desechable «killauru-local»: pruebas de carga con k6 en el PC del autor antes de tener la VM.
 #   docker compose --env-file .env.local -f docker-compose.local.yml up -d --build
-# Mismos recursos que killauru-pruebas (API 1,25 CPU / 3 GB, BD 0,75 CPU / 3 GB) para poder comparar resultados.
+# Imita la VM real de producción (1 OCPU / 6 GB, R-04 actualizado 2026-11-28): la API y PostgreSQL se fijan al
+# MISMO núcleo (cpuset) y se lo reparten como en la VM; con la misma memoria que producción (2 GB cada uno).
+# Hasta el 2026-11-28 tenía 1,25 + 0,75 CPU (2 núcleos) y medía un techo que la VM real no tiene.
 # Diferencias con la VM: imagen de la API construida aquí (amd64), PostGIS oficial amd64 y SIN respaldo a R2.
 # k6 corre en el mismo PC: los resultados son «local, misma máquina», no evidencia de producción.
 # Guía: local/README.md
@@ -19,8 +21,10 @@ services:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d killauru"]
       interval: 5s
       retries: 12
-    cpus: "0.75"
-    mem_limit: 3g
+    command: postgres -c shared_buffers=512MB -c effective_cache_size=1536MB   # igual que producción
+    cpuset: "1"
+    cpus: "1.0"
+    mem_limit: 2g
 
   # Mismo migrar.sh de la VM (roles y orden); el respaldo a R2 se sustituye por un aviso de «omitido».
   migrador:
@@ -44,13 +48,16 @@ services:
       ConnectionStrings__KillaUru: "Host=postgres;Database=killauru;Username=killauru_app;Password=${KU_DB_APP_PASSWORD:?};Maximum Pool Size=30"
       Api__Jwt__ClaveFirma: ${KU_JWT_CLAVE_FIRMA:?}
       Identidad__ClaveRotacion: ${KU_IDENTIDAD_CLAVE_ROTACION:?}
-      Identidad__TurnstileSecreto: ${KU_TURNSTILE_SECRETO:?}
+      Identidad__TurnstileSecreto: 1x0000000000000000000000000000000AA
       Identidad__CorreoApiKey: ${KU_CORREO_API_KEY:?}
+      Identidad__CorreoConsola: "true"   # correo va a los logs (no llega al email real en local)
       # Trabajadores del procesamiento de Ingesta (RNF-23); 0 = núcleos que ve .NET. Para experimentos: KU_TRABAJADORES=4
       Ingesta__Trabajadores: ${KU_TRABAJADORES:-0}
+      Api__OrigenPanel: "http://localhost:5173"
     ports: ["18080:8080"]
-    cpus: "1.25"
-    mem_limit: 3g
+    cpuset: "1"   # el mismo núcleo que PostgreSQL
+    cpus: "1.0"
+    mem_limit: 2g
 
 volumes:
   pgdata-local: {}

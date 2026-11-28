@@ -28,6 +28,7 @@ export KU_URL_PRUEBAS=https://api-pruebas.killauru.pe
 | `caos.k6.js` | T079 | 150 VUs válidos + 50 VUs de tráfico basura | 5 min |
 | `identidad.k6.js` | SC-005 | 300 logins + renovación de token | ~3 min |
 | `progresiva-2000.k6.js` | Sprint 2 | Escalones 100 → 300 → 500 → 1 000 → 1 500 → **2 000** usuarios concurrentes (mitad lotes, mitad mapa) | ~19 min |
+| `mapa-solo.k6.js` | 006/T033 | 50 usuarios consultando el mapa sin pausa (con `-e ETAG=...` mide el `304`) | 30 s |
 
 `progresiva-2000` responde al pedido de «simular progresivamente hasta 2 000 usuarios virtuales concurrentes».
 Su criterio de aprobación son las metas documentadas en el escalón de **300** (RNF-03): lote p95 < 300 ms y
@@ -41,7 +42,7 @@ y `corredor_pe28a.geojson` es un `Feature`. Ya acepta ambas formas.
 
 ## Sin la VM: entorno local
 
-Mientras no esté desplegado `killauru-pruebas`, se puede levantar [`killauru-local`](../../deploy/local/README.md)
+Desde el 2026-11-28 imita la VM real de **1 OCPU / 6 GB** (R-04): la API y la BD comparten un núcleo. Mientras no esté desplegado `killauru-pruebas`, se puede levantar [`killauru-local`](../../deploy/local/README.md)
 con Docker en el PC (mismos recursos y configuración `Pruebas`) y apuntar k6 a `http://localhost:18080`,
 que es el valor por defecto de `comun.js`. Los resultados se rotulan **«local, misma máquina»**
 y se repiten en la VM antes de cerrar las tareas de carga.

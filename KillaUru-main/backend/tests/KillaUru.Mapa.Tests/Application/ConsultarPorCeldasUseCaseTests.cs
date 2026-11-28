@@ -2,6 +2,8 @@ using KillaUru.Anomalias.Contracts;
 using KillaUru.Mapa.Application;
 using KillaUru.Mapa.Application.Puertos;
 using KillaUru.Mapa.Domain;
+using KillaUru.Mapa.Infrastructure;
+using Microsoft.Extensions.Options;
 using KillaUru.Shared.Domain;
 using Microsoft.Extensions.Time.Testing;
 using NSubstitute;
@@ -33,10 +35,52 @@ public sealed class ConsultarPorCeldasUseCaseTests
         versiones.ObtenerVersion(Arg.Any<long>()).Returns(0L);
 
         var zona      = new ZonaDemo(new PoligonoGeo([[-180.0, -90.0], [180.0, -90.0], [180.0, 90.0], [-180.0, 90.0], [-180.0, -90.0]]));
-        var corredor  = new CorredorMapa(anomalias, zona);
+        var corredor  = new CorredorMapa(anomalias, new ClasificacionDemo(zona));
         var calculador = new CalculadorETag(versiones);
-        var uc = new ConsultarPorCeldasUseCase(corredor, fuente, calculador, metricas, reloj);
+        var respuestas = new RespuestasMapaEnMemoria(Options.Create(new MapaOptions { PoligonoDemo = [[0, 0], [1, 0], [1, 1], [0, 0]] }));
+        var uc = new ConsultarPorCeldasUseCase(corredor, fuente, calculador, respuestas, metricas, reloj);
         return (uc, fuente, versiones, metricas);
+    }
+
+    /// <summary>
+    /// Misma versión de las celdas (mismo ETag) → se reutiliza el cuerpo ya armado: no se vuelven a leer las
+    /// 625 celdas ni a copiar 300 KB en cada consulta (k6, 2026-11-28).
+    /// </summary>
+    [Fact]
+    public async Task Misma_version_reutiliza_el_cuerpo_armado_sin_releer_las_celdas()
+    {
+        // Arrange
+        var (uc, fuente, _, _) = Crear();
+        fuente.ObtenerAsync(CeldaId, Alcance.Anonimo, Arg.Any<CancellationToken>())
+              .Returns(Task.FromResult("{\"a\":1}"u8.ToArray()));
+
+        // Act
+        var primera = (ResultadoMapaContenido)await uc.EjecutarAsync(Alcance.Anonimo, null, null, CancellationToken.None);
+        var segunda = (ResultadoMapaContenido)await uc.EjecutarAsync(Alcance.Anonimo, null, null, CancellationToken.None);
+
+        // Assert
+        Assert.Same(primera.Cuerpo, segunda.Cuerpo);
+        await fuente.Received(1).ObtenerAsync(CeldaId, Alcance.Anonimo, Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>Si la celda cambia de versión (AnomaliaCambiada), el ETag cambia y el cuerpo se vuelve a armar.</summary>
+    [Fact]
+    public async Task Celda_con_version_nueva_vuelve_a_armar_el_cuerpo()
+    {
+        // Arrange
+        var (uc, fuente, versiones, _) = Crear();
+        fuente.ObtenerAsync(CeldaId, Alcance.Anonimo, Arg.Any<CancellationToken>())
+              .Returns(Task.FromResult("{\"a\":1}"u8.ToArray()), Task.FromResult("{\"a\":2}"u8.ToArray()));
+        var primera = (ResultadoMapaContenido)await uc.EjecutarAsync(Alcance.Anonimo, null, null, CancellationToken.None);
+        versiones.ObtenerVersion(CeldaId).Returns(1L);
+
+        // Act
+        var segunda = (ResultadoMapaContenido)await uc.EjecutarAsync(Alcance.Anonimo, null, null, CancellationToken.None);
+
+        // Assert
+        Assert.NotEqual(primera.ETag, segunda.ETag);
+        Assert.Contains("\"a\":2", System.Text.Encoding.UTF8.GetString(segunda.Cuerpo));
+        await fuente.Received(2).ObtenerAsync(CeldaId, Alcance.Anonimo, Arg.Any<CancellationToken>());
     }
 
     /// <summary>ETag coincide con If-None-Match → 304 NoModificado sin consultar fuente.</summary>

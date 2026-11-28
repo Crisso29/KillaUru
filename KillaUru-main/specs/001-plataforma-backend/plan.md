@@ -22,7 +22,7 @@ Crear la solución .NET 10 con sus 8 proyectos de producción y sus proyectos de
 
 **CI/CD**: GitHub Actions (`ci.yml` en cada PR, `cd.yml` al unir a `main`, `carga.yml` manual), GHCR, SSH por Cloudflare Access (D10)
 
-**Target Platform**: Linux arm64 en contenedor (Oracle Cloud ARM Always Free A1, 4 OCPU / 24 GB, Santiago), detrás de Cloudflare Tunnel
+**Target Platform**: Linux arm64 en contenedor (Oracle Cloud ARM Always Free A1, 1 OCPU / 6 GB, Santiago; R-04 actualizado 2026-11-28), detrás de Cloudflare Tunnel
 
 **Project Type**: web-service (monolito modular)
 

@@ -3,6 +3,7 @@ using KillaUru.Ingesta.Application.Procesamiento;
 using KillaUru.Ingesta.Application.Puertos;
 using KillaUru.Ingesta.Domain;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace KillaUru.Ingesta.Infrastructure;
 
@@ -33,19 +34,26 @@ internal sealed class PendientesRepositorio(IngestaDbContext db) : IPendientesRe
                           && f.DetectadoUtc < fin, ct);
     }
 
+    // Una sola instrucción para todo el lote (F4, 2026-11-28): antes eran N UPDATE, N idas y vueltas a la base.
+    // Solo escribe estado y motivo; los datos del sensor no se tocan (MarcarLoteRepositorioTests).
+    // Las tres listas viajan como PARÁMETROS, nunca pegadas al texto SQL: no hay inyección posible.
+    // Una instrucción es atómica por sí misma (todo o nada) y confirma con un solo commit, como antes.
+    private const string SqlMarcar = """
+        UPDATE ingesta.evento_recibido AS e
+        SET estado = m.estado, motivo = m.motivo
+        FROM unnest(@ids, @estados, @motivos) AS m(evento_id, estado, motivo)
+        WHERE e.evento_id = m.evento_id
+        """;
+
     public async Task MarcarLoteAsync(IReadOnlyList<MarcaEvento> marcas, CancellationToken ct)
     {
-        // Un único commit WAL para todo el lote (Fix A, DT-01). El caller garantiza lista no vacía.
-        await using var tx = await db.Database.BeginTransactionAsync(ct);
-        foreach (var marca in marcas)
-        {
-            await db.Set<EventoRecibidoFila>()
-                .Where(f => f.EventoId == marca.EventoId)
-                .ExecuteUpdateAsync(s => s
-                    .SetProperty(f => f.Estado, marca.Estado)
-                    .SetProperty(f => f.Motivo, marca.Motivo), ct);
-        }
-        await tx.CommitAsync(ct);
+        if (marcas.Count == 0) return;
+        await db.Database.ExecuteSqlRawAsync(SqlMarcar,
+        [
+            new NpgsqlParameter<Guid[]>("ids", marcas.Select(m => m.EventoId).ToArray()),
+            new NpgsqlParameter<short[]>("estados", marcas.Select(m => (short)m.Estado).ToArray()),
+            new NpgsqlParameter<short?[]>("motivos", marcas.Select(m => m.Motivo).ToArray()),
+        ], ct);
     }
 
     private static EventoPendiente MapearPendiente(EventoRecibidoFila fila)

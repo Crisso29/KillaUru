@@ -23,7 +23,7 @@ public sealed class CaducidadTests
     {
         var transaccion = Substitute.For<ITransaccionAnomalias>();
         transaccion.AlConfirmar(Arg.Do<Func<Task>>(_alConfirmar.Add));
-        transaccion.EjecutarAsync(Arg.Any<IReadOnlyCollection<long>>(), null, null, Arg.Any<Func<Task<int>>>(), Arg.Any<CancellationToken>())
+        transaccion.EjecutarAsync(Arg.Any<IReadOnlyCollection<long>>(), null, null, Arg.Any<Func<Task<int>>>(), false, Arg.Any<CancellationToken>())
             .Returns(async llamada =>
             {
                 var caducadas = await llamada.Arg<Func<Task<int>>>()();

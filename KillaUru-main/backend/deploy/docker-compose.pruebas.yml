@@ -25,8 +25,8 @@ services:
       Identidad__TurnstileSecreto: ${KU_TURNSTILE_SECRETO:?}
       Identidad__CorreoApiKey: ${KU_CORREO_API_KEY:?}
     ports: ["18080:8080"]
-    cpus: "1.25"
-    mem_limit: 3g
+    cpus: "1.0"
+    mem_limit: 2g
 
   postgres:
     <<: *comun
@@ -41,8 +41,11 @@ services:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d killauru"]
       interval: 10s
       retries: 6
-    cpus: "0.75"   # API + BD = 2 CPU y 6 GB en total (data-model §6)
-    mem_limit: 3g
+    # Mismos límites que producción (R-04: VM de 1 OCPU / 6 GB) para medir lo mismo. No cabe junto a producción:
+    # se levanta en una VM A1 temporal o se usa killauru-local (R-11, actualizado 2026-11-28).
+    command: postgres -c shared_buffers=512MB -c effective_cache_size=1536MB
+    cpus: "1.0"
+    mem_limit: 2g
 
   migrador:
     image: killauru-backup:local

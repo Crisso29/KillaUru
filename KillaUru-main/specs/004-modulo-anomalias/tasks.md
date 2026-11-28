@@ -126,6 +126,8 @@ description: "Tareas del módulo Anomalías"
 - [ ] T054 Escenario EQ-12 completo (ataque + subida legítima de 5 h + lluvia de 600 eventos/h) — `tests/KillaUru.Integracion.Tests/specs/004-modulo-anomalias/integracion/IntegridadDatoTests.cs` · (SC-003, SC-004)
 - [x] T055 Marcar `checklists/trazabilidad.md`
 
+- [x] T060 Procesar un reporte sin esperar al disco en cada evento (etapa 1 de escala, F3, 2026-11-28): `ITransaccionAnomalias.EjecutarAsync(..., reprocesable, ct)`; solo el procesamiento pasa `true` y hace `SET LOCAL synchronous_commit = off`; moderación y caducidad pasan `false`. Decisión y argumento de durabilidad en `research.md` § «Commit sin espera al disco». Pruebas: `tests/KillaUru.Integracion.Tests/specs/004-modulo-anomalias/integracion/EsperaDelDiscoTests.cs` (3 casos con PostgreSQL real; 4 mutaciones detectadas, incluida `SET` sin `LOCAL`) y los dobles de `KillaUru.Anomalias.Tests` responden solo al valor correcto. Medido con 1 núcleo: 117 → 166 eventos/s (+42 %) · (RNF-23, RNF-06; DT-01)
+
 ## Dependencies & Execution Order
 
 Phase 1 → Phase 2 → US1 → US2 → (US3, US4, US7 en paralelo) → US5 → US6 → Polish. Al terminar la Phase 2 puede empezar 005 con dobles; al terminar US2 puede integrarse de verdad; al terminar US7 pueden empezar 006 y 007. Si se recorta HU-19, el dominio de moderación (T013, T021, `.Moderacion.cs`) se queda porque `Descartada` y «Por revisar» los usa el procesamiento.

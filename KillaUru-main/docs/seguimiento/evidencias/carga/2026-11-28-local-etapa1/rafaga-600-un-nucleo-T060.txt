@@ -1,0 +1,32 @@
+     ✓ lote 200
+     ✓ mapa 200/304
+
+     checks.........................: 100.00% ✓ 3313      ✗ 0    
+     contrapresion_503..............: 0.00%   ✓ 0         ✗ 3313 
+     ✓ { escalon:600 }..............: 0.00%   ✓ 0         ✗ 1797 
+     data_received..................: 881 MB  8.8 MB/s
+     data_sent......................: 5.8 MB  58 kB/s
+   ✓ errores_5xx....................: 0.00%   ✓ 0         ✗ 3313 
+     ✓ { escalon:600 }..............: 0.00%   ✓ 0         ✗ 1797 
+     http_req_blocked...............: avg=146.94µs med=0s      p(90)=585.34µs p(95)=983.37µs p(99)=1.07ms   max=28.87ms
+     http_req_connecting............: avg=118.55µs med=0s      p(90)=501µs    p(95)=763.47µs p(99)=1.01ms   max=28.87ms
+     http_req_duration..............: avg=349.76ms med=87.17ms p(90)=509.47ms p(95)=1.07s    p(99)=5.44s    max=6.62s  
+       { expected_response:true }...: avg=349.76ms med=87.17ms p(90)=509.47ms p(95)=1.07s    p(99)=5.44s    max=6.62s  
+     ✓ { ruta:lote,escalon:300 }....: avg=0s       med=0s      p(90)=0s       p(95)=0s       p(99)=0s       max=0s     
+     ✓ { ruta:lote,escalon:600 }....: avg=34.62ms  med=34.62ms p(90)=34.62ms  p(95)=34.62ms  p(99)=34.62ms  max=34.62ms
+     ✓ { ruta:mapa,escalon:300 }....: avg=0s       med=0s      p(90)=0s       p(95)=0s       p(99)=0s       max=0s     
+     ✓ { ruta:mapa,escalon:600 }....: avg=172.98ms med=86.99ms p(90)=389.59ms p(95)=509.59ms p(99)=574.6ms  max=585.6ms
+     http_req_failed................: 0.00%   ✓ 0         ✗ 3313 
+     http_req_receiving.............: avg=119.94ms med=34.78ms p(90)=293.99ms p(95)=591.86ms p(99)=952.92ms max=1.01s  
+     http_req_sending...............: avg=54.59µs  med=0s      p(90)=99.68µs  p(95)=468.39µs p(99)=998.72µs max=13.79ms
+     http_req_tls_handshaking.......: avg=0s       med=0s      p(90)=0s       p(95)=0s       p(99)=0s       max=0s     
+     http_req_waiting...............: avg=229.75ms med=43.7ms  p(90)=270.26ms p(95)=743.87ms p(99)=4.52s    max=5.95s  
+     http_reqs......................: 3313    33.12959/s
+     iteration_duration.............: avg=10.45s   med=5.11s   p(90)=10.87s   p(95)=1m0s     p(99)=1m0s     max=1m1s   
+     iterations.....................: 3238    32.379599/s
+     peticiones.....................: 3313    33.12959/s
+     ✓ { ruta:lote,escalon:600 }....: 1       0.01/s
+     ✓ { ruta:mapa,escalon:600 }....: 1796    17.959778/s
+     tasa_429.......................: 0.00%   ✓ 0         ✗ 3313 
+     vus............................: 5       min=0       max=600
+     vus_max........................: 600     min=153     max=600

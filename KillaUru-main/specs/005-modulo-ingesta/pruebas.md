@@ -101,8 +101,9 @@ Las suites de arquitectura, carga y E2E compartidas se detallan en [pruebas de p
 </details>
 
 <details>
-<summary>Integración HTTP y PostgreSQL (4 archivos)</summary>
+<summary>Integración HTTP y PostgreSQL (5 archivos)</summary>
 
+- [MarcarLoteRepositorioTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/MarcarLoteRepositorioTests.cs) — marcar solo pone estado y motivo; datos del sensor idénticos; el evento que falló sigue Recibido (T042, 2026-11-28)
 - [RecepcionApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/RecepcionApiTests.cs)
 - [RecepcionRechazosApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/RecepcionRechazosApiTests.cs)
 - [RecepcionLimitesApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/RecepcionLimitesApiTests.cs)

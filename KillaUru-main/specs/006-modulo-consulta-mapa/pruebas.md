@@ -47,6 +47,8 @@ Compara el OpenAPI **publicado** con el contrato; no consulta anomalías reales.
 Al escribirla se halló que `?severidad=4,5` respondía 400; se corrigió y lo cubre `ParametrosMapaDtoTests` (8 casos).
 Siguen pendientes las pruebas HTTP de recorte, ETag, filtros y cambios (T018, T019, T021, T024, T027).
 Las pruebas de otros módulos y el código implementado no sustituyen esa evidencia.
+Rendimiento (T033, 2026-11-28): `KillaUru.Mapa.Tests` 64/64 y arquitectura 509/509; tres mutaciones
+(registrar `ClasificacionDemo` como Scoped, no reutilizar el cuerpo y quitar el tope de memoria) detectadas.
 El E2E compartido conserva dos casos omitidos con pasos sin implementar.
 La ejecución de k6 y las validaciones operacionales requieren evidencia del entorno de pruebas.
 Consulta [la revisión actual](../../docs/seguimiento/estado-implementacion.md) antes de cerrar tareas.
@@ -64,17 +66,20 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 Las suites de arquitectura, carga y E2E compartidas se detallan en [pruebas de plataforma](../001-plataforma-backend/pruebas.md#inventario-de-archivos-de-prueba).
 
 <details>
-<summary>Casos de uso y serialización (4 archivos)</summary>
+<summary>Casos de uso y serialización (5 archivos)</summary>
 
+- [ClasificacionDemoTests.cs](../../backend/tests/KillaUru.Mapa.Tests/Application/ClasificacionDemoTests.cs) — la clasificación demo se calcula una vez por corredor y se registra como singleton (T033, 2026-11-28)
 - [ConsultarCambiosUseCaseTests.cs](../../backend/tests/KillaUru.Mapa.Tests/Application/ConsultarCambiosUseCaseTests.cs)
 - [ConsultarFiltradoUseCaseTests.cs](../../backend/tests/KillaUru.Mapa.Tests/Application/ConsultarFiltradoUseCaseTests.cs)
-- [ConsultarPorCeldasUseCaseTests.cs](../../backend/tests/KillaUru.Mapa.Tests/Application/ConsultarPorCeldasUseCaseTests.cs)
+- [ConsultarPorCeldasUseCaseTests.cs](../../backend/tests/KillaUru.Mapa.Tests/Application/ConsultarPorCeldasUseCaseTests.cs) — incluye el cuerpo reutilizado por ETag y rearmado al cambiar la versión (T033)
 - [SerializadorGeoJsonTests.cs](../../backend/tests/KillaUru.Mapa.Tests/Application/SerializadorGeoJsonTests.cs) — el GeoJSON armado por celdas es válido (2+ anomalías por celda, 2026-11-23)
 
 </details>
 
 <details>
-<summary>Adaptadores sin host (1 archivo)</summary>
+<summary>Adaptadores sin host (2 archivos)</summary>
+
+- [RespuestasMapaEnMemoriaTests.cs](../../backend/tests/KillaUru.Mapa.Tests/Infrastructure/RespuestasMapaEnMemoriaTests.cs) — cuerpo reutilizado por ETag y tope de memoria (T033, 2026-11-28)
 
 - [ParametrosMapaDtoTests.cs](../../backend/tests/KillaUru.Mapa.Tests/Adapters/ParametrosMapaDtoTests.cs)
 

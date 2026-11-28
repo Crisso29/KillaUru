@@ -51,6 +51,8 @@ public static class MapaModule
         services.AddSingleton<IMetricasMapa>(sp => sp.GetRequiredService<MetricasMapa>());
         // Los lectores del contrato de Anomalías comparten el scope de su DbContext.
         services.AddScoped<CorredorMapa>();
+        // Singleton: la clasificación demo cuesta miles de pruebas punto-en-polígono; Scoped la repetía por petición.
+        services.AddSingleton<ClasificacionDemo>();
         services.AddSingleton<CalculadorETag>();
 
     }
@@ -61,6 +63,8 @@ public static class MapaModule
         services.AddScoped<FuenteCeldasAnomalias>();
         services.AddScoped<FuenteCeldasCacheada>();
         services.AddScoped<IFuenteCeldas>(sp => sp.GetRequiredService<FuenteCeldasCacheada>());
+        // Cuerpos armados por ETag, con su propia caché acotada (singleton: el contenedor la libera al cerrar).
+        services.AddSingleton<IRespuestasMapa, RespuestasMapaEnMemoria>();
         services.AddSingleton<VersionesCelda>(sp =>
             (VersionesCelda)sp.GetRequiredService<IVersionesCelda>());
         // Invalidación de caché (Observer)

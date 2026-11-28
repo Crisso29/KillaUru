@@ -61,7 +61,7 @@ Marcar `[x]` cuando la tarea esté hecha **y** su prueba pase. Actualizado el 20
 - [x] CHK034 D4 tabla de capas en las pruebas de arquitectura → FR-035 → T008, T059
 - [ ] CHK035 D9 restauración: revocar sesiones, rotar clave JWT, purgas al arrancar, riesgo aceptado → FR-033 → T053, T054 · **pendiente: T054**
 - [ ] CHK036 D10 CI (cobertura ≥ 90 % con Microsoft.Testing.Platform; `main` protegida) y CD (GHCR arm64, Cloudflare Access, `desplegar.sh`) → FR-037, FR-038, FR-005, FR-007 → T005, T064, T069…T072 · `.github/workflows/ci.yml` + `.github/workflows/cd.yml`
-- [ ] CHK037 D11 pruebas de sistema (carga combinada, picos, estrés, resistencia, caos) y entorno de pruebas con límites; VM A1 4 OCPU / 24 GB → FR-039, FR-006 → T052, T073…T079 · `tests/carga/*.k6.js` + `comun.js` (tasa_429) + `caos.k6.js` (T079)
+- [ ] CHK037 D11 pruebas de sistema (carga combinada, picos, estrés, resistencia, caos) y entorno de pruebas con límites; VM A1 1 OCPU / 6 GB (R-04, 2026-11-28) → FR-039, FR-006 → T052, T073…T079 · `tests/carga/*.k6.js` + `comun.js` (tasa_429) + `caos.k6.js` (T079)
 - [x] CHK038 D11 métrica de retraso de cola (`RegistrarRetrasoCola`) → FR-022 → T019, T049
 - [x] CHK039 D12 Grafana Alloy, rotación de logs y métrica del backup `.prom` → FR-040, FR-041, FR-027 → T029, T051, T068
 - [x] CHK040 D15 `AlConfirmar` y liberación del contexto; Auditoría único emisor de acciones de riesgo → FR-025, FR-022 → T020, T060

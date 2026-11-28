@@ -102,7 +102,7 @@ La deuda técnica ya demostrada (procesamiento, pools, *healthcheck*, prueba int
   Metas de 300 (RNF-01, RNF-02) cumplidas, 0 5xx y 503 de defensa desde 1 000. ~~El procesamiento (77 eventos/s) es
   más lento que la llegada desde 300 usuarios: riesgo para RNF-23, pendiente de medir y diagnosticar.~~ **DT-01 resuelta 2026-11-24.** Repetir en la VM.
 - **Etapa 1 de escala (2026-11-28, local con 1 núcleo como la VM real):** [mapa y procesamiento](evidencias/carga/2026-11-28-local-etapa1/README.md).
-  Mapa 115 → 374 consultas/s (006/T033); procesamiento 113 → 166 eventos/s (005/T042, 004/T060). La VM real es de
+  Mapa 115 → 374 consultas/s (006/T034); procesamiento 113 → 166 eventos/s (005/T042, 004/T060). La VM real es de
   1 OCPU / 6 GB (R-04): el compose de producción se ajustó y lo vigila `RecursosVmProduccionTests`.
 - **Diagnóstico (2026-11-22):** [trabajadores y pool](evidencias/carga/2026-11-22-local-trabajadores-y-pool/README.md). Más
   trabajadores empeoran; el procesamiento se frena al crecer los datos. Faltaba `Maximum Pool Size=30` (§3.7, ARQ-22):

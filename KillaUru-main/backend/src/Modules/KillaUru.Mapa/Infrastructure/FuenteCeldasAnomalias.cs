@@ -7,20 +7,20 @@ using KillaUru.Mapa.Domain;
 namespace KillaUru.Mapa.Infrastructure;
 
 /// <summary>
-/// Implementación base de <see cref="IFuenteCeldas"/>: consulta Anomalías y serializa a bytes.
-/// Las celdas de borde se filtran punto a punto para el alcance anónimo (FR-004).
+/// Implementación base de <see cref="IFuenteCeldas"/>: consulta Anomalías UNA vez para todas las celdas pedidas y
+/// serializa cada una por separado. Para el alcance anónimo filtra punto a punto con la zona demo (FR-004).
 /// </summary>
 internal sealed class FuenteCeldasAnomalias(IAnomaliaLectura anomalias, ZonaDemo zona) : IFuenteCeldas
 {
-    public async Task<byte[]> ObtenerAsync(long celda, Alcance alcance, CancellationToken ct)
+    public async Task<IReadOnlyList<byte[]>> ObtenerAsync(IReadOnlyList<long> celdas, Alcance alcance, CancellationToken ct)
     {
-        var activas = await anomalias.ActivasPorCeldasAsync([celda], ct);
-        if (activas.Count == 0) return [];
+        if (celdas.Count == 0) return [];
 
-        IReadOnlyList<AnomaliaVisible> visibles = alcance == Alcance.Anonimo
-            ? activas.Where(a => zona.Contiene(a.Latitud, a.Longitud)).ToList()
-            : activas;
-
-        return SerializadorGeoJson.SerializarCelda(visibles);
+        var activas = await anomalias.ActivasPorCeldasAsync(celdas, ct);
+        var visiblesPorCelda = activas.Where(a => EsVisible(a, alcance)).ToLookup(a => a.Celda);
+        return celdas.Select(c => SerializadorGeoJson.SerializarCelda(visiblesPorCelda[c].ToList())).ToArray();
     }
+
+    private bool EsVisible(AnomaliaVisible anomalia, Alcance alcance) =>
+        alcance != Alcance.Anonimo || zona.Contiene(anomalia.Latitud, anomalia.Longitud);
 }

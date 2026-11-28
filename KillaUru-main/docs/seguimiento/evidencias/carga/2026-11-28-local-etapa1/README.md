@@ -17,13 +17,13 @@
    (ráfaga de 1 200 en 2 núcleos, [`rafaga-1200-dos-nucleos-antes.txt`](rafaga-1200-dos-nucleos-antes.txt)) se descargaron
    1,4 GB en 2 minutos, el mapa llegó a p95 6,45 s y arrastró a los lotes (p95 3,7 s).
 2. **Causa principal: `CorredorMapa` se creaba en cada petición** y volvía a clasificar miles de celdas contra el
-   polígono demo (~5 ms de CPU por consulta), aunque su comentario decía «una vez». Arreglo: 006/T033.
+   polígono demo (~5 ms de CPU por consulta), aunque su comentario decía «una vez». Arreglo: 006/T034.
 3. **El procesamiento esperaba al disco en cada reporte** y marcaba el lote con 50 instrucciones. Arreglos: 005/T042 y 004/T060.
 4. **El compose de producción no cabía en la VM real** (pedía 4,5 CPU y 13,75 GB). Arreglo y prueba: `RecursosVmProduccionTests`.
 
 ## Mapa (`mapa-solo.k6.js`, 50 usuarios sin pausa, 30 s)
 
-| Caso | Al empezar (2 núcleos) | Con T033 (2 núcleos) | Con T033 (1 núcleo) |
+| Caso | Al empezar (2 núcleos) | Con T034 (2 núcleos) | Con T034 (1 núcleo) |
 |---|---:|---:|---:|
 | Respuesta completa | 115 consultas/s, p95 583 ms | 236 consultas/s, p95 300 ms | **374 consultas/s, p95 217 ms** |
 | `304` (el mapa no cambió) | 208 consultas/s, p95 376 ms | 1 186–1 863 consultas/s | **1 051 consultas/s, p95 93 ms** |
@@ -46,5 +46,23 @@ En las tres ráfagas: 0 errores 5xx y 0 respuestas 503. El vaciado se midió con
 
 - 10 000 conductores reales generan unos **44 eventos/s** (16 por hora cada uno, diseño §3.6): la VM de 1 núcleo
   procesa hoy casi 4 veces eso. Las ráfagas al recuperar señal se absorben con la cola y el 503 con `Retry-After` (DA-05).
-- **Pendiente** en la etapa 1: el mapa en frío (primera consulta ~0,8 s), un k6 que imite a la app (reintentos,
-  `ETag`, velocidad creíble) y repetir en una VM A1 temporal con k6 fuera de ella (R-11).
+- **Pendiente** en la etapa 1: un k6 que imite a la app (reintentos, `ETag`, velocidad creíble) y repetir en una
+  VM A1 temporal con k6 fuera de ella (R-11).
+
+## Mapa en frío (006/T035)
+
+Con la caché vacía, cada petición hacía una consulta por celda del corredor. Ahora lo que falta se lee en una.
+Medido reiniciando la API antes de cada caso (`docker restart`, misma base):
+
+| Caso | Antes | Con T035 |
+|---|---:|---:|
+| Primera consulta del mapa tras reiniciar | 0,68–0,76 s | 0,45–0,54 s |
+| La misma, con la app ya caliente (otra petición antes) | no medido | **0,02 s** |
+| 50 consultas a la vez tras reiniciar (peor caso) | 1,26 s | 1,06–1,34 s |
+| `mapa-solo.k6.js` (caché caliente, 1 núcleo) | 374 consultas/s, p95 217 ms | 486 consultas/s, p95 154 ms (*) |
+
+(*) Con la caché caliente T035 no cambia el camino: la diferencia es variación entre corridas (k6 en la misma máquina).
+
+Lectura: lo que queda del primer segundo es el **arranque de .NET y EF** (compilar código y armar el modelo la
+primera vez), no el mapa; pasa una vez por reinicio. Las 50 a la vez arman el mismo mapa cada una; juntarlas en una
+sola o precalentar al arrancar quedan como opciones si el despliegue con usuarios conectados lo pide.

@@ -19,6 +19,17 @@ public sealed class ConsultarPorCeldasUseCaseTests
     private static readonly DateTimeOffset Ahora = new(2026, 10, 20, 15, 02, 11, TimeSpan.Zero);
     private static readonly long CeldaId = 1_799_825_000L;
 
+    /// <summary>Respuesta de la fuente para la única celda del corredor de prueba.</summary>
+    private static Task<IReadOnlyList<byte[]>> Celda(string json) =>
+        Task.FromResult<IReadOnlyList<byte[]>>([System.Text.Encoding.UTF8.GetBytes(json)]);
+
+    private static void Responder(IFuenteCeldas fuente, Alcance alcance, params string[] respuestas) =>
+        fuente.ObtenerAsync(Arg.Any<IReadOnlyList<long>>(), alcance, Arg.Any<CancellationToken>())
+              .Returns(Celda(respuestas[0]), respuestas.Skip(1).Select(Celda).ToArray());
+
+    private static Task<IReadOnlyList<byte[]>> PidioLaCelda(IFuenteCeldas fuente, int veces, Alcance alcance) =>
+        fuente.Received(veces).ObtenerAsync(Arg.Is<IReadOnlyList<long>>(c => c.SequenceEqual(new[] { CeldaId })), alcance, Arg.Any<CancellationToken>());
+
     private static (ConsultarPorCeldasUseCase uc,
         IFuenteCeldas fuente, IVersionesCelda versiones, IMetricasMapa metricas)
     Crear(IReadOnlySet<long>? celdas = null)
@@ -27,6 +38,8 @@ public sealed class ConsultarPorCeldasUseCaseTests
         anomalias.CeldasDelCorredor().Returns(celdas ?? new HashSet<long> { CeldaId });
 
         var fuente    = Substitute.For<IFuenteCeldas>();
+        fuente.ObtenerAsync(Arg.Any<IReadOnlyList<long>>(), Arg.Any<Alcance>(), Arg.Any<CancellationToken>())
+              .Returns(Celda(""));
         var versiones = Substitute.For<IVersionesCelda>();
         var metricas  = Substitute.For<IMetricasMapa>();
         var reloj     = new FakeTimeProvider();
@@ -51,8 +64,7 @@ public sealed class ConsultarPorCeldasUseCaseTests
     {
         // Arrange
         var (uc, fuente, _, _) = Crear();
-        fuente.ObtenerAsync(CeldaId, Alcance.Anonimo, Arg.Any<CancellationToken>())
-              .Returns(Task.FromResult("{\"a\":1}"u8.ToArray()));
+        Responder(fuente, Alcance.Anonimo, "{\"a\":1}");
 
         // Act
         var primera = (ResultadoMapaContenido)await uc.EjecutarAsync(Alcance.Anonimo, null, null, CancellationToken.None);
@@ -60,7 +72,7 @@ public sealed class ConsultarPorCeldasUseCaseTests
 
         // Assert
         Assert.Same(primera.Cuerpo, segunda.Cuerpo);
-        await fuente.Received(1).ObtenerAsync(CeldaId, Alcance.Anonimo, Arg.Any<CancellationToken>());
+        await PidioLaCelda(fuente, 1, Alcance.Anonimo);
     }
 
     /// <summary>Si la celda cambia de versión (AnomaliaCambiada), el ETag cambia y el cuerpo se vuelve a armar.</summary>
@@ -69,8 +81,7 @@ public sealed class ConsultarPorCeldasUseCaseTests
     {
         // Arrange
         var (uc, fuente, versiones, _) = Crear();
-        fuente.ObtenerAsync(CeldaId, Alcance.Anonimo, Arg.Any<CancellationToken>())
-              .Returns(Task.FromResult("{\"a\":1}"u8.ToArray()), Task.FromResult("{\"a\":2}"u8.ToArray()));
+        Responder(fuente, Alcance.Anonimo, "{\"a\":1}", "{\"a\":2}");
         var primera = (ResultadoMapaContenido)await uc.EjecutarAsync(Alcance.Anonimo, null, null, CancellationToken.None);
         versiones.ObtenerVersion(CeldaId).Returns(1L);
 
@@ -80,7 +91,7 @@ public sealed class ConsultarPorCeldasUseCaseTests
         // Assert
         Assert.NotEqual(primera.ETag, segunda.ETag);
         Assert.Contains("\"a\":2", System.Text.Encoding.UTF8.GetString(segunda.Cuerpo));
-        await fuente.Received(2).ObtenerAsync(CeldaId, Alcance.Anonimo, Arg.Any<CancellationToken>());
+        await PidioLaCelda(fuente, 2, Alcance.Anonimo);
     }
 
     /// <summary>ETag coincide con If-None-Match → 304 NoModificado sin consultar fuente.</summary>
@@ -100,7 +111,7 @@ public sealed class ConsultarPorCeldasUseCaseTests
 
         // Assert
         Assert.IsType<ResultadoMapaNoModificado>(segunda);
-        await fuente.Received(1).ObtenerAsync(Arg.Any<long>(), Arg.Any<Alcance>(), Arg.Any<CancellationToken>());
+        await PidioLaCelda(fuente, 1, Alcance.Registrado);
         metricas.Received().RegistrarCache("no_modificado");
     }
 
@@ -110,8 +121,7 @@ public sealed class ConsultarPorCeldasUseCaseTests
     {
         // Arrange
         var (uc, fuente, _, _) = Crear();
-        fuente.ObtenerAsync(CeldaId, Alcance.Registrado, Arg.Any<CancellationToken>())
-              .Returns(Task.FromResult("{}"u8.ToArray()));
+        Responder(fuente, Alcance.Registrado, "{}");
 
         // Act
         var resultado = await uc.EjecutarAsync(Alcance.Registrado, null, null, CancellationToken.None);
@@ -128,8 +138,7 @@ public sealed class ConsultarPorCeldasUseCaseTests
     {
         // Arrange
         var (uc, fuente, _, _) = Crear();
-        fuente.ObtenerAsync(CeldaId, Alcance.Anonimo, Arg.Any<CancellationToken>())
-              .Returns(Task.FromResult(Array.Empty<byte>()));
+        Responder(fuente, Alcance.Anonimo, "");
 
         // Act
         var resultado = await uc.EjecutarAsync(Alcance.Anonimo, null, null, CancellationToken.None);
@@ -145,8 +154,7 @@ public sealed class ConsultarPorCeldasUseCaseTests
     {
         // Arrange
         var (uc, fuente, _, _) = Crear();
-        fuente.ObtenerAsync(CeldaId, Alcance.Registrado, Arg.Any<CancellationToken>())
-              .Returns(Task.FromResult(Array.Empty<byte>()));
+        Responder(fuente, Alcance.Registrado, "");
 
         // Act
         var resultado = await uc.EjecutarAsync(Alcance.Registrado, null, null, CancellationToken.None);

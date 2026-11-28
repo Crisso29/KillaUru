@@ -6,7 +6,7 @@ using Microsoft.Extensions.Options;
 namespace KillaUru.Mapa.Infrastructure;
 
 /// <summary>
-/// Guarda en memoria, por poco tiempo y con un tope de tamaño, el cuerpo armado de cada ETag (006/T033).
+/// Guarda en memoria, por poco tiempo y con un tope de tamaño, el cuerpo armado de cada ETag (006/T034).
 /// </summary>
 /// <remarks>
 /// <para>Caché PROPIA (no la de HybridCache): HybridCache entrega una copia de cada byte[] porque lo trata como

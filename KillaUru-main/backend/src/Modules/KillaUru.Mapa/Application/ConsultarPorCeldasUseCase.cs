@@ -40,18 +40,8 @@ internal sealed class ConsultarPorCeldasUseCase(
 
     private async Task<byte[]> ArmarAsync(List<long> celdasOrdenadas, Alcance alcance, CancellationToken ct)
     {
-        var fragmentos = await LeerFragmentosAsync(celdasOrdenadas, alcance, ct);
+        var porCelda = await fuente.ObtenerAsync(celdasOrdenadas, alcance, ct);
+        var fragmentos = porCelda.Where(bytes => bytes.Length > 0).ToList();
         return SerializadorGeoJson.EnsamblarColeccion(fragmentos, reloj.GetUtcNow());
-    }
-
-    private async Task<List<byte[]>> LeerFragmentosAsync(List<long> celdasOrdenadas, Alcance alcance, CancellationToken ct)
-    {
-        var fragmentos = new List<byte[]>(celdasOrdenadas.Count);
-        foreach (var celda in celdasOrdenadas)
-        {
-            var bytes = await fuente.ObtenerAsync(celda, alcance, ct);
-            if (bytes.Length > 0) fragmentos.Add(bytes);
-        }
-        return fragmentos;
     }
 }

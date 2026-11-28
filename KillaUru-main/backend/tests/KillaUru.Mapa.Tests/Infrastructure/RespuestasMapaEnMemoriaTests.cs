@@ -5,7 +5,7 @@ using Microsoft.Extensions.Options;
 namespace KillaUru.Mapa.Tests.Infrastructure;
 
 /// <summary>
-/// Cuerpos del mapa guardados por ETag (006/T033). Con muchos reportes por segundo el ETag cambia a menudo y cada
+/// Cuerpos del mapa guardados por ETag (006/T034). Con muchos reportes por segundo el ETag cambia a menudo y cada
 /// versión deja un cuerpo de ~300 KB: sin tope, la memoria crecería hasta tumbar la API (2 GB en la VM de 1 núcleo).
 /// </summary>
 public sealed class RespuestasMapaEnMemoriaTests

@@ -7,9 +7,20 @@ using NSubstitute;
 namespace KillaUru.Integracion.Tests.Auditoria;
 
 /// <summary>Prueba ADR-013 con dos contextos y una misma conexión/transacción PostgreSQL.</summary>
-public sealed class TransaccionCompartidaTests(BaseDatosPrueba bd)
+/// <remarks>
+/// La acción de otro módulo se simula con <c>dashboard.accion_prueba</c>: la app no puede crear tablas, así que el
+/// migrador la crea antes y se borra al terminar cada prueba. Comparte la colección «EsquemaDashboard» con
+/// EsquemaPrivacidadTests para que nunca coincidan (2026-11-28: fallaba según el orden).
+/// </remarks>
+[Collection("EsquemaDashboard")]
+public sealed class TransaccionCompartidaTests(BaseDatosPrueba bd) : IAsyncLifetime
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    public ValueTask InitializeAsync() => ValueTask.CompletedTask;
+
+    public async ValueTask DisposeAsync() =>
+        await Consulta.EjecutarAsync(bd.CadenaMigrador, "DROP TABLE IF EXISTS dashboard.accion_prueba");
 
     [Theory]
     [InlineData(false)] [InlineData(true)]

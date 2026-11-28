@@ -41,16 +41,31 @@ public sealed class MigracionesTests(BaseDatosPrueba bd)
         await Assert.ThrowsAsync<PostgresException>(() =>
             Consulta.EjecutarAsync(bd.CadenaApp, "CREATE TABLE ingesta.intruso (id int)"));
 
+    /// <remarks>
+    /// Todo ocurre en UNA transacción que se revierte: las tablas de ensayo nunca quedan en la base. Antes se
+    /// confirmaban y aparecían en el esquema dashboard, y EsquemaPrivacidadTests fallaba según el orden de las
+    /// pruebas (2026-11-28). SET ROLE hace que cada orden la ejecute el rol real (migrador crea, app usa).
+    /// </remarks>
     [Fact]
     public async Task La_app_lee_y_escribe_lo_que_crea_el_migrador_salvo_auditoria()
     {
-        await Consulta.EjecutarAsync(bd.CadenaMigrador, "CREATE TABLE IF NOT EXISTS dashboard.prueba_privilegios (id int)");
-        await Consulta.EjecutarAsync(bd.CadenaMigrador, "CREATE TABLE IF NOT EXISTS auditoria.prueba_privilegios (id int)");
+        // Arrange
+        var ct = TestContext.Current.CancellationToken;
+        await using var conexion = new NpgsqlConnection(bd.CadenaSuperusuario);
+        await conexion.OpenAsync(ct);
+        await using var tx = await conexion.BeginTransactionAsync(ct);
+        Task Ejecutar(string sql) => new NpgsqlCommand(sql, conexion, tx).ExecuteNonQueryAsync(ct);
+        await Ejecutar("SET LOCAL ROLE killauru_migrador");
+        await Ejecutar("CREATE TABLE dashboard.prueba_privilegios (id int); CREATE TABLE auditoria.prueba_privilegios (id int)");
+        await Ejecutar("SET LOCAL ROLE killauru_app");
 
-        await Consulta.EjecutarAsync(bd.CadenaApp, "INSERT INTO dashboard.prueba_privilegios VALUES (1); DELETE FROM dashboard.prueba_privilegios");
-        await Consulta.EjecutarAsync(bd.CadenaApp, "INSERT INTO auditoria.prueba_privilegios VALUES (1)");
-        await Assert.ThrowsAsync<PostgresException>(() =>
-            Consulta.EjecutarAsync(bd.CadenaApp, "DELETE FROM auditoria.prueba_privilegios"));   // append-only (RNF-31)
+        // Act
+        await Ejecutar("INSERT INTO dashboard.prueba_privilegios VALUES (1); DELETE FROM dashboard.prueba_privilegios");
+        await Ejecutar("INSERT INTO auditoria.prueba_privilegios VALUES (1)");
+        var borrarAuditoria = Ejecutar("DELETE FROM auditoria.prueba_privilegios");
+
+        // Assert: append-only (RNF-31). Al salir, la transacción se revierte sola (no se confirma).
+        await Assert.ThrowsAsync<PostgresException>(() => borrarAuditoria);
     }
 
     [Fact]

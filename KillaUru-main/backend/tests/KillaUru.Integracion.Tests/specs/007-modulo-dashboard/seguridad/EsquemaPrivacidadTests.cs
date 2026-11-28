@@ -4,6 +4,7 @@ using Npgsql;
 namespace KillaUru.Integracion.Tests.Dashboard;
 
 /// <summary>T022 / RN-17: el esquema dashboard solo contiene columnas sin PII.</summary>
+[Collection("EsquemaDashboard")]
 public sealed class EsquemaPrivacidadTests(BaseDatosPrueba bd)
 {
     [Fact]

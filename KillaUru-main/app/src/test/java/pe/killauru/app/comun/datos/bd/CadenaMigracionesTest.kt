@@ -21,6 +21,7 @@ import pe.killauru.app.soporte.uuid
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 /**
  * T066 · FR-024; SC-008, BD-A1: una actualización de la app no borra lo que el celular guardó. Se arma la base como la
@@ -82,8 +83,9 @@ class CadenaMigracionesTest {
         buildList { while (c.moveToNext()) add((0 until c.columnCount).joinToString("|") { c.getString(it) }) }
     }
 
+    /** Disparadores de la app (`trg_…`, `TriggersValidacion`); Room puede agregar los suyos y no son reglas del dominio. */
     private fun disparadores(db: SupportSQLiteDatabase) =
-        filas(db, "SELECT name FROM sqlite_master WHERE type = 'trigger' ORDER BY name")
+        filas(db, "SELECT name FROM sqlite_master WHERE type = 'trigger' AND substr(name, 1, 4) = 'trg_' ORDER BY name")
 
     @Test
     fun `cada version hasta la actual tiene su esquema JSON guardado`() {
@@ -111,7 +113,9 @@ class CadenaMigracionesTest {
                 filas(db, "SELECT eventoId, estado FROM evento ORDER BY eventoId"),
             )
             assertEquals(listOf("268.0|290.5|3"), filas(db, "SELECT kmDesde, kmHasta, eventos FROM recorrido"))
-            assertEquals(esperados, disparadores(db))
+            val todos = filas(db, "SELECT type || ':' || name FROM sqlite_master WHERE type = 'trigger' ORDER BY name")
+            assertEquals(esperados, disparadores(db), "disparadores en la base migrada: $todos")
+            assertTrue(esperados.isNotEmpty())
             assertFailsWith<SQLiteConstraintException> { db.execSQL(INSERTAR_EVENTO, evento("nace-enviado").also { it[10] = 1 }) }
         } finally {
             bd.close()

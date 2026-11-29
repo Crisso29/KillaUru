@@ -56,6 +56,9 @@ maplibre = { module = "org.maplibre.gl:android-sdk", version = "11.13.0" }
 junit = { module = "junit:junit", version = "4.13.2" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
 robolectric = { module = "org.robolectric:robolectric", version = "4.14.1" }
+# Android que usa Robolectric 4.14.1 en las pruebas (API 33 por @Config y API 35 = targetSdk); ver build.gradle.kts.
+robolectric-android-api33 = { module = "org.robolectric:android-all-instrumented", version = "13-robolectric-9030017-i7" }
+robolectric-android-api35 = { module = "org.robolectric:android-all-instrumented", version = "15-robolectric-12650502-i7" }
 android-test = { module = "androidx.test:core-ktx", version = "1.6.1" }
 android-runner = { module = "androidx.test:runner", version = "1.6.2" }
 konsist = { module = "com.lemonappdev:konsist", version = "0.17.3" }

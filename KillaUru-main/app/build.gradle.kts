@@ -87,6 +87,26 @@ tasks.matching { it.name.endsWith("UnitTestJavaRes") }.configureEach {
 }
 tasks.withType<Test>().configureEach { dependsOn(copiarContratos) }
 
+// Robolectric baja su Android de Maven Central al correr las pruebas; en CI esa descarga a veces falla (IOException en
+// MavenArtifactFetcher) y tumba todas las pruebas que lo usan. Aquí lo baja Gradle (con reintentos y caché) y Robolectric
+// trabaja sin internet. Si una prueba pide otro API, falla avisando qué archivo falta: agregarlo en libs.versions.toml.
+// Una configuración por API: en una sola, Gradle vería dos versiones del mismo módulo y se quedaría con la mayor.
+val androidRobolectric33: Configuration by configurations.creating { isTransitive = false }
+val androidRobolectric35: Configuration by configurations.creating { isTransitive = false }
+dependencies {
+    androidRobolectric33(libs.robolectric.android.api33)
+    androidRobolectric35(libs.robolectric.android.api35)
+}
+val copiarAndroidRobolectric = tasks.register<Sync>("copiarAndroidRobolectric") {
+    from(androidRobolectric33, androidRobolectric35)
+    into(layout.buildDirectory.dir("robolectric"))
+}
+tasks.withType<Test>().configureEach {
+    dependsOn(copiarAndroidRobolectric)
+    systemProperty("robolectric.offline", "true")
+    systemProperty("robolectric.dependency.dir", layout.buildDirectory.dir("robolectric").get().asFile.absolutePath)
+}
+
 kover.reports {
     filters {
         includes { packages("pe.killauru.app.*.dominio", "pe.killauru.app.*.dominio.*") }

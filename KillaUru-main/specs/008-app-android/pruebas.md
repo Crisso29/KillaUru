@@ -218,8 +218,9 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 </details>
 
 <details>
-<summary>JVM — sincronizacion (14 archivos)</summary>
+<summary>JVM — sincronizacion (15 archivos)</summary>
 
+- [CorteDeRedTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/datos/CorteDeRedTest.kt) — respuesta 200 perdida por un corte: reenvío con los mismos `eventoId` y el servidor los cuenta una vez (T063)
 - [ContadorRechazosRoomTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/datos/ContadorRechazosRoomTest.kt): suma real en Room (FR-031)
 - [ContratoIngestaTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/datos/ContratoIngestaTest.kt): petición y respuestas contra `ingesta.openapi.yaml`
 - [DecidirReintentoTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/DecidirReintentoTest.kt): 200 sigue; 429/503 con `Retry-After` espera ese mínimo + 0…25 %; 5xx o sin red sube la escalera con tope (T131, DT-05)

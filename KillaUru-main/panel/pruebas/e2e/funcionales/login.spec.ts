@@ -65,3 +65,16 @@ test('conductor recibe «Esta cuenta no tiene acceso al panel.»', async ({ page
   // Assert
   await expect(page.getByRole('alert')).toHaveText('Esta cuenta no tiene acceso al panel.')
 })
+
+test('el desafío anti-bot es el simulado: el login no sale a internet hacia Cloudflare', async ({ page }) => {
+  // Arrange — se recargan las rutas y se anota toda petición a Cloudflare desde ahora
+  const aCloudflare: string[] = []
+  page.on('request', (peticion) => { if (peticion.url().includes('challenges.cloudflare.com')) aCloudflare.push(peticion.url()) })
+
+  // Act
+  await abrir(page, '/login')
+  await completarLogin(page)
+
+  // Assert — solo el script, que responde el simulador; ningún widget ni desafío real
+  expect(aCloudflare).toEqual(['https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad'])
+})

@@ -11,13 +11,11 @@ export function PaginaLogin() {
   // RutaProtegida trae aquí con ?motivo=sesion cuando la renovación fue rechazada: se explica por qué hay que volver a entrar
   const [params] = useSearchParams()
   return (
-    <PaginaAcceso titulo={TEXTOS_LOGIN.encabezado}>
+    <PaginaAcceso titulo={TEXTOS_LOGIN.encabezado} descripcion={TEXTOS_LOGIN.descripcion}>
       {params.get('motivo') === 'sesion' && <p role="status" className="note warn">{SESION_TERMINADA}</p>}
       <FormularioLogin onExito={notificarLogin} />
       <Link to="/recuperar" className="lnk">{TEXTOS_LOGIN.linkRecuperar}</Link>
-      <p className="hint" style={{ fontSize: 12, borderTop: '1px solid var(--line)', paddingTop: 'var(--s-8)' }}>
-        {TEXTOS_LOGIN.notaSesion}
-      </p>
+      <p className="acceso-nota">{TEXTOS_LOGIN.notaSesion}</p>
     </PaginaAcceso>
   )
 }

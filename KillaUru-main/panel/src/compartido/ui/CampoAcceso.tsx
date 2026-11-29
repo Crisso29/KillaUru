@@ -1,20 +1,18 @@
-// Campo de las pantallas de acceso (login, recuperar, fijar contraseña): etiqueta visible unida a su input por `id`
+// Campo de correo de las pantallas de acceso: etiqueta visible unida a su input por `id`.
+// La contraseña tiene su propio campo con el botón para mostrarla: `CampoContrasena`.
 interface Props {
   nombre: string
   etiqueta: string
-  tipo: 'email' | 'password'
-  autocompletar: 'email' | 'current-password' | 'new-password'
-  /** Sin valor ni onCambiar el campo no es controlado y se lee del formulario al enviar (fijar contraseña). */
-  valor?: string
-  onCambiar?: (valor: string) => void
+  valor: string
+  onCambiar: (valor: string) => void
 }
 
-export function CampoAcceso({ nombre, etiqueta, tipo, autocompletar, valor, onCambiar }: Props) {
-  const controlado = onCambiar ? { value: valor, onChange: (evento: React.ChangeEvent<HTMLInputElement>) => onCambiar(evento.target.value) } : {}
+export function CampoAcceso({ nombre, etiqueta, valor, onCambiar }: Props) {
   return (
     <div className="field">
       <label htmlFor={nombre}>{etiqueta}</label>
-      <input id={nombre} name={nombre} type={tipo} autoComplete={autocompletar} required={Boolean(onCambiar)} {...controlado} />
+      <input id={nombre} name={nombre} type="email" autoComplete="email" inputMode="email" required spellCheck={false}
+        value={valor} onChange={(evento) => onCambiar(evento.target.value)} />
     </div>
   )
 }

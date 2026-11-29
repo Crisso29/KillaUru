@@ -1,0 +1,57 @@
+// Turnstile: el desafío llega al formulario que está en pantalla aunque el login se haya montado dos veces
+// mientras el script cargaba (antes, el aviso de carga iba al primer montaje, ya desmontado, y «Entrar» no se activaba)
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { render } from '@testing-library/react'
+import { Turnstile } from './Turnstile'
+
+/** Turnstile de prueba: al dibujar el widget entrega un token al instante. */
+function cargarTurnstileFalso() {
+  window.turnstile = {
+    render: (_contenedor, opciones) => { opciones.callback('token-prueba'); return 'w1' },
+    reset: () => {},
+  }
+  window.onTurnstileLoad?.()
+}
+
+afterEach(() => {
+  document.getElementById('turnstile-script')?.remove()
+  delete window.turnstile
+  delete window.onTurnstileLoad
+})
+
+describe('Turnstile', () => {
+  it('entrega el token cuando el script termina de cargar', () => {
+    // Arrange
+    const onToken = vi.fn()
+    render(<Turnstile onToken={onToken} resetRef={{ current: null }} />)
+
+    // Act
+    cargarTurnstileFalso()
+
+    // Assert
+    expect(onToken).toHaveBeenCalledWith('token-prueba')
+  })
+
+  it('si el login se vuelve a montar mientras carga el script, el token llega al montaje nuevo', () => {
+    // Arrange — primer montaje pide el script; se desmonta antes de que cargue y se monta otro
+    const primero = render(<Turnstile onToken={vi.fn()} resetRef={{ current: null }} />)
+    primero.unmount()
+    const onTokenNuevo = vi.fn()
+    render(<Turnstile onToken={onTokenNuevo} resetRef={{ current: null }} />)
+
+    // Act
+    cargarTurnstileFalso()
+
+    // Assert
+    expect(onTokenNuevo).toHaveBeenCalledWith('token-prueba')
+  })
+
+  it('el script se agrega una sola vez aunque haya dos montajes', () => {
+    // Arrange y Act
+    render(<Turnstile onToken={vi.fn()} resetRef={{ current: null }} />).unmount()
+    render(<Turnstile onToken={vi.fn()} resetRef={{ current: null }} />)
+
+    // Assert
+    expect(document.querySelectorAll('#turnstile-script')).toHaveLength(1)
+  })
+})

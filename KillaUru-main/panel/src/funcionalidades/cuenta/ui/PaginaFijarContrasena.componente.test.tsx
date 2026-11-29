@@ -67,6 +67,35 @@ describe('PaginaFijarContrasena — modo restablecer', () => {
   })
 })
 
+describe('PaginaFijarContrasena — requisitos con check', () => {
+  it('marca cada requisito obligatorio a medida que se cumple', async () => {
+    // Arrange
+    window.location.hash = '#token=tok-inv'
+    renderizar(<PaginaFijarContrasena modo="invitacion" />)
+    const usuario = userEvent.setup()
+
+    // Act
+    await usuario.type(screen.getByLabelText(/nueva contraseña/i), 'ClaveSegura1234')
+    await usuario.type(screen.getByLabelText(/confirmar/i), 'ClaveSegura1234')
+
+    // Assert
+    const requisitos = screen.getByRole('list', { name: /requisitos/i })
+    expect(requisitos.querySelectorAll('[data-cumple="true"][data-obligatorio="true"]')).toHaveLength(2)
+  })
+
+  it('el medidor informa la fuerza con texto, no solo con color', async () => {
+    // Arrange
+    window.location.hash = '#token=tok-inv'
+    renderizar(<PaginaFijarContrasena modo="invitacion" />)
+
+    // Act
+    await userEvent.setup().type(screen.getByLabelText(/nueva contraseña/i), 'Abcdefghijklm1!x')
+
+    // Assert
+    expect(screen.getByRole('meter', { name: /fuerza/i }).getAttribute('aria-valuetext')).toBe('Fuerte')
+  })
+})
+
 describe('PaginaFijarContrasena — modo invitacion', () => {
   it('204 → "Tu cuenta está lista. Ya puedes iniciar sesión."', async () => {
     // Arrange

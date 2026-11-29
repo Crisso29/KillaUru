@@ -1,10 +1,10 @@
 /*
- * Panel del administrador (Ops): armazón, tablas, mapa, detalle, diálogos y login.
+ * Panel del administrador (Ops): armazón, tablas, mapa, detalle y diálogos. Las pantallas de acceso: acceso.css.
  * Portado sin cambios de referencia/prototipo/killauru-diseno.html (líneas 331-529); los nombres de clase son los
  * del prototipo para poder rastrear cada regla. Adaptaciones: ver los comentarios «Adaptado».
  */
 /* Adaptado: ocupa la ventana (en el prototipo era una caja de 1180 × 822 px dentro de un navegador falso). */
-.ops{display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:48px minmax(0,1fr);height:100dvh;position:relative;background:var(--bg);font-size:13px;line-height:1.38}
+.ops{display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:48px minmax(0,1fr);height:100dvh;position:relative;background:var(--bg);font-size:15px;line-height:1.38}
 .ops .ico{width:16px;height:16px}
 .ops-side{grid-row:1/3;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .ops-logo{height:48px;display:flex;align-items:center;gap:var(--s-8);padding:0 var(--s-13);border-bottom:1px solid var(--line);flex:none}
@@ -14,7 +14,7 @@
 .ops-nav h5{margin:var(--s-13) var(--s-8) var(--s-5);font-size:11px;font-weight:700;color:var(--ink-3)}
 .ops-nav h5:first-child{margin-top:0}
 /* Adaptado: el h5 del segundo grupo no es :first-child de .ops-nav si hay enlaces antes; el margen ya lo da .ops-nav h5. */
-.ops-nav button{display:flex;align-items:center;gap:var(--s-8);border:0;background:transparent;padding:0 var(--s-8);min-height:32px;border-radius:6px;cursor:pointer;text-align:left;color:var(--ink-2);font-size:13px;font-weight:600}
+.ops-nav button{display:flex;align-items:center;gap:var(--s-8);border:0;background:transparent;padding:0 var(--s-8);min-height:36px;border-radius:6px;cursor:pointer;text-align:left;color:var(--ink-2);font-size:14px;font-weight:600}
 .ops-nav button:hover{background:var(--hover);color:var(--ink)}
 .ops-nav button[aria-current="true"]{background:var(--sunken);color:var(--ink)}
 .ops-nav button[aria-current="true"] .ico{color:var(--killa)}
@@ -30,6 +30,7 @@
 .lnk{border:0;background:transparent;color:var(--ink-2);font-size:12px;cursor:pointer;display:inline-flex;gap:var(--s-5);align-items:center;padding:var(--s-3) var(--s-5);border-radius:4px;text-decoration:none}
 .lnk:hover{background:var(--hover);color:var(--ink)}
 .ops-top{display:flex;align-items:center;gap:var(--s-13);padding:0 var(--s-21);border-bottom:1px solid var(--line);background:var(--surface);min-width:0}
+.ops-top-acciones{margin-left:auto;display:flex;align-items:center;gap:var(--s-13)}
 .crumb{display:flex;gap:var(--s-5);align-items:center;color:var(--ink-3);white-space:nowrap}
 .crumb b{color:var(--ink);font-weight:700}
 .search{flex:1;max-width:377px;margin-left:var(--s-21);display:flex;align-items:center;gap:var(--s-8);border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:0 var(--s-8);height:30px;color:var(--ink-3)}
@@ -89,10 +90,10 @@ kbd{font-family:var(--f-data);font-size:10px;border:1px solid var(--line-2);bord
 .sd span{color:var(--ink)}
 .badge{display:inline-flex;align-items:center;gap:var(--s-5);font-size:12px;font-weight:700;border-radius:4px;padding:1px var(--s-8)}
 .badge.activa{background:var(--ok-soft);color:var(--ok)}.badge.pendiente{background:var(--warn-soft);color:var(--warn)}.badge.expirada{background:var(--sunken);color:var(--ink-2)}.badge.reparada{background:var(--info-soft);color:var(--info)}.badge.descartada{background:var(--sunken);color:var(--ink-2)}
-.dt{width:100%;border-collapse:collapse;font-size:13px}
+.dt{width:100%;border-collapse:collapse;font-size:14px}
 .dt th{text-align:left;font-weight:600;font-size:12px;color:var(--ink-3);padding:0 var(--s-13);height:34px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--surface);z-index:1}
 .dt th .ico{width:12px;height:12px;vertical-align:-1px}
-.dt td{padding:0 var(--s-13);height:40px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+.dt td{padding:0 var(--s-13);height:44px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
 .dt tbody tr:hover td{background:var(--hover)}
 .dt tr.sel td{background:var(--killa-soft)}
 .dt .r{text-align:right}
@@ -151,7 +152,7 @@ kbd{font-family:var(--f-data);font-size:10px;border:1px solid var(--line-2);bord
 .tl li.hl::before{background:var(--killa)}
 .tl b{font-weight:600}
 .tl small{display:block;font-size:11px;color:var(--ink-3)}
-.lrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--s-8);align-items:center;padding:0 var(--s-13);height:44px;border:0;border-bottom:1px solid var(--line);background:transparent;width:100%;text-align:left;cursor:pointer;font-size:13px}
+.lrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--s-8);align-items:center;padding:0 var(--s-13);height:48px;border:0;border-bottom:1px solid var(--line);background:transparent;width:100%;text-align:left;cursor:pointer;font-size:14px}
 .lrow:hover{background:var(--hover)}
 .lrow[aria-selected="true"]{background:var(--killa-soft)}
 .lrow b{font-weight:600}
@@ -189,13 +190,6 @@ kbd{font-family:var(--f-data);font-size:10px;border:1px solid var(--line-2);bord
 .modal-f small{font-size:11px;color:var(--ink-3);display:flex;gap:4px;align-items:center}
 .modal-f div{display:flex;gap:var(--s-8)}
 .otoast{position:absolute;right:var(--s-21);bottom:var(--s-21);background:var(--ink);color:var(--surface);padding:var(--s-8) var(--s-13);border-radius:6px;font-size:13px;z-index:70;box-shadow:var(--shadow-lg);display:flex;gap:var(--s-8);align-items:center}
-/* Adaptado: el login es una página propia, no una celda de .ops. */
-.login{position:relative;overflow:hidden;background:var(--bg);min-height:100dvh}
-.login>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
-.login-card{position:absolute;left:50%;top:38.2%;transform:translate(-50%,-50%);width:377px;background:var(--surface);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow-lg);padding:var(--s-34) var(--s-34) var(--s-21);display:grid;gap:var(--s-13)}
-.login-card h3{font-size:21px;font-weight:800}
-.login-card .field input{min-height:40px;font-size:14px}
-.login-foot{position:absolute;left:0;right:0;bottom:var(--s-21);text-align:center;font-size:11px;color:var(--ink-3)}
 .strip text{fill:var(--ink-3);font-family:var(--f-data);font-size:10.5px}
 .strip .town{fill:var(--ink-2);font-family:var(--f-body);font-weight:600;font-size:11.5px}
 
@@ -207,11 +201,6 @@ kbd{font-family:var(--f-data);font-size:10px;border:1px solid var(--line-2);bord
 /* Adaptado: «Saltar al contenido» visible solo al recibir el foco (WCAG 2.4.1). */
 .saltar{position:absolute;left:-9999px;top:var(--s-8);z-index:100;background:var(--surface);padding:var(--s-8) var(--s-13);border-radius:6px;box-shadow:var(--shadow-lg)}
 .saltar:focus{left:var(--s-8)}
-/* Adaptado: formulario del login con el espaciado de .login-card; el SVG de fondo cubre la página. */
-.login>svg{opacity:1}
-.formulario-login{display:grid;gap:var(--s-13)}
-.login-card .lnk{justify-self:start}
-@media (max-width:480px){.login-card{width:calc(100% - var(--s-34));padding:var(--s-21)}}
 /* Globo de ayuda (prototipo, línea 404). */
 .tip{position:absolute;z-index:80;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12px;padding:var(--s-5) var(--s-8);border-radius:6px;max-width:260px;box-shadow:var(--shadow-lg);line-height:1.3;white-space:normal;font-weight:400}
 /* Adaptado: .seg con radios reales (accesibles por teclado) en vez de <button aria-pressed>. */

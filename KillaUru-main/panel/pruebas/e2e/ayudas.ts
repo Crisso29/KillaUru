@@ -45,6 +45,6 @@ export async function iniciarSesion(page: Page, correo = 'ops@killauru.pe', cont
 export async function completarLogin(page: Page, correo = 'ops@killauru.pe', contrasena = 'Demo1234!') {
   if (!page.url().includes('/login')) await abrir(page, '/login')
   await page.getByLabel('Correo').fill(correo)
-  await page.getByLabel('Contraseña').fill(contrasena)
+  await page.getByLabel('Contraseña', { exact: true }).fill(contrasena) // exacto: el botón del ojo también la nombra
   await expect(page.getByRole('button', { name: 'Entrar' })).toBeEnabled()
 }

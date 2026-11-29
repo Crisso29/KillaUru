@@ -211,6 +211,44 @@ description: "Tareas del panel de administración «KillaUru Ops»"
 - [ ] T093 Antes de cada versión: `npm run e2e:pruebas` (flujos críticos contra «killauru-pruebas»), revisión manual con NVDA + Firefox y Mozilla HTTP Observatory (≥ A); anotar resultados en el calendario de simulacros de 001 — `../deploy/runbooks/simulacros.md` · (SC-003, SC-004, SC-006, SC-009)
 - [ ] T094 Marcar `checklists/trazabilidad.md` y llevar al autor los pendientes de `research.md` y los huecos H-01…H-06 · (constitución I)
 
+## Phase 12: Mejora de las pantallas de acceso (2026-11-28, pedido del autor)
+
+Cada regla nueva empezó con su prueba en rojo (constitución VII). Evidencia:
+[2026-11-28-panel-acceso](../../docs/seguimiento/evidencias/pruebas/2026-11-28-panel-acceso/README.md).
+
+### Pruebas
+
+- [x] T095 [P] `requisitos.unitaria.test.ts` (largo 0/9/10/128/129; coinciden con vacías y distintas; recomendaciones con tilde, ñ y espacio; las recomendaciones no bloquean) y `fuerza.unitaria.test.ts` (niveles 0–4, frase larga, más de 128 = 0) — `F/cuenta/modelo/` · (FR-052)
+- [x] T096 [P] `relieve.unitaria.test.ts` (perfil determinista, dentro de su franja, usa toda la franja, aspereza, altura de la cresta) y `calzada.unitaria.test.ts` (ancho en perspectiva, eje centrado, curva de Bézier) — `compartido/ui/paisaje/` · (FR-053)
+- [x] T097 `CampoContrasena.componente.test.tsx` (oculta al empezar, mostrar y volver a ocultar, `aria-pressed`, no envía el formulario); casos nuevos en `PaginaFijarContrasena` (checks obligatorios y medidor en texto) y `FormularioLogin` (ver la contraseña) — · (FR-051, FR-052)
+
+### Implementación
+
+- [x] T098 `CampoContrasena` (ojo dentro del campo) en login y nueva contraseña; `CampoAcceso` queda solo para el correo; íconos `eye`, `eyeoff` y `circle` — `compartido/ui/` · (FR-051)
+- [x] T099 `requisitos`, `fuerza`, `RequisitosContrasena` y textos; `PaginaFijarContrasena` con campos controlados — `F/cuenta/` · (FR-052)
+- [x] T101 Turnstile: si el login se monta de nuevo mientras carga el script, el aviso de carga va al montaje vigente (antes iba al desmontado y «Entrar» no se activaba). Prueba en rojo primero: `Turnstile.componente.test.tsx` — `F/login/ui/Turnstile.tsx` · (FR-005)
+- [x] T102 E2E: el script simulado de Turnstile se intercepta con su consulta (`api.js?render=explicit…`); antes las E2E cargaban el Turnstile real de Cloudflare por internet (causa del caso «flaky» del 2026-11-28). Guardia: `login.spec.ts` «no sale a internet hacia Cloudflare» — `E2E/simEstado.ts` · (FR-050)
+- [x] T100 Tarjeta de 480 px y fondo `FondoAndes` (cordilleras con nieve, neblina, luna y carretera que se pierde tras la loma) en `acceso.css`; reemplaza a `FondoCorredor` y las reglas `.login*` de `ops.css` — `compartido/ui/paisaje/`, `compartido/estilos/acceso.css` · (FR-053)
+
+## Phase 13: Modo claro y oscuro con botón (2026-11-28, pedido del autor)
+
+Sin elección, el panel sigue al sistema; el botón cambia y se recuerda (FR-054). Cada prueba se vio fallar antes de
+implementar. Evidencia: [2026-11-28-panel-tema](../../docs/seguimiento/evidencias/pruebas/2026-11-28-panel-tema/README.md).
+
+### Pruebas
+
+- [x] T103 [P] `tema.unitaria.test.ts`: sin elección sigue al sistema, lo elegido manda, opuesto, valor guardado ajeno descartado, ida y vuelta con `data-theme` — `C/tema/modelo/` · (FR-054)
+- [x] T104 [P] `preferencia.componente.test.ts`: aplica lo guardado, guarda solo `ku-tema`, vale sin permiso para guardar, avisa y deja de avisar — `C/tema/` · (FR-054)
+- [x] T105 [P] `BotonTema.componente.test.tsx`: interruptor «Modo oscuro» con `aria-pressed`, ida y vuelta, dos botones con el mismo estado — `C/ui/` · (FR-054)
+- [x] T106 [P] `repintarIconos.unitaria.test.ts`: al cambiar de tema se reemplazan los íconos ya cargados del mapa — `F/mapa/ui/` · (FR-054)
+- [x] T107 E2E `funcionales/tema.spec.ts` (sigue al sistema, la elección sobrevive al login y a recargar, volver a claro desde la barra) y caso nuevo en `seguridad/almacenamiento.spec.ts` (solo `ku-tema`) · (FR-054, FR-006)
+
+### Implementación
+
+- [x] T108 `modelo/tema.ts`, `preferencia.ts` (único archivo con `localStorage` permitido por ESLint), `BotonTema` en `BarraSuperior` y `PaginaAcceso`, íconos `sun` y `moon`, `aplicarTemaGuardado()` en `main.tsx` antes del primer dibujo, `index.html` sin `data-theme` fijo y repintado de íconos en `useMapaBase` · (FR-054)
+
+---
+
 ## Dependencies & Execution Order
 
 Phase 1 → Phase 2 → US1 (login) → US2 (mapa) → US5 (usuarios: aporta `useActores`, que usan el detalle del mapa, el Resumen y la Auditoría) → US8 → (US3, US4, US6 en paralelo) → US7 → Polish. US3 necesita el detalle de US2; US4 necesita `useMapaAdmin` (US2), las listas de US3 y `useRevision` (US5); US6 necesita `useActores` (US5); US7 necesita `consultarAuditoria` de US6 para «Recientes». El E2E real (T093) necesita 001, 003, 004, 006 y 007 desplegados en «killauru-pruebas» con H-02 resuelto; el mapa base necesita H-04 (008). Sin H-04, el mapa funciona con la lista y un aviso.

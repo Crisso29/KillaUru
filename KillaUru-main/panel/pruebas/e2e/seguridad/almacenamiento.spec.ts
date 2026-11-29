@@ -16,6 +16,17 @@ test('localStorage vacío tras login', async ({ page }) => {
   expect(claves).toEqual([])
 })
 
+test('tras elegir el tema, localStorage solo guarda «ku-tema» con «claro» u «oscuro» (FR-054)', async ({ page }) => {
+  // Arrange
+  await page.getByRole('button', { name: 'Modo oscuro' }).click()
+
+  // Act
+  const guardado = await page.evaluate(() => ({ ...localStorage }))
+
+  // Assert — ni sesión ni datos personales: la única excepción a FR-006
+  expect(guardado).toEqual({ 'ku-tema': expect.stringMatching(/^(claro|oscuro)$/) })
+})
+
 test('sessionStorage vacío tras login', async ({ page }) => {
   // Arrange y Act
   const claves = await page.evaluate(() => Object.keys(sessionStorage))

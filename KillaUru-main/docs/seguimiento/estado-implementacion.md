@@ -13,21 +13,21 @@ Este informe sustituye el resumen desactualizado del 9 de noviembre.
 
 ## Seguimiento actual
 
-Conteos de casillas en `tasks.md`; no son cobertura ni certificación de producción.
+Conteos de casillas en `tasks.md`, recontados el 2026-11-28; no son cobertura ni certificación de producción.
 
 | Spec | Área | Marcadas / total | Pendientes |
 |---|---|---:|---:|
-| 001 | Plataforma | 74/85 | 11 |
+| 001 | Plataforma | 78/87 | 9 |
 | 002 | Auditoría | 35/38 | 3 |
 | 003 | Identidad | 65/65 | 0 |
-| 004 | Anomalías | 56/58 | 2 |
-| 005 | Ingesta | 29/41 | 12 |
-| 006 | Consulta de mapa | 23/33 | 10 |
+| 004 | Anomalías | 57/59 | 2 |
+| 005 | Ingesta | 31/42 | 11 |
+| 006 | Consulta de mapa | 25/35 | 10 |
 | 007 | Dashboard | 24/26 | 2 |
-| 008 | Android | 104/130 | 26 |
+| 008 | Android | 110/133 | 23 |
 | 009 | Dataset/modelo | 45/74 | 29 |
-| 010 | Panel | 77/94 | 17 |
-| **Total** | | **532/644** | **112** |
+| 010 | Panel | 101/108 | 7 |
+| **Total** | | **571/667** | **96** |
 
 Panel tenía 88 tareas marcadas. Se reabrieron 11 por E2E vacíos u omitidos:
 T032, T033, T034, T050, T058, T062, T068, T081, T085, T086 y T087.
@@ -114,6 +114,8 @@ La deuda técnica ya demostrada (procesamiento, pools, *healthcheck*, prueba int
 - **DT-01 resuelta (2026-11-24):** Fix A `MarcarLoteAsync` → 1 commit WAL por lote (antes: N fsyncs, 38 % del tiempo en disco). Fix B proyección slim `DesdeAsync` → 5 columnas sin geometría `Posicion`. 9 tests unitarios nuevos en `KillaUru.Ingesta.Tests`; 1179/1182 en verde (3 omitidos de despliegue sin Docker). 005/T041 cerrado.
 - **DT-02 resuelta (2026-11-24):** `NpgsqlDataSourceBuilder` + `UseNetTopologySuite()` en `ConfiguracionExtensions`; singleton de `NpgsqlDataSource` compartido por todos los `DbContext` vía DI. Un pool real de 30 conexiones (antes 3 × 30 = 90). 3 tests `UnFuenteConexionesTests` en verde; 921 pruebas unitarias sin fallas. 001/T082 cerrado.
 - **Suite backend completa (2026-11-21, Docker, 2 ejecuciones seguidas):** 1141 casos: 1138 aprobados, 0 fallidos y 3 omitidos (E2E pendientes).
+- **Panel — pantallas de acceso (2026-11-28):** [tarjeta de 480 px, ojo para ver la contraseña, requisitos con check y medidor, paisaje del corredor](evidencias/pruebas/2026-11-28-panel-acceso/README.md). FR-051…FR-053, T095–T102 con TDD; 548 Vitest (85,2 % de líneas), 126 E2E sin reintentos, ESLint, `tsc -b`, dependency-cruiser y build en verde.
+- **Panel — modo claro y oscuro (2026-11-28):** [interruptor en la barra y en el acceso; sin elección sigue al sistema y la elección se recuerda](evidencias/pruebas/2026-11-28-panel-tema/README.md). FR-054, T103–T108 con TDD. 575 Vitest (85,3 % de líneas), 134 E2E sin reintentos, ESLint, `tsc -b`, dependency-cruiser y build en verde.
 - **Panel:** E2E simulados completos; `e2e:pruebas` requiere `PANEL_URL` y el entorno desplegado; T087 (.size-limit, Lighthouse) pendiente.
 - **Android:** aún no existen `src/androidTest/` ni `src/test/resources/`; quedan pruebas
   instrumentadas, de campo, sesión y sincronización. No se ejecutó Gradle en este cambio.

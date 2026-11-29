@@ -88,9 +88,14 @@ const TURNSTILE_SCRIPT = `(() => {
   if (typeof window.onTurnstileLoad === 'function') window.onTurnstileLoad()
 })()`
 
+/** Script de Turnstile con o sin consulta (`?render=explicit&onload=onTurnstileLoad`). */
+export const URL_SCRIPT_TURNSTILE = /^https:\/\/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js(\?.*)?$/
+
 export async function registrarRutas(page: Page) {
   const sim = crearEstado()
-  await page.route('https://challenges.cloudflare.com/turnstile/v0/api.js', (route) =>
+  // RegExp: el panel pide `api.js?render=explicit&onload=…` y un glob sin la consulta no coincidía. Hasta el 2026-11-28
+  // las E2E cargaban el Turnstile real de Cloudflare por internet y a veces «Entrar» tardaba más de 5 s en activarse.
+  await page.route(URL_SCRIPT_TURNSTILE, (route) =>
     route.fulfill({ body: TURNSTILE_SCRIPT, contentType: 'text/javascript; charset=utf-8' }),
   )
   await page.route('**/api/v1/**', async (route: Route) => {

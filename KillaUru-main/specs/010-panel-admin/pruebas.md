@@ -74,8 +74,10 @@ Abre una categoría para ir al archivo exacto. Se listan archivos con pruebas, n
 helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecutarlos.
 
 <details>
-<summary>Unitarias (37 archivos)</summary>
+<summary>Unitarias (43 archivos)</summary>
 
+- [tema.unitaria.test.ts](../../panel/src/compartido/tema/modelo/tema.unitaria.test.ts): sin elección sigue al sistema; lo elegido manda; valor guardado ajeno descartado (T103)
+- [repintarIconos.unitaria.test.ts](../../panel/src/funcionalidades/mapa/ui/repintarIconos.unitaria.test.ts): al cambiar de tema se reemplazan los íconos del mapa (T106)
 - [anomaliasSimuladas.unitaria.test.ts](../../panel/pruebas/msw/simulador/anomaliasSimuladas.unitaria.test.ts): simulador con la tabla RN-07 del backend (TablaModeracion.cs) y filtros del contrato 006
 - [problema.unitaria.test.ts](../../panel/src/api/problema.unitaria.test.ts)
 - [rutaBusqueda.unitaria.test.ts](../../panel/src/app/marco/rutaBusqueda.unitaria.test.ts): a qué pantalla lleva cada búsqueda rápida
@@ -91,6 +93,10 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 - [nombreActor.unitaria.test.ts](../../panel/src/funcionalidades/auditoria/modelo/nombreActor.unitaria.test.ts): columna «Actor»: sistema, correo, cuenta borrada o id mientras llega
 - [textoAccion.unitaria.test.ts](../../panel/src/funcionalidades/auditoria/modelo/textoAccion.unitaria.test.ts)
 - [contrasena.unitaria.test.ts](../../panel/src/funcionalidades/cuenta/modelo/contrasena.unitaria.test.ts)
+- [requisitos.unitaria.test.ts](../../panel/src/funcionalidades/cuenta/modelo/requisitos.unitaria.test.ts): checks de la nueva contraseña; obligatorios = servidor (D13), recomendaciones sin bloquear (FR-052)
+- [fuerza.unitaria.test.ts](../../panel/src/funcionalidades/cuenta/modelo/fuerza.unitaria.test.ts): niveles del medidor de fuerza (FR-052)
+- [relieve.unitaria.test.ts](../../panel/src/compartido/ui/paisaje/relieve.unitaria.test.ts): cordilleras del fondo de acceso, deterministas y dentro de su franja (FR-053)
+- [calzada.unitaria.test.ts](../../panel/src/compartido/ui/paisaje/calzada.unitaria.test.ts): carretera en perspectiva del fondo de acceso (FR-053)
 - [tokenDelFragmento.unitaria.test.ts](../../panel/src/funcionalidades/cuenta/modelo/tokenDelFragmento.unitaria.test.ts)
 - [descarga.unitaria.test.ts](../../panel/src/funcionalidades/exportacion/modelo/descarga.unitaria.test.ts)
 - [solicitud.unitaria.test.ts](../../panel/src/funcionalidades/exportacion/modelo/solicitud.unitaria.test.ts)
@@ -117,13 +123,17 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 </details>
 
 <details>
-<summary>Componentes con jsdom (24 archivos)</summary>
+<summary>Componentes con jsdom (28 archivos)</summary>
 
+- [preferencia.componente.test.ts](../../panel/src/compartido/tema/preferencia.componente.test.ts): aplica y guarda solo `ku-tema`; vale sin permiso para guardar (T104)
+- [BotonTema.componente.test.tsx](../../panel/src/compartido/ui/BotonTema.componente.test.tsx): interruptor «Modo oscuro» con `aria-pressed` (T105)
 - [BusquedaRapida.componente.test.tsx](../../panel/src/app/marco/BusquedaRapida.componente.test.tsx)
 - [Marco.componente.test.tsx](../../panel/src/app/marco/Marco.componente.test.tsx)
 - [armazon.componente.test.tsx](../../panel/src/app/marco/armazon.componente.test.tsx): menú con página actual, migas, contador y marca DEMO
 - [rutasPublicas.componente.test.tsx](../../panel/src/app/rutasPublicas.componente.test.tsx): los enlaces `/cuenta/verificar|restablecer|invitacion` abren su página y su mensaje
 - [Avisos.componente.test.tsx](../../panel/src/compartido/ui/Avisos.componente.test.tsx)
+- [Turnstile.componente.test.tsx](../../panel/src/funcionalidades/login/ui/Turnstile.componente.test.tsx): el token llega al montaje vigente aunque el login se monte dos veces mientras carga el script (T101)
+- [CampoContrasena.componente.test.tsx](../../panel/src/compartido/ui/CampoContrasena.componente.test.tsx): botón «Mostrar contraseña» con `aria-pressed` (FR-051)
 - [Dialogo.componente.test.tsx](../../panel/src/compartido/ui/Dialogo.componente.test.tsx)
 - [PaginaAuditoria.componente.test.tsx](../../panel/src/funcionalidades/auditoria/ui/PaginaAuditoria.componente.test.tsx)
 - [PaginaFijarContrasena.componente.test.tsx](../../panel/src/funcionalidades/cuenta/ui/PaginaFijarContrasena.componente.test.tsx)
@@ -188,7 +198,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 </details>
 
 <details>
-<summary>E2E simulado — funcionales (9 archivos)</summary>
+<summary>E2E simulado — funcionales (10 archivos)</summary>
 
 - [auditoria.spec.ts](../../panel/pruebas/e2e/funcionales/auditoria.spec.ts)
 - [cuenta.spec.ts](../../panel/pruebas/e2e/funcionales/cuenta.spec.ts)
@@ -198,6 +208,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 - [moderacion.spec.ts](../../panel/pruebas/e2e/funcionales/moderacion.spec.ts)
 - [resumen.spec.ts](../../panel/pruebas/e2e/funcionales/resumen.spec.ts)
 - [sesion.spec.ts](../../panel/pruebas/e2e/funcionales/sesion.spec.ts)
+- [tema.spec.ts](../../panel/pruebas/e2e/funcionales/tema.spec.ts): sigue al sistema; la elección sobrevive al login y a recargar (T107)
 - [usuarios.spec.ts](../../panel/pruebas/e2e/funcionales/usuarios.spec.ts)
 
 </details>
@@ -213,7 +224,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 <details>
 <summary>E2E simulado — seguridad del navegador (1 archivo)</summary>
 
-- [almacenamiento.spec.ts](../../panel/pruebas/e2e/seguridad/almacenamiento.spec.ts)
+- [almacenamiento.spec.ts](../../panel/pruebas/e2e/seguridad/almacenamiento.spec.ts): vacío tras login; tras elegir tema, solo `ku-tema` (T034, T107)
 
 </details>
 

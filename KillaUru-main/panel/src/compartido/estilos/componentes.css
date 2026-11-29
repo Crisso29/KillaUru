@@ -50,3 +50,9 @@
 .bar{height:6px;background:var(--sunken);border-radius:999px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--killa);border-radius:999px}
 .row{display:flex;align-items:center;gap:var(--s-13);justify-content:space-between}
+
+/* Interruptor de modo claro y oscuro (FR-054): 44 px para tocarlo bien (WCAG 2.5.5). */
+.boton-tema{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink-2);cursor:pointer}
+.boton-tema:hover{background:var(--hover);color:var(--ink)}
+.boton-tema:focus-visible{outline:2px solid var(--killa);outline-offset:2px}
+.boton-tema[aria-pressed="true"]{color:var(--killa)}

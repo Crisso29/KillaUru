@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from 'react'
 import maplibregl, { type StyleSpecification } from 'maplibre-gl'
 import { Protocol } from 'pmtiles'
 import { entorno } from '@/config/entorno'
+import { suscribirTema } from '@/compartido/tema/preferencia'
 import { obtenerIconos, RELACION_PIXELES } from './iconos'
+import { repintarIconos } from './repintarIconos'
 import { FUENTE_ANOMALIAS, CAPA_ANOMALIAS, capaAnomalias } from './capas'
 
 maplibregl.setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-csp-worker.js', import.meta.url).toString())
@@ -35,6 +37,7 @@ export function useMapaBase(onSeleccionar: (id: string) => void) {
     mapaRef.current = mapa
     return () => { mapa.remove(); maplibregl.removeProtocol('pmtiles') }
   }, [])
+  useEffect(() => suscribirTema(() => repintarIconos(mapaRef.current, obtenerIconos())), [])
   return { contenedor, mapaRef, listo, respaldo }
 }
 

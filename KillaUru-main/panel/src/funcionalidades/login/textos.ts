@@ -3,7 +3,7 @@ import { minutosRestantes, horaEnLima } from './modelo/bloqueo'
 
 export const TEXTOS_LOGIN = {
   titulo: 'KillaUru Ops',
-  subtitulo: 'Panel de operación · solo personal autorizado',
+  descripcion: 'Entra con tu cuenta de operación del corredor PE-28A.',
   encabezado: 'Iniciar sesión',
   labelCorreo: 'Correo electrónico',
   labelContrasena: 'Contraseña',
@@ -15,6 +15,7 @@ export const TEXTOS_LOGIN = {
 
 export const TEXTOS_RECUPERAR = {
   titulo: 'Recuperar contraseña',
+  descripcion: 'Te enviaremos un enlace para elegir una contraseña nueva.',
   labelCorreo: 'Correo electrónico',
   botonEnviar: 'Enviar enlace',
   cargando: 'Enviando…',

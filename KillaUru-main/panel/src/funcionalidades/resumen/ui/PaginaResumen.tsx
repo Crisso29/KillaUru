@@ -21,7 +21,7 @@ export function PaginaResumen({ requiereAtencionSlot, franjaSlot, hoy = new Date
   const [dias, setDias] = useState<7 | 14 | 30>(14)
   const { data: resumen, isLoading, isError } = useIndicadores(dias)
   const encabezado = <Encabezado hoy={hoy} dias={dias} urlPaneles={resumen?.urlPanelesTecnicos} />
-  if (isLoading || isError || !resumen) return <ResumenSinDatos encabezado={encabezado} cargando={isLoading} />
+  if (isLoading || isError || !resumen || !resumen.indicadores) return <ResumenSinDatos encabezado={encabezado} cargando={isLoading} />
   return (
     <section aria-label="Resumen" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--s-21)' }}>
       {encabezado}

@@ -10,7 +10,7 @@ import { TEXTOS_RECUPERAR } from '../textos'
 export function PaginaRecuperar() {
   const [exito, setExito] = useState(false)
   return (
-    <PaginaAcceso titulo={TEXTOS_RECUPERAR.titulo}>
+    <PaginaAcceso titulo={TEXTOS_RECUPERAR.titulo} descripcion={TEXTOS_RECUPERAR.descripcion}>
       {exito ? <p role="status" className="note ok">{TEXTOS_RECUPERAR.exito}</p> : <FormularioRecuperar onEnviado={() => setExito(true)} />}
       <Link to="/login" className="lnk">{TEXTOS_RECUPERAR.linkVolver}</Link>
     </PaginaAcceso>
@@ -29,9 +29,9 @@ function FormularioRecuperar({ onEnviado }: { onEnviado: () => void }) {
   }
   return (
     <form onSubmit={enviar} className="formulario-login">
-      <CampoAcceso nombre="correo" etiqueta={TEXTOS_RECUPERAR.labelCorreo} tipo="email" autocompletar="email" valor={correo} onCambiar={setCorreo} />
+      <CampoAcceso nombre="correo" etiqueta={TEXTOS_RECUPERAR.labelCorreo} valor={correo} onCambiar={setCorreo} />
       {error && <p role="alert" className="note bad">{error}</p>}
-      <button type="submit" className="btn btn-primary btn-block" disabled={isPending} style={{ minHeight: 40, fontSize: 14 }}>
+      <button type="submit" className="btn btn-primary btn-block" disabled={isPending}>
         {isPending ? TEXTOS_RECUPERAR.cargando : TEXTOS_RECUPERAR.botonEnviar}
       </button>
     </form>

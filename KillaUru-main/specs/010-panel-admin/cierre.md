@@ -1,7 +1,7 @@
 # Cierre de spec 010 — Panel administrativo
 
-**Revisado:** 2026-11-24. **Estado:** E2E local completado; cierre de producción no acreditado.
-**Seguimiento:** 87/94 tareas marcadas; 7 pendientes en tasks.md (T087–T094, excluidas T088 que sigue abierta).
+**Revisado:** 2026-11-28. **Estado:** E2E local completado; cierre de producción no acreditado.
+**Seguimiento:** 103/110 tareas marcadas; 7 pendientes en tasks.md (T087–T091, T093 y T094).
 [Requisitos](spec.md) · [Tareas](tasks.md) · [Pruebas](pruebas.md) · [Plan de cierre global](../../docs/guias/cierre-y-despliegue.md)
 
 ## Dependencias
@@ -24,6 +24,18 @@ pruebas: rutas frente a los contratos, variables CSS, páginas de las rutas, ses
 Simulador MSW con estado en memoria y tabla RN-07. 62 casos E2E funcionales, de accesibilidad y seguridad,
 todos en verde en los 3 navegadores.
 **499 Vitest, 62×3 E2E, ESLint y `tsc -b` en verde.** [Evidencia: parte 6](../../docs/seguimiento/evidencias/pruebas/2026-11-24-panel-parte6/README.md).
+
+**Mejora de las pantallas de acceso (2026-11-28):** tarjeta de 480 px con letra de 17 px, ojo para ver la
+contraseña, requisitos con check y medidor de fuerza en la nueva contraseña (obligatorios = servidor, D13), y el fondo
+con el paisaje del corredor dibujado en el navegador. FR-051…FR-053, T095–T100, con TDD (pruebas en rojo primero). Al correr las E2E aparecieron dos defectos de Turnstile
+(T101 en el componente, T102 en la simulación): las E2E cargaban el Turnstile real de Cloudflare.
+**548 Vitest (85,2 % de líneas), 126 E2E sin reintentos, ESLint, `tsc -b`, dependency-cruiser y build en verde.**
+[Evidencia: pantallas de acceso](../../docs/seguimiento/evidencias/pruebas/2026-11-28-panel-acceso/README.md).
+
+**Modo claro y oscuro (2026-11-28):** interruptor «Modo oscuro» en la barra superior y en el acceso. Sin elección
+sigue al sistema; la elección se recuerda con la clave `ku-tema` (FR-054, única excepción a la regla de
+`localStorage`, que no guarda datos personales ni de sesión). T103–T108 con TDD. **575 Vitest (85,3 % de líneas), 134 E2E sin reintentos, ESLint, `tsc -b`, dependency-cruiser y build en verde.**
+[Evidencia: modo claro y oscuro](../../docs/seguimiento/evidencias/pruebas/2026-11-28-panel-tema/README.md).
 
 ## Qué falta localmente
 

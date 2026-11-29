@@ -5,7 +5,12 @@ import '@/compartido/estilos/base.css'
 import '@/compartido/estilos/fuentes.css'
 import '@/compartido/estilos/componentes.css'
 import '@/compartido/estilos/ops.css'
+import '@/compartido/estilos/acceso.css'
 import { App } from '@/app/App'
+import { aplicarTemaGuardado } from '@/compartido/tema/preferencia'
+
+// Antes del primer dibujo, para que no parpadee el tema contrario (FR-054)
+aplicarTemaGuardado()
 
 const raiz = document.getElementById('raiz')
 if (!raiz) throw new Error('Elemento #raiz no encontrado')

@@ -1,0 +1,108 @@
+/*
+ * Pantallas de acceso (login, recuperar, verificar correo, fijar contraseña). Rediseño 2026-11-28: tarjeta amplia
+ * (480 px) con letra de 17 px y campos de 52 px, sobre el paisaje del corredor (`ui/paisaje/FondoAndes.tsx`).
+ * Detalle y motivos: docs/seguimiento/evidencias/pruebas/2026-11-28-panel-acceso/README.md.
+ */
+
+/* Colores del paisaje. Claro: mañana en la puna, el lejano azulado por la perspectiva aérea. */
+:root {
+  --paisaje-cielo-alto: #8FBCC6;
+  --paisaje-cielo-bajo: #E3EEEA;
+  --paisaje-luna: #FBF4DC;
+  --paisaje-cerro-1: #A9C1C7;
+  --paisaje-cerro-2: #7E9CA1;
+  --paisaje-cerro-3: #587769;
+  --paisaje-cerro-4: #3A5244;
+  --paisaje-nieve: #F4F8F9;
+  --paisaje-sombra: #0F1E24;
+  --paisaje-neblina: #E3EEEA;
+  --paisaje-asfalto: #2D3337;
+  --paisaje-pie: #E8F0EC; /* 7,9:1 sobre --paisaje-cerro-4 */
+}
+
+/* Oscuro: la misma vía de noche, con la luna encendida. Dos bloques, igual que tokens.css (sistema y elección manual). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paisaje-cielo-alto: #040C11;
+    --paisaje-cielo-bajo: #143440;
+    --paisaje-luna: #F4E7BF;
+    --paisaje-cerro-1: #21404B;
+    --paisaje-cerro-2: #18323C;
+    --paisaje-cerro-3: #11262E;
+    --paisaje-cerro-4: #0A1A20;
+    --paisaje-nieve: #9AB4BD;
+    --paisaje-sombra: #000000;
+    --paisaje-neblina: #143440;
+    --paisaje-asfalto: #04090C;
+    --paisaje-pie: #A6BAC0;
+  }
+}
+:root[data-theme="dark"] {
+  --paisaje-cielo-alto: #040C11;
+  --paisaje-cielo-bajo: #143440;
+  --paisaje-luna: #F4E7BF;
+  --paisaje-cerro-1: #21404B;
+  --paisaje-cerro-2: #18323C;
+  --paisaje-cerro-3: #11262E;
+  --paisaje-cerro-4: #0A1A20;
+  --paisaje-nieve: #9AB4BD;
+  --paisaje-sombra: #000000;
+  --paisaje-neblina: #143440;
+  --paisaje-asfalto: #04090C;
+  --paisaje-pie: #A6BAC0;
+}
+
+.acceso{position:relative;min-height:100dvh;display:grid;place-items:center;padding:var(--s-34) var(--s-21) var(--s-55);overflow:hidden;background:var(--paisaje-cielo-bajo)}
+.fondo-andes{position:absolute;inset:0;width:100%;height:100%}
+.acceso-tema{position:absolute;top:var(--s-21);right:var(--s-21)}
+.acceso-tema .boton-tema{box-shadow:var(--shadow)}
+
+/* La tarjeta: lo único con borde y sombra; todo lo demás es paisaje. */
+.acceso-tarjeta{position:relative;width:min(480px,100%);background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-lg);padding:40px 48px 32px;display:grid;gap:var(--s-21)}
+.acceso-marca{display:flex;align-items:center;justify-content:center;gap:var(--s-13)}
+.acceso-producto{font-family:var(--f-display);font-weight:800;font-size:19px;color:var(--ink)}
+.acceso-encabezado{display:grid;gap:var(--s-8);text-align:center}
+.acceso-encabezado h1{font-family:var(--f-display);font-weight:900;font-size:var(--t-34);line-height:1.1;color:var(--ink)}
+.acceso-encabezado p{font-size:17px;line-height:1.45;color:var(--ink-2)}
+
+/* Formulario: campos y botón altos, fáciles de leer y de tocar (WCAG 2.5.5: 44 px o más). */
+.formulario-login{display:grid;gap:18px}
+.acceso .field{gap:var(--s-8)}
+.acceso .field label{font-size:15px;color:var(--ink)}
+.acceso .field input{min-height:52px;font-size:17px;border-radius:10px}
+.acceso .btn{min-height:54px;font-size:17px;border-radius:10px}
+.acceso .note{font-size:15px}
+.acceso .lnk{justify-self:center;font-size:15px;font-weight:600;color:var(--killa);text-decoration:underline;text-underline-offset:3px}
+.acceso .lnk:hover{background:transparent;color:var(--ink)}
+.acceso-nota{font-size:14px;line-height:1.45;color:var(--ink-3);text-align:center;border-top:1px solid var(--line);padding-top:var(--s-13)}
+.acceso-pie{position:absolute;left:0;right:0;bottom:var(--s-13);text-align:center;font-size:13px;color:var(--paisaje-pie)}
+
+/* Contraseña con el ojo dentro del campo. */
+.campo-clave{position:relative}
+.acceso .campo-clave input,.campo-clave input{padding-right:52px}
+.campo-clave-ojo{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--ink-2);cursor:pointer}
+.campo-clave-ojo:hover{background:var(--hover);color:var(--ink)}
+.campo-clave-ojo:focus-visible{outline:2px solid var(--killa);outline-offset:-2px}
+
+/* Requisitos con check y medidor de fuerza (pantalla de nueva contraseña). */
+.requisitos{display:grid;gap:var(--s-13);padding:var(--s-13) var(--s-21);border-radius:12px;background:var(--sunken)}
+.requisitos h2{font-size:14px;font-weight:700;color:var(--ink-2)}
+.requisitos ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.requisitos li{display:flex;align-items:center;gap:var(--s-8);font-size:15px;color:var(--ink-2)}
+.requisitos li .ico{color:var(--ink-3)}
+.requisitos li[data-cumple="true"]{color:var(--ink)}
+.requisitos li[data-cumple="true"] .ico{color:var(--ok)}
+.medidor{display:grid;gap:6px}
+.medidor-barras{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.medidor-barras i{height:6px;border-radius:999px;background:var(--line-2)}
+.medidor[data-nivel="1"] .medidor-barras i:nth-child(-n+1){background:var(--bad)}
+.medidor[data-nivel="2"] .medidor-barras i:nth-child(-n+2){background:var(--warn)}
+.medidor[data-nivel="3"] .medidor-barras i:nth-child(-n+3){background:var(--ok)}
+.medidor[data-nivel="4"] .medidor-barras i{background:var(--ok)}
+.medidor p{font-size:14px;color:var(--ink-2)}
+
+@media (max-width:520px){
+  .acceso{padding:var(--s-21) var(--s-13) var(--s-55)}
+  .acceso-tarjeta{padding:var(--s-34) var(--s-21) var(--s-21);border-radius:16px}
+  .acceso-encabezado h1{font-size:var(--t-26)}
+}

@@ -78,6 +78,13 @@ export default tseslint.config(
     },
   },
   {
+    // FR-054: la única excepción. Este archivo guarda en localStorage solo «claro» u «oscuro» (ni sesión ni datos
+    // personales, que FR-006 prohíbe); sessionStorage e IndexedDB siguen prohibidos también aquí. Sus dos pruebas
+    // leen localStorage para comprobar que solo se guardó eso.
+    files: ['src/compartido/tema/preferencia.ts', 'src/compartido/tema/preferencia.componente.test.ts', 'src/compartido/ui/BotonTema.componente.test.tsx'],
+    rules: { 'no-restricted-globals': ['error', noStorageRule['no-restricted-globals'][2], noStorageRule['no-restricted-globals'][3]] },
+  },
+  {
     ignores: ['src/api/generado/**', 'dist/**', 'node_modules/**'],
   },
 )

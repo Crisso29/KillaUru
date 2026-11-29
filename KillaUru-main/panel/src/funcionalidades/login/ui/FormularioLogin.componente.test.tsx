@@ -31,7 +31,7 @@ function renderFormulario() {
 async function completar(correo = 'ops@killauru.pe', contrasena = 'Contrasena1!') {
   const user = userEvent.setup()
   await user.type(screen.getByLabelText(/correo/i), correo)
-  await user.type(screen.getByLabelText(/contraseña/i), contrasena)
+  await user.type(screen.getByLabelText('Contraseña'), contrasena) // exacto: el botón del ojo también nombra la contraseña
   await user.click(screen.getByTestId('turnstile-resolver'))
   return { entrar: () => user.click(screen.getByRole('button', { name: /entrar/i })) }
 }
@@ -115,5 +115,17 @@ describe('FormularioLogin', () => {
     // Assert — el texto cambia a «Entrando…» y no se puede volver a enviar
     expect(await screen.findByRole('button', { name: /entrando/i })).toBeDisabled()
     pendiente.liberar?.()
+  })
+
+  it('ofrece mostrar la contraseña escrita antes de entrar', async () => {
+    // Arrange
+    renderFormulario()
+    await completar('ops@killauru.pe', 'Clave1234!')
+
+    // Act
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Mostrar contraseña' }))
+
+    // Assert
+    expect(screen.getByLabelText('Contraseña').getAttribute('type')).toBe('text')
   })
 })

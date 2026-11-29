@@ -43,16 +43,21 @@ class AjustesUiTest {
     private val abiertos = mutableListOf<String>()
     private var acciones = mutableListOf<String>()
 
-    private fun mostrar(sesion: SesionMemoria = SesionMemoria()) = compose.setContent {
+    // El ViewModel se crea una sola vez, fuera de la composición: dentro, cada recomposición haría uno nuevo y
+    // perdería el estado (lint ViewModelConstructorInComposable).
+    private fun mostrar(sesion: SesionMemoria = SesionMemoria()) {
+        val viewModel = AjustesViewModel(prefs, sesion)
         val navegador = object : UriHandler {
             override fun openUri(uri: String) { abiertos += uri }
         }
-        CompositionLocalProvider(LocalUriHandler provides navegador) {
-            AjustesPantalla(
-                onVerTerminos = { acciones += "terminos" }, onVerPerfil = { acciones += "perfil" },
-                onCrearCuenta = { acciones += "crear" }, onIniciarSesion = { acciones += "iniciar" },
-                viewModel = AjustesViewModel(prefs, sesion),
-            )
+        compose.setContent {
+            CompositionLocalProvider(LocalUriHandler provides navegador) {
+                AjustesPantalla(
+                    onVerTerminos = { acciones += "terminos" }, onVerPerfil = { acciones += "perfil" },
+                    onCrearCuenta = { acciones += "crear" }, onIniciarSesion = { acciones += "iniciar" },
+                    viewModel = viewModel,
+                )
+            }
         }
     }
 

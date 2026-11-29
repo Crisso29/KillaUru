@@ -42,6 +42,14 @@ android {
             buildConfigField("String", "API_URL", "\"https://api.killauru.pe/\"")
             buildConfigField("String", "CDN_URL", "\"https://cdn.killauru.pe/\"")
         }
+        // Demo del sprint 3 en AWS (2026-11-29): igual que la publicada, con el dominio de la demo, también fijo.
+        // Se firma con la llave de depuración para instalarla a mano: ./gradlew assembleDemo
+        create("demo") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("String", "API_URL", "\"https://api.killauru.app/\"")
+            buildConfigField("String", "CDN_URL", "\"https://cdn.killauru.app/\"")
+        }
     }
     testOptions { unitTests.isIncludeAndroidResources = true }
     lint {

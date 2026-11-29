@@ -34,7 +34,8 @@ jobs:
         working-directory: KillaUru-main
     env:
       SALIDA: ${{ github.workspace }}/publicar/mapa
-      BASE: https://cdn.killauru.pe/mapa
+      # Dominio de la CDN: variable de repositorio KU_DOMINIO (killauru.app en la demo); si falta, el de producción
+      BASE: https://cdn.${{ vars.KU_DOMINIO || 'killauru.pe' }}/mapa
       V: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v4

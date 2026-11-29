@@ -14,9 +14,11 @@ function Invoke-Proyecto([string] $nombre) {
     New-Item -ItemType Directory -Force $carpeta | Out-Null
     $consola = Join-Path $carpeta 'consola.txt'
     # Sin «--»: PowerShell lo elimina, y en .NET 10 dotnet test acepta estas opciones de Microsoft.Testing.Platform directamente.
-    $argumentos = @('test', '--project', (Join-Path $backend "tests/$nombre"), '--no-build',
-        '--coverage', '--coverage-output-format', 'cobertura', '--results-directory', $carpeta)
+    $argumentos = @('test', "tests/$nombre",
+        '--', '--coverage', '--coverage-output-format', 'cobertura', '--results-directory', $carpeta)
+    Push-Location $backend
     & dotnet @argumentos *> $consola
+    Pop-Location
     $texto = Get-Content $consola -Raw
     [pscustomobject]@{
         Proyecto  = $nombre

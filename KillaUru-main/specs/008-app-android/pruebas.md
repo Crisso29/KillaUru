@@ -82,7 +82,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 - [RelojProhibidoTest.kt](../../app/src/test/java/pe/killauru/app/arquitectura/RelojProhibidoTest.kt)
 - [SinMigracionDestructivaTest.kt](../../app/src/test/java/pe/killauru/app/arquitectura/SinMigracionDestructivaTest.kt)
 - [TamanoArchivosTest.kt](../../app/src/test/java/pe/killauru/app/arquitectura/TamanoArchivosTest.kt)
-- [RedSeguraTest.kt](../../app/src/test/java/pe/killauru/app/arquitectura/RedSeguraTest.kt): la versión publicada no permite `http` y su URL es HTTPS fija; depuración solo permite `http` hacia `10.0.2.2` y `localhost` (API local en Docker)
+- [RedSeguraTest.kt](../../app/src/test/java/pe/killauru/app/arquitectura/RedSeguraTest.kt): la versión publicada no permite `http` y su URL es HTTPS fija; depuración solo permite `http` hacia `10.0.2.2` y `localhost` (API local en Docker); la variante `demo` es HTTPS fija a `killauru.app` (2026-11-29)
 
 </details>
 

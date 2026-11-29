@@ -1,6 +1,6 @@
 [
   {
-    "AllowedOrigins": ["https://panel.killauru.pe"],
+    "AllowedOrigins": ["https://panel.killauru.pe", "https://panel.killauru.app"],
     "AllowedMethods": ["GET", "HEAD"],
     "AllowedHeaders": ["Range"],
     "ExposeHeaders": ["Content-Range", "ETag"],

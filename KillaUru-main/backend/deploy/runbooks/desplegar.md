@@ -35,6 +35,21 @@ autor mientras se prepara. Dominio de la demo: `killauru.app` (API en `api.killa
 Es una **demostración**, no la producción de R-04: las mediciones de carga hechas ahí no valen como medición
 de la VM de 1 OCPU / 6 GB. El procedimiento es el mismo de arriba.
 
+### Un dominio que se cambia con configuración
+
+El dominio no está fijo en el código: pasar de `killauru.app` a `killauru.pe` es cambiar estos valores, sin recompilar.
+
+| Parte | Dónde se pone el dominio | Demo (`killauru.app`) |
+|---|---|---|
+| Backend | `KU_DOMINIO` en `deploy/.env`: emisor del token, CORS del panel, enlaces y remitente de los correos (`DominioConfigurableTests`) | `KU_DOMINIO=killauru.app` |
+| Panel | Variables de GitHub del entorno `produccion` (`panel-deploy.yml`): `VITE_URL_API`, `VITE_URL_CDN`, `VITE_URL_ESTILO_MAPA`, `VITE_URL_PMTILES`, `PANEL_URL`; la CSP se arma con ellas | `https://api.killauru.app`, `https://cdn.killauru.app`… |
+| App Android | Variante fija por dominio (`RedSeguraTest`): `release` → `killauru.pe`, `demo` → `killauru.app`. Ninguna lee propiedades: nadie publica un APK que apunte a otro servidor | `./gradlew assembleDemo` (firmada con la llave de depuración, para instalar a mano) |
+| CDN (mapa y modelo) | Variable de repositorio `KU_DOMINIO` en `app-datos-r2.yml` y `publicar-modelo.yml`; sin ella, `killauru.pe` | `KU_DOMINIO=killauru.app` |
+| R2 (CORS) | `infra/r2-cors.json` admite los dos paneles | ya incluido |
+
+Quedan con `killauru.pe` a propósito: los `type` de los errores (`https://api.killauru.pe/errores/...`), que son
+identificadores del contrato y no se visitan, y los correos de ejemplo de las pruebas.
+
 ## Reglas de migraciones (RNF-18)
 
 - Cada script `V####__descripcion.sql` lleva en su primera línea `-- V#### · descripcion · fase 1|2`.

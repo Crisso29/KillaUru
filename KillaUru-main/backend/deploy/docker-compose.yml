@@ -23,6 +23,13 @@ services:
       Identidad__ClaveRotacion: ${KU_IDENTIDAD_CLAVE_ROTACION:?}
       Identidad__TurnstileSecreto: ${KU_TURNSTILE_SECRETO:?}
       Identidad__CorreoApiKey: ${KU_CORREO_API_KEY:?}
+      # Dominio público (DominioConfigurableTests): killauru.pe en producción, killauru.app en la demo de AWS
+      Api__Jwt__Emisor: https://api.${KU_DOMINIO:-killauru.pe}
+      Api__OrigenPanel: https://panel.${KU_DOMINIO:-killauru.pe}
+      Identidad__UrlBaseEnlaces: https://panel.${KU_DOMINIO:-killauru.pe}/cuenta
+      Identidad__UrlPolitica: https://${KU_DOMINIO:-killauru.pe}/privacidad
+      Identidad__UrlTerminos: https://${KU_DOMINIO:-killauru.pe}/terminos
+      Identidad__CorreoRemitente: "KillaUru <cuentas@${KU_DOMINIO:-killauru.pe}>"
       Api__Telemetria__OtlpEndpoint: ${KU_GRAFANA_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_HEADERS: "Authorization=Basic ${KU_GRAFANA_OTLP_TOKEN:-}"
     cpus: "1.0"

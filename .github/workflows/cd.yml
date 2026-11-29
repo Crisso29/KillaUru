@@ -5,7 +5,7 @@
 #
 # Secretos necesarios en Settings → Secrets and variables → Actions:
 #   SSH_PRIVATE_KEY         clave privada ed25519 (la pública va en ~/.ssh/authorized_keys de la VM)
-#   VM_HOSTNAME             hostname registrado en Cloudflare Access (ej: api.killauru.pe)
+#   VM_HOSTNAME             hostname SSH registrado en Cloudflare Access (ej: ssh.killauru.pe; demo: ssh.killauru.app)
 #   VM_USER                 usuario SSH de la VM (ej: ubuntu)
 #   CF_ACCESS_CLIENT_ID     Service Token Client ID de Cloudflare Access
 #   CF_ACCESS_CLIENT_SECRET Service Token Secret de Cloudflare Access

@@ -15,7 +15,7 @@ on:
 env:
   RUTA_MODELO: KillaUru-main/ml/modelos/${{ inputs.version }}
   VERSION: ${{ inputs.version }}
-  CDN_BASE: cdn.killauru.pe/modelo
+  CDN_BASE: cdn.${{ vars.KU_DOMINIO || 'killauru.pe' }}/modelo   # KU_DOMINIO: killauru.app en la demo
 
 permissions:
   contents: read

@@ -43,4 +43,15 @@ class RedSeguraTest {
         assertTrue("\"\\\"https://cdn.killauru.pe/\\\"\"" in release, release)
         assertTrue("findProperty" !in release)
     }
+
+    @Test fun `la version demo apunta fija a killauru app por https`() {
+        // Arrange — demo del sprint 3 (2026-11-29): mismo código que la publicada, otro dominio, también fijo
+        val gradle = File(raiz, "build.gradle.kts").readText()
+        // Act
+        val demo = gradle.substringAfter("create(\"demo\") {", missingDelimiterValue = "").substringBefore("}")
+        // Assert
+        assertTrue("\"\\\"https://api.killauru.app/\\\"\"" in demo, demo)
+        assertTrue("\"\\\"https://cdn.killauru.app/\\\"\"" in demo, demo)
+        assertTrue("findProperty" !in demo)
+    }
 }

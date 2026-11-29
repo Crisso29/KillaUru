@@ -83,7 +83,7 @@ class CadenaMigracionesTest {
         buildList { while (c.moveToNext()) add((0 until c.columnCount).joinToString("|") { c.getString(it) }) }
     }
 
-    /** Disparadores de la app (`trg_…`, `TriggersValidacion`); Room puede agregar los suyos y no son reglas del dominio. */
+    /** Disparadores de la app (`trg_…`, los de `TriggersValidacion`). */
     private fun disparadores(db: SupportSQLiteDatabase) =
         filas(db, "SELECT name FROM sqlite_master WHERE type = 'trigger' AND substr(name, 1, 4) = 'trg_' ORDER BY name")
 
@@ -112,7 +112,8 @@ class CadenaMigracionesTest {
                 listOf("${uuid("enviando")}|1", "${uuid("pendiente1")}|0", "${uuid("pendiente2")}|0").sorted(),
                 filas(db, "SELECT eventoId, estado FROM evento ORDER BY eventoId"),
             )
-            assertEquals(listOf("268.0|290.5|3"), filas(db, "SELECT kmDesde, kmHasta, eventos FROM recorrido"))
+            // printf: el texto de un REAL cambia según el SQLite (Windows «268.0», Linux en CI distinto); así no depende de eso.
+            assertEquals(listOf("268.0|290.5|3"), filas(db, "SELECT printf('%.1f|%.1f|%d', kmDesde, kmHasta, eventos) FROM recorrido"))
             val todos = filas(db, "SELECT type || ':' || name FROM sqlite_master WHERE type = 'trigger' ORDER BY name")
             assertEquals(esperados, disparadores(db), "disparadores en la base migrada: $todos")
             assertTrue(esperados.isNotEmpty())

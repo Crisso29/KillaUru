@@ -72,7 +72,7 @@ description: "Tareas del módulo Ingesta"
 - [x] T021 [US3] Puertos `IPendientesRepositorio` e `IBarridoPendientes`; `PendientesRepositorio` y `BarridoPendientesPostgres` (partidos para no pasar de 200 líneas) — `In/Application/Puertos/`, `In/Infrastructure/` · (FR-013, FR-016; T-ARQ08)
 - [x] T022 [US3] `ArmadorContexto` y `ProcesarLoteUseCase` (con `RegistrarRetrasoCola`) — `In/Application/Procesamiento/` · (FR-012…FR-015, FR-026; D11)
 - [x] T023 [US3] `ProcesadorEventosBackgroundService` (N = `Trabajadores` o núcleos; un *scope* por lote) — `In/Infrastructure/ProcesadorEventosBackgroundService.cs` · (FR-012)
-- [ ] T024 [US3] `ProcesamientoTests` de punta a punta con Anomalías real: lote → filas `Procesado`/`Descartado` y anomalías creadas — `tests/KillaUru.Integracion.Tests/specs/004-modulo-anomalias/integracion/ProcesamientoTests.cs` · (FR-013, FR-014)
+- [x] T024 [US3] `ProcesamientoTests` de punta a punta con Anomalías real: lote → filas `Procesado`/`Descartado` y anomalías creadas — `tests/KillaUru.Integracion.Tests/specs/004-modulo-anomalias/integracion/ProcesamientoTests.cs` · (FR-013, FR-014) — **Hecho 2026-11-29** en `ProcesamientoDesdeIngestaTests.cs` (misma carpeta; `ProcesamientoTests` prueba Anomalías por sí solo): por la API real, 3 eventos del mismo punto → Procesado y UNA anomalía con 3 reportes; uno a ~1 300 km/h pasa la recepción y Anomalías lo descarta (`Descartado`, motivo 7, sin reporte); reenviar el lote → todo duplicado y sin reportes nuevos. 4 mutaciones detectadas; integración 298 (295 + 3 omitidas)
 
 ## Phase 5: User Story 2 — Ningún evento aceptado se pierde (P1)
 

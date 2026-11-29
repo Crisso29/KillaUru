@@ -83,7 +83,7 @@ Las suites de arquitectura, carga y E2E compartidas se detallan en [pruebas de p
 </details>
 
 <details>
-<summary>Integración (16 archivos)</summary>
+<summary>Integración (17 archivos)</summary>
 
 - [AtomicidadAuditoriaTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/004-modulo-anomalias/integracion/AtomicidadAuditoriaTests.cs)
 - [EsperaDelDiscoTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/004-modulo-anomalias/integracion/EsperaDelDiscoTests.cs) — procesar un reporte no espera al disco; moderar y caducar sí; la conexión vuelve normal (T060, 2026-11-28)
@@ -98,6 +98,7 @@ Las suites de arquitectura, carga y E2E compartidas se detallan en [pruebas de p
 - [ListasAdministracionTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/004-modulo-anomalias/integracion/ListasAdministracionTests.cs)
 - [MantenimientoTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/004-modulo-anomalias/integracion/MantenimientoTests.cs)
 - [ModeracionApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/004-modulo-anomalias/integracion/ModeracionApiTests.cs)
+- [ProcesamientoDesdeIngestaTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/004-modulo-anomalias/integracion/ProcesamientoDesdeIngestaTests.cs) — un lote por la API de Ingesta hasta la anomalía (005/T024)
 - [ProcesamientoTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/004-modulo-anomalias/integracion/ProcesamientoTests.cs)
 - [RepositorioEspacialTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/004-modulo-anomalias/integracion/RepositorioEspacialTests.cs)
 - [RetencionYBloqueosTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/004-modulo-anomalias/integracion/RetencionYBloqueosTests.cs)

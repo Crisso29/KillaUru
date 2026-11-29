@@ -1,0 +1,47 @@
+{
+  "seudonimo": "3f2e1d0c-9b8a-4765-8432-10fedcba9876",
+  "aceptados": 41,
+  "duplicados": 1,
+  "rechazados": [
+    {
+      "indice": 3,
+      "motivo": "EsquemaInvalido",
+      "cambio": "sin severidad"
+    },
+    {
+      "indice": 8,
+      "motivo": "EsquemaInvalido",
+      "cambio": "severidad de texto"
+    },
+    {
+      "indice": 13,
+      "motivo": "ConfidenceBajo",
+      "cambio": "confidence 0,74"
+    },
+    {
+      "indice": 18,
+      "motivo": "PrecisionGpsInsuficiente",
+      "cambio": "precisión 35 m"
+    },
+    {
+      "indice": 23,
+      "motivo": "TipoDesconocido",
+      "cambio": "tipo desconocido"
+    },
+    {
+      "indice": 28,
+      "motivo": "TimestampFueraDeRango",
+      "cambio": "detectado hace 8 días"
+    },
+    {
+      "indice": 33,
+      "motivo": "FueraDelCorredor",
+      "cambio": "a unos 550 m de la vía"
+    },
+    {
+      "indice": 38,
+      "motivo": "SeudonimoInconsistente",
+      "cambio": "otro seudónimo"
+    }
+  ]
+}

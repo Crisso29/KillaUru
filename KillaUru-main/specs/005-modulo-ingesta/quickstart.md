@@ -42,10 +42,18 @@ dotnet test --project tests/KillaUru.Integracion.Tests
 
 ## 3. A mano
 
+El servidor rechaza lo detectado hace más de 7 días: primero se regeneran las fechas de los lotes.
+
 ```powershell
+python db/semillas/lotes/generar_lotes.py
 curl -s -X POST http://localhost:8080/api/v1/anomalies/batch -H "Content-Type: application/json" `
   -H "X-KillaUru-Seudonimo: 6b1c9d3e-2f4a-4b8e-9c7d-1a2b3c4d5e6f" -d "@db/semillas/lotes/lote-50-buenos.json"
+curl -s -X POST http://localhost:8080/api/v1/anomalies/batch -H "Content-Type: application/json" `
+  -H "X-KillaUru-Seudonimo: 3f2e1d0c-9b8a-4765-8432-10fedcba9876" -d "@db/semillas/lotes/lote-con-errores.json"
 ```
+
+El primero: 50 aceptados. El segundo: lo que anota `lote-con-errores.esperado.json` (41 aceptados, 1 duplicado y
+8 rechazos, uno por motivo). Enviarlos otra vez da todo duplicado (escenario 3).
 
 ## 4. Conciliación (RNF-06)
 

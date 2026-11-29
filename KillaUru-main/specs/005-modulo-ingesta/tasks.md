@@ -17,8 +17,8 @@ description: "Tareas del módulo Ingesta"
 
 - [x] T001 Migración `V0006__ingesta.sql` (tabla e índices de `data-model.md` §1: `lote_id` NULLable, `CHECK (motivo BETWEEN 1 AND 8)`, `ix_recibido_purga`) — `db/migraciones/V0006__ingesta.sql` · (FR-017, FR-025; D3, T-BD06, T-BD-CHK)
 - [x] T002 [P] `IngestaOptions` con `ValidateOnStart` y su sección en `appsettings.json` — `In/Application/IngestaOptions.cs` · (ADR-012)
-- [ ] T003 [P] Prueba que `Ingesta:PurgaSeudonimoHoras` = `Anomalias:PurgaSeudonimoHoras` en `appsettings.json` — `tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/ConfiguracionTests.cs` · (plan, Complexity Tracking)
-- [ ] T004 [P] Semillas: lotes de ejemplo sobre la polilínea, sin `loteId` y con un solo seudónimo (`lote-50-buenos.json`, `lote-con-errores.json`) — `db/semillas/lotes/` · (D2, D3)
+- [x] T003 [P] Prueba que `Ingesta:PurgaSeudonimoHoras` = `Anomalias:PurgaSeudonimoHoras` en `appsettings.json` — `tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/ConfiguracionTests.cs` · (plan, Complexity Tracking) — **Hecho 2026-11-29**: compara el valor efectivo (base + archivo del entorno) en Production, Development y Pruebas, vinculado a las clases reales de opciones; 2 mutaciones detectadas
+- [x] T004 [P] Semillas: lotes de ejemplo sobre la polilínea, sin `loteId` y con un solo seudónimo (`lote-50-buenos.json`, `lote-con-errores.json`) — `db/semillas/lotes/` · (D2, D3) — **Hecho 2026-11-29**: `generar_lotes.py` los crea desde `corredor_pe28a.geojson` (tramo demo, 1 por km, ~40 km/h); `lote-con-errores.esperado.json` anota 8 rechazos + 1 duplicado. `SemillasLotesTests` los envía a la API con la polilínea real; también comprobado a mano contra la API local; 3 mutaciones detectadas
 
 ## Phase 2: Foundational — dominio mínimo y tipos del lote
 

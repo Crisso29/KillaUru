@@ -155,7 +155,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 </details>
 
 <details>
-<summary>JVM — mapa (14 archivos)</summary>
+<summary>JVM — mapa (17 archivos)</summary>
 
 - [ContratoMapaTest.kt](../../app/src/test/java/pe/killauru/app/mapa/datos/ContratoMapaTest.kt)
 - [RepositorioAnomaliasRoomTest.kt](../../app/src/test/java/pe/killauru/app/mapa/datos/RepositorioAnomaliasRoomTest.kt)
@@ -164,6 +164,9 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 - [AvisoFueraDemoTest.kt](../../app/src/test/java/pe/killauru/app/mapa/dominio/AvisoFueraDemoTest.kt)
 - [ZonaDemoTest.kt](../../app/src/test/java/pe/killauru/app/mapa/dominio/ZonaDemoTest.kt)
 - [MapaUiTest.kt](../../app/src/test/java/pe/killauru/app/mapa/ui/MapaUiTest.kt)
+- [VistaInicialMapaTest.kt](../../app/src/test/java/pe/killauru/app/mapa/dominio/VistaInicialMapaTest.kt): T133: tras girar vuelve a la cámara guardada; la primera vez encuadra la vía; sin permiso no sigue
+- [VistaMapaViewModelTest.kt](../../app/src/test/java/pe/killauru/app/mapa/ui/VistaMapaViewModelTest.kt): T132, T133: sigue al abrir; mover el mapa corta el seguimiento y «Mi ubicación» lo reanuda; recuerda la cámara
+- [MapaHorizontalUiTest.kt](../../app/src/test/java/pe/killauru/app/mapa/ui/MapaHorizontalUiTest.kt): T133 (Robolectric en horizontal): botones alcanzables; «Mi ubicación» solo cuando no se sigue
 - [ContratoManifiestoMapaTest.kt](../../app/src/test/java/pe/killauru/app/mapa/datos/ContratoManifiestoMapaTest.kt): T088: ejemplo del YAML, 4 archivos, ETag/304, sin red y sin credenciales hacia la CDN
 - [ArchivosMapaLocalTest.kt](../../app/src/test/java/pe/killauru/app/mapa/datos/ArchivosMapaLocalTest.kt): activar deja la versión y borra la anterior; estado ilegible = sin mapa; tamaño y huella del manifiesto
 - [EstiloMapaLocalTest.kt](../../app/src/test/java/pe/killauru/app/mapa/datos/EstiloMapaLocalTest.kt): T096: el estilo publicado pasa a leer el PMTiles del celular y los glifos del APK

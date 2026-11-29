@@ -378,6 +378,11 @@ Como conductor registrado, quiero ver los tramos que recorrí y cuántos baches 
 - **FR-077**: Un workflow de CI MUST correr en cada PR que toque `app/`: build con advertencias como errores, lint, detekt, Konsist, unitarias, Robolectric, cobertura Kover ≥ 90 % de los paquetes `dominio` y el límite de 200 líneas. *(Constitución VII; propuesta de enmienda)*
 - **FR-078**: Las pruebas de contrato MUST validar cada petición y cada respuesta simulada contra `ingesta.openapi.yaml`, `mapa.openapi.yaml`, `identidad.openapi.yaml` y `contracts/cdn.openapi.yaml`. *(Constitución IX; 001 convenciones)*
 
+**M. Mapa del conductor**
+
+- **FR-079**: Con el permiso de ubicación precisa, el mapa MUST mostrar al conductor como un punto con flecha de rumbo y la cámara MUST seguirlo a la altura de la calle (zoom 16, sin alejar si ya estaba más cerca). Si el conductor mueve el mapa con el dedo, el seguimiento MUST cortarse y aparecer el botón «Mi ubicación», que lo reanuda. La posición solo se dibuja: MUST NOT guardarse ni enviarse. *(T132; FR-040)*
+- **FR-080**: Al girar el celular, el mapa MUST conservar dónde miraba (centro, zoom y rumbo) y si seguía al conductor; la primera vez encuadra toda la PE-28A. La pantalla Mapa, sus botones y avisos MUST poder usarse en vertical y en horizontal. *(T133; RNF de accesibilidad)*
+
 ### Reglas y parámetros (`ParametrosApp`, archivo `assets/parametros.json`)
 
 | Regla | Parámetro | Valor | Fuente |

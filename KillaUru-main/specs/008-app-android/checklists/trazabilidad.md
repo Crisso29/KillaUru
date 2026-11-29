@@ -91,6 +91,7 @@
 - [x] CHK070 D13 · contraseña 10, mensaje genérico, eliminar con contraseña, `kmVia`, «permanente» → FR-050, FR-060, FR-061, FR-067 → T089, T105, T107
 - [ ] CHK071 D16 · datos del corredor en R2 desde `backend/db/datos/` → FR-072…FR-074 → T073…T079, T127
 - [ ] CHK072 BD-A1…BD-A9, BD-15, BD-19 · Room versionado, `ultimaDeteccionUtc`, `enDemo`, reloj, purgas, códigos, transacción del lote, UUIDv7, km común → FR-013, FR-019…FR-026, FR-051, FR-074 → T008, T009, T013…T015, T060, T064…T066, T079
+- [x] CHK073 Mapa del conductor · punto con rumbo, seguir, «Mi ubicación», vista que sobrevive al giro, vertical y horizontal → FR-079, FR-080 → T132, T133
 
 ## Conciliación de seguimiento (2026-11-15)
 

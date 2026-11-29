@@ -124,6 +124,11 @@ cliente HTTP (antes recibía el token y el seudónimo). `IniciarApp` programa po
 **Resultado:** 391 pruebas JVM, 0 fallidas; lint y detekt sin hallazgos. Pendiente: publicar en R2 (T127) y T129.
 [Evidencia](../../docs/seguimiento/evidencias/pruebas/2026-11-23-cdn/README.md).
 
+**2026-11-28 — mapa del conductor (T132, T133).** Punto con flecha que sigue al conductor a zoom 16, botón «Mi ubicación»
+al mover el mapa, y la vista (cámara y seguimiento) que sobrevive al giro. Probado en el emulador Pixel 7 (API 35) con GPS
+simulado sobre la vía, en vertical y horizontal ([evidencia](../../docs/seguimiento/evidencias/pruebas/2026-11-28-mapa-celular/README.md)).
+452 pruebas JVM en verde. Pendiente en campo: verlo con GPS real en marcha (T121).
+
 ## Qué falta en el entorno desplegado
 
 Modelo aprobado; migraciones instrumentadas; trayectoria/alertas; 5 h offline y conciliación; batería/datos/almacenamiento en 3 celulares; R2 y benchmark p95.

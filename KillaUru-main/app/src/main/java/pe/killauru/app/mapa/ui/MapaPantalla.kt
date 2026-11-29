@@ -1,7 +1,11 @@
 package pe.killauru.app.mapa.ui
 
+import android.content.Context
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -25,71 +29,88 @@ import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import androidx.compose.foundation.layout.padding
-import pe.killauru.app.comun.dominio.Coordenada
 import pe.killauru.app.comun.ui.tema.KillaUruTema
-import pe.killauru.app.mapa.dominio.AnomaliaLocal
 
 /**
  * FR-040, FR-049, T096: la pestaña Mapa. Sin mapa descargado, «Aún no tienes el mapa»; con él, el mapa base desde el
  * PMTiles del celular (funciona sin señal), la PE-28A y las anomalías vigentes. Tocar una anomalía abre su detalle.
+ * T132, T133 · FR-079, FR-080: el punto del conductor con la cámara que lo sigue, «Mi ubicación» y la vista que
+ * sobrevive al giro del celular (vertical u horizontal).
  */
 @Composable
 internal fun MapaPantalla(viewModel: MapaViewModel = hiltViewModel(), onDetalle: (String) -> Unit = {}) {
     val mapa by viewModel.mapa.collectAsState()
-    val anomalias by viewModel.anomalias.collectAsState()
-    val tramosDemo by viewModel.tramosDemo.collectAsState()
-    val avisoFueraDemo by viewModel.avisoFueraDemo.collectAsState()
     when (val estado = mapa) {
         EstadoMapaUi.Cargando -> Box(Modifier.fillMaxSize())
         EstadoMapaUi.SinMapa -> SinMapaRuta(alListo = viewModel::cargar)
-        is EstadoMapaUi.ConMapa -> MapaBase(estado, anomalias, tramosDemo, avisoFueraDemo, viewModel::descartarAvisoFueraDemo, onDetalle)
+        is EstadoMapaUi.ConMapa -> MapaBase(estado, viewModel, onDetalle)
     }
 }
 
 @Composable
-private fun MapaBase(
-    mapa: EstadoMapaUi.ConMapa,
-    anomalias: List<AnomaliaLocal>,
-    tramosDemo: List<Coordenada>,
-    avisoFueraDemo: Boolean,
-    alDescartarAviso: () -> Unit,
-    onDetalle: (String) -> Unit,
-) {
+private fun MapaBase(mapa: EstadoMapaUi.ConMapa, vm: MapaViewModel, onDetalle: (String) -> Unit) {
     val context = LocalContext.current
     val colores = coloresMapa()
-    MapLibre.getInstance(context)
-    val vista = remember { MapView(context) }
-    var estilo by remember { mutableStateOf<Style?>(null) }
+    val vista = remember { MapLibre.getInstance(context); MapView(context) }
+    var listo by remember { mutableStateOf<Pair<MapLibreMap, Style>?>(null) }
     CicloMapa(LocalLifecycleOwner.current.lifecycle, vista)
     LaunchedEffect(mapa.estilo) {
         vista.getMapAsync { mapLibre ->
             mapLibre.setStyle(Style.Builder().fromJson(mapa.estilo)) { cargado ->
                 CapasMapa.agregarVia(cargado, mapa.via, colores)
-                CapasMapa.encuadrar(mapLibre, mapa.via)
-                estilo = cargado
+                prepararVista(context, mapLibre, cargado, mapa.via, vm)
+                listo = mapLibre to cargado
             }
             mapLibre.addOnMapClickListener { punto -> anomaliaEn(mapLibre, punto)?.let(onDetalle) != null }
         }
     }
-    CapasActivas(estilo, anomalias, tramosDemo, colores)
-    VistaConAviso(vista, avisoFueraDemo, alDescartarAviso)
+    CapasActivas(listo?.second, vm, colores)
+    SeguirAlPedirlo(listo?.first, vm)
+    VistaConControles(vista, vm, UbicacionMapa.hayPermiso(context))
+}
+
+/**
+ * Enciende el punto del conductor y pone la cámara: donde estaba antes de girar el celular o, la primera vez, toda la
+ * vía. Cada vez que la cámara se detiene se recuerda dónde mira (FR-080).
+ */
+private fun prepararVista(context: Context, mapa: MapLibreMap, estilo: Style, via: List<Pair<Double, Double>>, vm: MapaViewModel) {
+    UbicacionMapa.activar(context, mapa, estilo, alDejarDeSeguir = vm::dejarDeSeguir)
+    val inicio = vm.vistaInicial(UbicacionMapa.hayPermiso(context))
+    inicio.camara?.let { UbicacionMapa.volverA(mapa, it) } ?: CapasMapa.encuadrar(mapa, via)
+    if (inicio.seguir) UbicacionMapa.seguir(mapa)
+    mapa.addOnCameraIdleListener { UbicacionMapa.camaraDe(mapa)?.let(vm::recordarCamara) }
 }
 
 @Composable
-private fun CapasActivas(estilo: Style?, anomalias: List<AnomaliaLocal>, tramosDemo: List<Coordenada>, colores: ColoresMapa) {
+private fun CapasActivas(estilo: Style?, vm: MapaViewModel, colores: ColoresMapa) {
+    val anomalias by vm.anomalias.collectAsState()
+    val tramosDemo by vm.tramosDemo.collectAsState()
     LaunchedEffect(estilo, anomalias) { estilo?.let { CapasMapa.ponerAnomalias(it, anomalias, colores) } }
     LaunchedEffect(estilo, tramosDemo) { estilo?.let { CapasMapa.ponerZonaDemo(it, tramosDemo, colores.zonaDemo) } }
 }
 
+/** «Mi ubicación» vuelve a seguir; el primer seguimiento lo pone [prepararVista]. */
 @Composable
-private fun VistaConAviso(vista: MapView, avisoFueraDemo: Boolean, alDescartarAviso: () -> Unit) {
+private fun SeguirAlPedirlo(mapa: MapLibreMap?, vm: MapaViewModel) {
+    val siguiendo by vm.siguiendo.collectAsState()
+    LaunchedEffect(siguiendo) { if (siguiendo) mapa?.let(UbicacionMapa::seguir) }
+}
+
+/** El botón y el aviso van apilados abajo: en vertical y en horizontal ninguno tapa al otro. */
+@Composable
+private fun VistaConControles(vista: MapView, vm: MapaViewModel, hayPermiso: Boolean) {
+    val siguiendo by vm.siguiendo.collectAsState()
+    val avisoFueraDemo by vm.avisoFueraDemo.collectAsState()
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { vista }, modifier = Modifier.fillMaxSize())
-        AvisoDemoUi(
-            visible = avisoFueraDemo,
-            alDescartar = alDescartarAviso,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 16.dp, vertical = 16.dp),
-        )
+        Column(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(16.dp),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            BotonMiUbicacion(visible = hayPermiso && !siguiendo, alTocar = vm::seguirme)
+            AvisoDemoUi(visible = avisoFueraDemo, alDescartar = vm::descartarAvisoFueraDemo)
+        }
     }
 }
 

@@ -15,12 +15,15 @@ import pe.killauru.app.corredor.dominio.FuenteCorredor
 import pe.killauru.app.mapa.dominio.Alcance
 import pe.killauru.app.mapa.dominio.AnomaliaLocal
 import pe.killauru.app.mapa.dominio.AvisoFueraDemo
+import pe.killauru.app.mapa.dominio.CamaraMapa
 import pe.killauru.app.mapa.dominio.DescargaMapa
 import pe.killauru.app.mapa.dominio.EstadoDescarga
 import pe.killauru.app.mapa.dominio.FuenteEstiloMapa
 import pe.killauru.app.mapa.dominio.FuenteZonaDemo
 import pe.killauru.app.mapa.dominio.RepositorioAnomalias
+import pe.killauru.app.mapa.dominio.VistaInicial
 import pe.killauru.app.mapa.dominio.ZonaDemo
+import pe.killauru.app.mapa.dominio.vistaInicial
 import javax.inject.Inject
 
 /** Qué dibuja la pestaña Mapa: «Aún no tienes el mapa» o el mapa base local con la vía. */
@@ -56,6 +59,11 @@ internal class MapaViewModel @Inject constructor(
     val avisoFueraDemo: StateFlow<Boolean> = _avisoFueraDemo.asStateFlow()
 
     private var avisoLogica: AvisoFueraDemo? = null
+
+    // T132, T133 · FR-079, FR-080: el ViewModel sobrevive al giro del celular; aquí se recuerda la vista.
+    private var camara: CamaraMapa? = null
+    private val _siguiendo = MutableStateFlow(true)
+    val siguiendo: StateFlow<Boolean> = _siguiendo.asStateFlow()
 
     init {
         cargar()
@@ -95,4 +103,12 @@ internal class MapaViewModel @Inject constructor(
     }
 
     fun descartarAvisoFueraDemo() { _avisoFueraDemo.value = false }
+
+    fun vistaInicial(hayPermiso: Boolean): VistaInicial = vistaInicial(camara, _siguiendo.value, hayPermiso)
+
+    fun recordarCamara(dondeMira: CamaraMapa) { camara = dondeMira }
+
+    fun dejarDeSeguir() { _siguiendo.value = false }
+
+    fun seguirme() { _siguiendo.value = true }
 }

@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "killauru_v1",
+    "identityHash": "99ae1903aa4edf0d7a59ff34a69695c2",
     "entities": [
       {
         "tableName": "evento",
-        "createSql": "CREATE TABLE IF NOT EXISTS `evento` (`eventoId` TEXT NOT NULL, `detectadoUtc` INTEGER NOT NULL, `lat` REAL NOT NULL, `lon` REAL NOT NULL, `precisionM` REAL NOT NULL, `tipo` INTEGER NOT NULL, `severidad` INTEGER NOT NULL, `confidence` REAL NOT NULL, `modeloVersion` TEXT NOT NULL, `seudonimo` TEXT NOT NULL, `estado` INTEGER NOT NULL, `estadoDesde` INTEGER NOT NULL, PRIMARY KEY(`eventoId`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`eventoId` TEXT NOT NULL, `detectadoUtc` INTEGER NOT NULL, `lat` REAL NOT NULL, `lon` REAL NOT NULL, `precisionM` REAL NOT NULL, `tipo` INTEGER NOT NULL, `severidad` INTEGER NOT NULL, `confidence` REAL NOT NULL, `modeloVersion` TEXT NOT NULL, `seudonimo` TEXT NOT NULL, `estado` INTEGER NOT NULL, `estadoDesde` INTEGER NOT NULL, PRIMARY KEY(`eventoId`))",
         "fields": [
           {
             "fieldPath": "eventoId",
@@ -95,6 +95,7 @@
               "estado",
               "detectadoUtc"
             ],
+            "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_evento_estado_detectadoUtc` ON `${TABLE_NAME}` (`estado`, `detectadoUtc`)"
           },
           {
@@ -104,14 +105,14 @@
               "estado",
               "estadoDesde"
             ],
+            "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_evento_estado_estadoDesde` ON `${TABLE_NAME}` (`estado`, `estadoDesde`)"
           }
-        ],
-        "foreignKeys": []
+        ]
       },
       {
         "tableName": "anomalia",
-        "createSql": "CREATE TABLE IF NOT EXISTS `anomalia` (`id` TEXT NOT NULL, `tipo` INTEGER NOT NULL, `severidad` INTEGER NOT NULL, `persistente` INTEGER NOT NULL, `lat` REAL NOT NULL, `lon` REAL NOT NULL, `km` REAL NOT NULL, `venceUtc` INTEGER NOT NULL, `ultimaDeteccionUtc` INTEGER NOT NULL, `enDemo` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `tipo` INTEGER NOT NULL, `severidad` INTEGER NOT NULL, `persistente` INTEGER NOT NULL, `lat` REAL NOT NULL, `lon` REAL NOT NULL, `km` REAL NOT NULL, `venceUtc` INTEGER NOT NULL, `ultimaDeteccionUtc` INTEGER NOT NULL, `enDemo` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -187,14 +188,14 @@
             "columnNames": [
               "km"
             ],
+            "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_anomalia_km` ON `${TABLE_NAME}` (`km`)"
           }
-        ],
-        "foreignKeys": []
+        ]
       },
       {
         "tableName": "estado_copia",
-        "createSql": "CREATE TABLE IF NOT EXISTS `estado_copia` (`id` INTEGER NOT NULL, `alcance` INTEGER NOT NULL, `generadoUtc` INTEGER, `etag` TEXT, `verificadoUtc` INTEGER, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `alcance` INTEGER NOT NULL, `generadoUtc` INTEGER, `etag` TEXT, `verificadoUtc` INTEGER, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -211,20 +212,17 @@
           {
             "fieldPath": "generadoUtc",
             "columnName": "generadoUtc",
-            "affinity": "INTEGER",
-            "notNull": false
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "etag",
             "columnName": "etag",
-            "affinity": "TEXT",
-            "notNull": false
+            "affinity": "TEXT"
           },
           {
             "fieldPath": "verificadoUtc",
             "columnName": "verificadoUtc",
-            "affinity": "INTEGER",
-            "notNull": false
+            "affinity": "INTEGER"
           }
         ],
         "primaryKey": {
@@ -232,13 +230,11 @@
           "columnNames": [
             "id"
           ]
-        },
-        "indices": [],
-        "foreignKeys": []
+        }
       },
       {
         "tableName": "recorrido",
-        "createSql": "CREATE TABLE IF NOT EXISTS `recorrido` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `inicioUtc` INTEGER NOT NULL, `finUtc` INTEGER NOT NULL, `kmDesde` REAL NOT NULL, `kmHasta` REAL NOT NULL, `kmRecorridos` REAL NOT NULL, `eventos` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `inicioUtc` INTEGER NOT NULL, `finUtc` INTEGER NOT NULL, `kmDesde` REAL NOT NULL, `kmHasta` REAL NOT NULL, `kmRecorridos` REAL NOT NULL, `eventos` INTEGER NOT NULL)",
         "fields": [
           {
             "fieldPath": "id",
@@ -296,14 +292,14 @@
             "columnNames": [
               "finUtc"
             ],
+            "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_recorrido_finUtc` ON `${TABLE_NAME}` (`finUtc`)"
           }
-        ],
-        "foreignKeys": []
+        ]
       },
       {
         "tableName": "contador_local",
-        "createSql": "CREATE TABLE IF NOT EXISTS `contador_local` (`clave` TEXT NOT NULL, `valor` INTEGER NOT NULL, PRIMARY KEY(`clave`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`clave` TEXT NOT NULL, `valor` INTEGER NOT NULL, PRIMARY KEY(`clave`))",
         "fields": [
           {
             "fieldPath": "clave",
@@ -323,14 +319,12 @@
           "columnNames": [
             "clave"
           ]
-        },
-        "indices": [],
-        "foreignKeys": []
+        }
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'killauru_v1')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '99ae1903aa4edf0d7a59ff34a69695c2')"
     ]
   }
 }

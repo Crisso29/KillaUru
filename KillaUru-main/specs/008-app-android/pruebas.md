@@ -87,8 +87,9 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 </details>
 
 <details>
-<summary>JVM — comun (23 archivos)</summary>
+<summary>JVM — comun (24 archivos)</summary>
 
+- [CadenaMigracionesTest.kt](../../app/src/test/java/pe/killauru/app/comun/datos/bd/CadenaMigracionesTest.kt) — base de la versión 1 (desde su esquema en git) abierta por la app actual: no se pierden PENDING, ENVIANDO ni recorridos y siguen los disparadores (T066)
 - [PurgaLocalTest.kt](../../app/src/test/java/pe/killauru/app/comun/datos/PurgaLocalTest.kt) — purga diaria al milisegundo: eventos finales y anomalías a 7 días, recorridos a 6 meses, nunca PENDING/ENVIANDO, nada sin hora confiable (T064)
 - [ComponentesPrototipoTest.kt](../../app/src/test/java/pe/killauru/app/comun/ui/ComponentesPrototipoTest.kt): íconos del prototipo, encabezado con pasos y atrás, tarjeta y fila pulsables enteras
 - [TextoConNegritasTest.kt](../../app/src/test/java/pe/killauru/app/comun/ui/TextoConNegritasTest.kt): `**negrita**` de los textos legales

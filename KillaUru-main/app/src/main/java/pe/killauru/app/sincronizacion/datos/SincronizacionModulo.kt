@@ -4,6 +4,7 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import pe.killauru.app.deteccion.dominio.AvisoEventoNuevo
 import pe.killauru.app.sincronizacion.dominio.ApiLotes
 import pe.killauru.app.sincronizacion.dominio.ContadorRechazos
 import pe.killauru.app.sincronizacion.dominio.EstadoReintentos
@@ -21,4 +22,5 @@ internal abstract class SincronizacionModulo {
     @Binds abstract fun bindProgramadorSincronizacion(impl: ProgramadorSync): ProgramadorSincronizacion
     @Binds abstract fun bindEstadoReintentos(impl: EstadoBackoffDataStore): EstadoReintentos
     @Binds abstract fun bindUniforme(impl: UniformeSeguro): Uniforme
+    @Binds abstract fun bindAvisoEventoNuevo(impl: ProgramadorSync): AvisoEventoNuevo
 }

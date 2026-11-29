@@ -10,13 +10,14 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import java.time.Duration
 import java.util.concurrent.TimeUnit
+import pe.killauru.app.deteccion.dominio.AvisoEventoNuevo
 import pe.killauru.app.sincronizacion.dominio.ProgramadorSincronizacion
 import javax.inject.Inject
 
-/** FR-022: programa SincronizacionWorker y PurgaWorker periódicos con WorkManager. */
+/** FR-022, FR-028, FR-035, FR-036: programa con WorkManager el envío periódico, el de reintento o evento nuevo, y la purga. */
 internal class ProgramadorSync @Inject constructor(
     @dagger.hilt.android.qualifiers.ApplicationContext private val context: Context,
-) : ProgramadorSincronizacion {
+) : ProgramadorSincronizacion, AvisoEventoNuevo {
 
     private companion object {
         const val TRABAJO_SYNC = "killauru_sync"
@@ -38,6 +39,13 @@ internal class ProgramadorSync @Inject constructor(
 
     // R-009: REPLACE + setInitialDelay. El periódico de 15 min puede despertar antes, pero no manda nada:
     // SincronizarEventosUseCase respeta el «no antes de» guardado.
+    // R-009: un evento nuevo pide un envío sin espera. KEEP: si ya hay uno programado (quizá con la espera que
+    // pidió el servidor), se respeta ese; SincronizarEventosUseCase manda también el evento nuevo.
+    override fun eventoGuardado() {
+        val envio = OneTimeWorkRequestBuilder<SincronizacionWorker>().setConstraints(conRed).build()
+        WorkManager.getInstance(context).enqueueUniqueWork(TRABAJO_REINTENTO, ExistingWorkPolicy.KEEP, envio)
+    }
+
     override fun reintentarEn(espera: Duration) {
         val reintento = OneTimeWorkRequestBuilder<SincronizacionWorker>()
             .setInitialDelay(espera)

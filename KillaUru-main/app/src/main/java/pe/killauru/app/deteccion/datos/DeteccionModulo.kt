@@ -27,8 +27,8 @@ internal object DeteccionModulo {
         ObtenerSeudonimoUseCase(repo, PoliticaRotacion(Duration.ofDays(p.rotacionSeudonimoDias.toLong())),
             { UUID.randomUUID().toString() }, ahora)
 
-    @Provides fun guardar(repo: RepositorioEventos, p: ParametrosApp, fuentes: FuentesDeteccion) =
-        GuardarEventoUseCase(repo, PoliticaGuardado(p.confidenceMinimo), fuentes, p.antiguedadMaximaFixMs.toLong())
+    @Provides fun guardar(repo: RepositorioEventos, p: ParametrosApp, fuentes: FuentesDeteccion, aviso: AvisoEventoNuevo) =
+        GuardarEventoUseCase(repo, PoliticaGuardado(p.confidenceMinimo), fuentes, aviso, p.antiguedadMaximaFixMs.toLong())
 
     @Provides fun descomposicion() = DescomposicionEjes()
 

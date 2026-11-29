@@ -3,11 +3,12 @@ package pe.killauru.app.deteccion.dominio
 import java.time.Instant
 import pe.killauru.app.comun.dominio.UuidV7
 
-/** FR-012, FR-013, FR-015, R-003, R-018: guarda un evento verificando GPS y confianza. */
+/** FR-012, FR-013, FR-015, R-003, R-018: guarda un evento verificando GPS y confianza; avisa para enviarlo (R-009). */
 internal class GuardarEventoUseCase(
     private val repositorio: RepositorioEventos,
     private val politica: PoliticaGuardado,
     private val fuentes: Fuentes,
+    private val aviso: AvisoEventoNuevo,
     private val maxEdadFixMs: Long = 2_000L,
 ) {
     suspend fun guardar(
@@ -27,6 +28,7 @@ internal class GuardarEventoUseCase(
         val seudonimo = fuentes.seudonimo(hora)
         val evento = crearEvento(clasificacion, lat, lon, precisionM, tipo, modeloVersion, seudonimo, hora)
         repositorio.guardar(evento)
+        aviso.eventoGuardado()
         return true
     }
     private fun crearEvento(clasificacion: Clasificacion, lat: Double, lon: Double, precisionM: Double,

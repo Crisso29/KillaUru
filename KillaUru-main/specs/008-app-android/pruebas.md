@@ -211,17 +211,19 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 </details>
 
 <details>
-<summary>JVM — sincronizacion (10 archivos)</summary>
+<summary>JVM — sincronizacion (12 archivos)</summary>
 
 - [ContadorRechazosRoomTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/datos/ContadorRechazosRoomTest.kt): suma real en Room (FR-031)
 - [ContratoIngestaTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/datos/ContratoIngestaTest.kt): petición y respuestas contra `ingesta.openapi.yaml`
 - [DecidirReintentoTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/DecidirReintentoTest.kt): 200 sigue; 429/503 con `Retry-After` espera ese mínimo + 0…25 %; 5xx o sin red sube la escalera con tope (T131, DT-05)
+- [DetectorVueltaRedTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/DetectorVueltaRedTest.kt): solo el paso de sin red a con red cuenta como vuelta (T071)
 - [EnviarLoteUseCaseTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/EnviarLoteUseCaseTest.kt)
 - [InterpretarRespuestaLoteTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/InterpretarRespuestaLoteTest.kt)
 - [MantenimientoEventosTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/MantenimientoEventosTest.kt)
 - [PlanParticionTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/PlanParticionTest.kt)
 - [PoliticaReintentoTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/PoliticaReintentoTest.kt)
-- [SincronizarConReintentosTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/SincronizarConReintentosTest.kt): para al primer lote que pide esperar, guarda el «no antes de» y no manda nada antes (T131, DT-05)
+- [ReanudarAlVolverRedUseCaseTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/ReanudarAlVolverRedUseCaseTest.kt): al volver la red, escalera en 0 y envío en ≤ 60 s; respeta una espera corta del servidor y no corta un envío en curso (T071, FR-028)
+- [SincronizarConReintentosTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/SincronizarConReintentosTest.kt): para al primer lote que pide esperar, guarda el «no antes de» y no manda nada antes (T131, DT-05); un solo envío a la vez y, si Android lo corta, `ENVIANDO` vuelve a `PENDING` (T071, FR-038)
 - [SincronizarEventosUseCaseTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/SincronizarEventosUseCaseTest.kt)
 
 </details>

@@ -40,7 +40,7 @@ class ProcesamientoVentanaTest {
     }
 
     private fun caso(repo: EventosMemoria, modelo: Clasificador) =
-        ProcesarVentanaUseCase(Prefiltro(0.1f), modelo, FusionVentanas(), GuardarEventoUseCase(repo, PoliticaGuardado(0.75), fuentes))
+        ProcesarVentanaUseCase(Prefiltro(0.1f), modelo, FusionVentanas(), GuardarEventoUseCase(repo, PoliticaGuardado(0.75), fuentes, AvisoEventoNuevo {}))
 
     @Test fun `en reposo el prefiltro no llama al modelo`() = runTest {
         // Arrange — aV = cero → v_pap = 0 < 0.1

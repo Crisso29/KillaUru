@@ -14,6 +14,8 @@ import kotlin.test.assertTrue
 class GuardarEventoUseCaseTest {
 
     private val guardados = mutableListOf<Evento>()
+    private var avisos = 0
+    private val aviso = AvisoEventoNuevo { avisos++ }
 
     private inner class RepoFalso : RepositorioEventos {
         override suspend fun guardar(evento: Evento) { guardados.add(evento) }
@@ -38,7 +40,7 @@ class GuardarEventoUseCaseTest {
     @Test
     fun `guarda evento con confianza ok y GPS fresco`() = runBlocking {
         // Arrange
-        val uc = GuardarEventoUseCase(RepoFalso(), PoliticaGuardado(0.75), FuentesFalsas())
+        val uc = GuardarEventoUseCase(RepoFalso(), PoliticaGuardado(0.75), FuentesFalsas(), aviso)
         val c = Clasificacion(TipoAnomalia.Bache, 3, 0.80f)
         // Act
         val guardado = uc.guardar(c, -13.1, -74.2, 5.0, t0, "0.1.0", t0)
@@ -51,7 +53,7 @@ class GuardarEventoUseCaseTest {
     @Test
     fun `fix de 2001 ms no guarda`() = runBlocking {
         // Arrange
-        val uc = GuardarEventoUseCase(RepoFalso(), PoliticaGuardado(0.75), FuentesFalsas())
+        val uc = GuardarEventoUseCase(RepoFalso(), PoliticaGuardado(0.75), FuentesFalsas(), aviso)
         val c = Clasificacion(TipoAnomalia.Bache, 3, 0.80f)
         val fixViejo = t0.minusMillis(2001)
         // Act
@@ -64,7 +66,7 @@ class GuardarEventoUseCaseTest {
     @Test
     fun `sin hora confiable no guarda`() = runBlocking {
         // Arrange
-        val uc = GuardarEventoUseCase(RepoFalso(), PoliticaGuardado(0.75), FuentesFalsas(hora = null))
+        val uc = GuardarEventoUseCase(RepoFalso(), PoliticaGuardado(0.75), FuentesFalsas(hora = null), aviso)
         val c = Clasificacion(TipoAnomalia.Bache, 3, 0.80f)
         // Act
         val guardado = uc.guardar(c, -13.1, -74.2, 5.0, t0, "0.1.0", t0)
@@ -75,11 +77,24 @@ class GuardarEventoUseCaseTest {
     @Test
     fun `seudonimo vigente se usa al guardar`() = runBlocking {
         // Arrange
-        val uc = GuardarEventoUseCase(RepoFalso(), PoliticaGuardado(0.75), FuentesFalsas())
+        val uc = GuardarEventoUseCase(RepoFalso(), PoliticaGuardado(0.75), FuentesFalsas(), aviso)
         val c = Clasificacion(TipoAnomalia.Bache, 3, 0.80f)
         // Act
         uc.guardar(c, -13.1, -74.2, 5.0, t0, "0.1.0", t0)
         // Assert
         assertEquals("uuid-seudonimo", guardados[0].seudonimo)
+    }
+
+    @Test
+    fun `al guardar avisa que hay algo para enviar y si no guarda no avisa`() = runBlocking {
+        // Arrange: T071 / R-009, un evento nuevo encola el envío (KEEP); uno descartado no.
+        val uc = GuardarEventoUseCase(RepoFalso(), PoliticaGuardado(0.75), FuentesFalsas(), aviso)
+        val buena = Clasificacion(TipoAnomalia.Bache, 3, 0.80f)
+        val dudosa = Clasificacion(TipoAnomalia.Bache, 3, 0.50f)
+        // Act
+        uc.guardar(buena, -13.1, -74.2, 5.0, t0, "0.1.0", t0)
+        uc.guardar(dudosa, -13.1, -74.2, 5.0, t0, "0.1.0", t0)
+        // Assert
+        assertEquals(1, avisos)
     }
 }

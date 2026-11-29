@@ -1,6 +1,9 @@
 package pe.killauru.app.sincronizacion.dominio
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import pe.killauru.app.comun.datos.CargadorParametros
 import pe.killauru.app.comun.dominio.Reloj
@@ -13,6 +16,8 @@ import java.time.Duration
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 /**
@@ -42,13 +47,16 @@ class SincronizarConReintentosTest {
     }
 
     private inner class RepoFalso(private val lista: List<Evento>) : RepositorioEventos {
+        var recuperaciones = 0
         override suspend fun guardar(evento: Evento) = Unit
         override fun pendientes() = flowOf(lista)
         override suspend fun contarPendientes() = lista.size
         override suspend fun contarEnviando() = 0
         override suspend fun tomarLote(seudonimo: String, max: Int) = lista.take(max)
         override suspend fun expirar(anteriorAUtcMs: Long) = Unit
-        override suspend fun recuperarEnviando() = Unit
+        override suspend fun recuperarEnviando() {
+            recuperaciones++
+        }
         override suspend fun aplicarEstados(cambios: Map<String, EstadoLocal>) = Unit
     }
 
@@ -62,12 +70,14 @@ class SincronizarConReintentosTest {
     )
 
     /** Tres lotes de un evento cada uno, con los parámetros reales de la app (escalera 30 s … 2 h, jitter 25 %). */
+    private val repo by lazy { RepoFalso((1..3).map { evento("e$it") }) }
+    private val turno = TurnoDeEnvio()
+
     private fun sincronizador(api: ApiLotes, estado: EstadoReintentos): SincronizarEventosUseCase {
-        val repo = RepoFalso((1..3).map { evento("e$it") })
         val parametros = requireNotNull(CargadorParametros.cargar(File("src/main/assets/parametros.json").readText()))
             .copy(maxEventosPorLote = 1)
         return SincronizarEventosUseCase(
-            repo, EnviarLoteUseCase(api, repo, ContadorRechazosEnMemoria()), parametros, RelojFijo(), estado, Uniforme { 0.0 },
+            repo, EnviarLoteUseCase(api, repo, ContadorRechazosEnMemoria()), parametros, RelojFijo(), estado, Uniforme { 0.0 }, turno,
         )
     }
 
@@ -141,5 +151,40 @@ class SincronizarConReintentosTest {
         // Assert
         assertNull(espera)
         assertEquals(3, api.lotesEnviados)
+    }
+
+    @Test
+    fun `si otro envío tiene el turno no manda nada`() = runTest {
+        // Arrange: el periódico de 15 min y el de reintento despiertan juntos (FR-038).
+        val api = ApiGuionada()
+        val enCurso = CompletableDeferred<Unit>()
+        val otro = launch { turno.siEstaLibre { enCurso.await() } }
+        testScheduler.runCurrent()
+
+        // Act
+        val espera = sincronizador(api, EstadoReintentosMemoria()).ejecutar(soloVerMapa = false, enAhorro = false)
+
+        // Assert
+        assertNull(espera)
+        assertEquals(0, api.lotesEnviados)
+        enCurso.complete(Unit)
+        otro.join()
+    }
+
+    @Test
+    fun `si Android corta el envío los eventos vuelven a pendientes`() = runTest {
+        // Arrange: WorkManager cancela el trabajo a mitad de un lote (FR-038).
+        val api = object : ApiLotes {
+            override suspend fun enviar(lote: Lote): RespuestaLoteApi = throw CancellationException("detenido")
+        }
+
+        // Act
+        assertFailsWith<CancellationException> {
+            sincronizador(api, EstadoReintentosMemoria()).ejecutar(soloVerMapa = false, enAhorro = false)
+        }
+
+        // Assert: lo que quedó en ENVIANDO vuelve a PENDING y el turno queda libre.
+        assertEquals(1, repo.recuperaciones)
+        assertFalse(turno.ocupado)
     }
 }

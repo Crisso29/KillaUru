@@ -69,6 +69,10 @@ jobs:
           python3 -m pip install --quiet shapely==2.2.0
           python3 -m unittest discover -s db/datos -p 'test_*.py'
 
+      # 001/T088: el celular simulado de k6 (reintentos FR-035/FR-036, recorrido a velocidad plausible).
+      - name: Celular simulado de las pruebas de carga (Node)
+        run: node --test tests/carga/celular.test.mjs
+
       # Colección de Postman: cubre todas las operaciones de los contratos 001–007 y es la que produce su generador
       - name: Colección de Postman coherente con los contratos
         working-directory: KillaUru-main/backend/tests/postman

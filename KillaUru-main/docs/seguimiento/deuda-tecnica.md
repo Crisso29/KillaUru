@@ -10,6 +10,8 @@ Al arreglar uno: cerrar su tarea, mover la fila a «Resueltos» con la fecha y e
 |---|---|---|---|---|
 | DT-01 | ~~El procesamiento es más lento que la llegada en el pico de RNF-03~~ **RESUELTO 2026-11-24** | ~~🔴 Alta~~ ✅ | 005/T041 (y 004/T053) | — |
 | DT-02 | ~~La API tiene 3 pools de conexiones (techo real 90, no 30)~~ **RESUELTO 2026-11-24** | ~~🟠 Media~~ ✅ | 001/T082 | — |
+| DT-05 | La app no espera el `Retry-After` ni aplica la escalera de reintentos al subir lotes | 🔴 Alta | 008/T062 (y revisar T071) | Muchos 503 seguidos del mismo seudónimo en los registros de la API |
+| DT-06 | Con 1 núcleo, absorber una ráfaga de 300 000 eventos toma ~30 min | 🟡 Baja | Etapa 2 de escala | 503 de Ingesta (`Retry-After`) fuera de un simulacro, o cola con pendientes de más de 5 min |
 
 ## DT-01 · Procesamiento más lento que la llegada (RNF-23)
 
@@ -42,6 +44,25 @@ Al arreglar uno: cerrar su tarea, mover la fila a «Resueltos» con la fecha y e
   - Auditoría, Dashboard, Identidad e Ingesta: `UseNpgsql(cadena)` con cadena literal.
 - **Arreglo aplicado:** `NpgsqlDataSourceBuilder` + `UseNetTopologySuite()` en `ConfiguracionExtensions`; singleton registrado en DI; los 5 módulos reciben la fuente con `sp.GetRequiredService<NpgsqlDataSource>()`. Un solo pool, techo 30 real.
 - **Protección nueva:** `backend/tests/KillaUru.Arquitectura.Tests/UnFuenteConexionesTests.cs` (3 pruebas, verde).
+
+## DT-05 · La app no aplica FR-035 ni FR-036 al subir lotes
+
+- **Evidencia:** lectura del código al hacer el k6 realista (2026-11-28). `ClienteLotesHttp` sí lee el `Retry-After`,
+  pero `EnviarLoteUseCase` solo devuelve el lote a `PENDING` y **sigue con el siguiente lote** en el mismo ciclo;
+  `SincronizacionWorker` responde `Result.success()` y el próximo intento llega con el periódico de 15 min.
+  `PoliticaReintento` y `EstadoBackoffDataStore` existen y tienen pruebas, pero **nadie los usa**.
+- **Qué pasa hoy:** ante un 503, el celular manda igual los lotes que le quedan (hasta 10), todos con 503, y luego
+  espera 15 min en vez de `Retry-After` + 0…25 %. En una ráfaga eso multiplica las peticiones rechazadas.
+- **Arreglo:** cortar el ciclo ante 429/503/5xx y reprogramar el trabajo con `setInitialDelay` = `PoliticaReintento`
+  (como describe 008/T071), con la prueba pendiente 008/T062. T071 figura como hecha: revisarla.
+- **Cómo lo mide k6:** el celular simulado ya hace lo que pide la spec (001/T088); cuando la app lo haga igual, k6 la representa.
+
+## DT-06 · Ráfaga del peor caso con 1 núcleo
+
+- **Evidencia:** [picos con el celular realista](evidencias/carga/2026-11-28-local-etapa1/README.md#picos-con-el-celular-realista-001t088):
+  600 celulares × una semana sin señal = 300 000 eventos; entran ~170 por segundo; el resto recibe 503 con `Retry-After`.
+- **No es un error:** es la defensa de DA-05; no hubo 500 ni pérdidas. Un viaje típico (2 lotes por celular) pasa.
+- **Arreglo si llega a pasar en la realidad:** etapa 2 (varias instancias y trabajador aparte, con ADR) o más núcleos (etapa 3).
 
 ## Por confirmar en la VM (`killauru-pruebas`)
 

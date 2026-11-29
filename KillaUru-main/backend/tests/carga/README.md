@@ -22,7 +22,7 @@ export KU_URL_PRUEBAS=https://api-pruebas.killauru.pe
 | Script | Tarea | Escenario | Duración |
 |--------|-------|-----------|----------|
 | `carga-combinada.k6.js` | T074 | 300 sincronizan + 300 miran el mapa | 10 min |
-| `picos.k6.js` | T075 | 600 VUs sincronizan de golpe (feriado largo) | ~1.5 min |
+| `picos.k6.js` | T075 | 600 celulares recuperan la señal a la vez y suben `LOTES` lotes cada uno (10 peor caso; `-e LOTES=2` viaje típico) | hasta 5 min |
 | `estres.k6.js` | T075 | Escalera 100→1 200 VUs hasta el punto de quiebre | ~24 min |
 | `resistencia.k6.js` | T076 | 150+150 VUs durante 4 horas | 4 h |
 | `caos.k6.js` | T079 | 150 VUs válidos + 50 VUs de tráfico basura | 5 min |
@@ -36,6 +36,21 @@ mapa p95 < 250 ms. Por encima de 300 no hay meta escrita, así que se anota hast
 `Retry-After` es la defensa esperada (DA-05) y cualquier otro 5xx cuenta en `errores_5xx`.
 Cada petición lleva la etiqueta `escalon` (o `transicion` durante las subidas), para leer la latencia de cada nivel.
 Guarda `resumen.txt` y `resumen.json` en la carpeta indicada con `-e SALIDA=...`.
+
+### Cada usuario virtual es un celular (001/T088, 2026-11-28)
+
+`comun.js` hace que cada VU se porte como la app, con las reglas de `celular.mjs` (probadas con
+`node --test tests/carga/celular.test.mjs`, también en CI) y los números de `app/src/main/assets/parametros.json`:
+
+- **Recorrido creíble:** va en un vehículo a 40–90 km/h por la PE-28A, de ida y vuelta. Dos detecciones nunca están
+  más lejos de lo que pudo recorrer, así que el servidor no las descarta por `VelocidadImposible` (> 150 km/h).
+- **Lo acumulado:** cada lote lleva lo detectado desde el envío anterior; al empezar, una semana sin señal (RNF-03).
+- **Reintentos como la app:** ante 429/503 reenvía el **mismo** lote (mismos `eventoId`) tras `Retry-After` + 0…25 %
+  (FR-035); ante otro 5xx o sin red, 30 s → 2 min → 10 min → 30 min → 2 h con ±25 % (FR-036). Los escenarios
+  pausan con `esperar(segundos)`: la espera que pidió el servidor, o la del ritmo normal.
+- **Mapa con ETag:** la segunda consulta manda `If-None-Match`; si nada cambió, el servidor responde `304` sin cuerpo.
+- **Al recuperar la señal** (`sincronizarAlRecuperarSenal`): espera 0…`ReanudarSincronizacionSegundosMax` y sube
+  sus lotes seguidos, como `SincronizarEventosUseCase`.
 
 Antes del 2026-11-21 **ningún script arrancaba**: `comun.js` leía el corredor como `FeatureCollection`
 y `corredor_pe28a.geojson` es un `Feature`. Ya acepta ambas formas.

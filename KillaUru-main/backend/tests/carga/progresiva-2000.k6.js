@@ -4,11 +4,10 @@
 // mapa p95 < 250 ms (RNF-01). Por encima de 300 no hay meta escrita: se anota hasta dónde aguanta; un 503 con
 // Retry-After es la defensa esperada (DA-05) y cualquier otro 5xx es un error.
 //   k6 run -e KU_URL_PRUEBAS=http://localhost:18080 -e SALIDA=<carpeta> progresiva-2000.k6.js
-import { sleep } from 'k6';
 import exec from 'k6/execution';
 import { Counter, Rate } from 'k6/metrics';
 import { textSummary } from 'https://jslib.k6.io/k6-summary/0.1.0/index.js';
-import { enviarLote, consultarMapa } from './comun.js';
+import { enviarLote, consultarMapa, esperar } from './comun.js';
 
 // ESCALONES=10,20 permite una prueba de humo corta; sin variable, los escalones del pedido.
 const ESCALONES = (__ENV.ESCALONES || '100,300,500,1000,1500,2000').split(',').map(Number);
@@ -76,13 +75,13 @@ function registrar(r, etiquetas, ruta) {
 export function sincronizar() {
   const etiquetas = { escalon: escalonActual() };
   registrar(enviarLote(etiquetas), etiquetas, 'lote');
-  sleep(60);
+  esperar(60); // o lo que pida el servidor con Retry-After (FR-035)
 }
 
 export function mirar() {
   const etiquetas = { escalon: escalonActual() };
   registrar(consultarMapa(etiquetas), etiquetas, 'mapa');
-  sleep(5);
+  esperar(5);
 }
 
 export function handleSummary(datos) {

@@ -1,0 +1,43 @@
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+    tasa_429
+    ✓ 'rate==0' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 1200    19.931826/s
+    checks_succeeded...: 100.00% 1200 out of 1200
+    checks_failed......: 0.00%   0 out of 1200
+
+    ✓ lote 200
+
+    CUSTOM
+    tasa_429.......................: 0.00%  0 out of 1200
+
+    HTTP
+    http_req_duration..............: avg=81.21ms min=8.7ms    med=55.45ms max=898.35ms p(90)=178.82ms p(95)=251.92ms
+      { expected_response:true }...: avg=81.21ms min=8.7ms    med=55.45ms max=898.35ms p(90)=178.82ms p(95)=251.92ms
+    http_req_failed................: 0.00%  0 out of 1200
+    http_reqs......................: 1200   19.931826/s
+
+    EXECUTION
+    iteration_duration.............: avg=30.85s  min=491.01ms med=30.09s  max=1m0s     p(90)=55.42s   p(95)=57.7s   
+    iterations.....................: 600    9.965913/s
+    vus............................: 4      min=0         max=596
+    vus_max........................: 600    min=24        max=600
+
+    NETWORK
+    data_received..................: 2.8 MB 47 kB/s
+    data_sent......................: 18 MB  299 kB/s
+
+
+

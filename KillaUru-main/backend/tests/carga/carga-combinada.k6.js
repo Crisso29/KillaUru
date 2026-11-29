@@ -1,6 +1,5 @@
 // Carga (T074, RNF-03, EQ-06, EQ-14): 300 celulares sincronizando y 300 mirando el mapa a la vez, 10 min.
-import { enviarLote, consultarMapa, umbralesComunes } from './comun.js';
-import { sleep } from 'k6';
+import { enviarLote, consultarMapa, esperar, umbralesComunes } from './comun.js';
 
 export const options = {
   scenarios: {
@@ -17,10 +16,10 @@ export const options = {
 // Cada celular sube 10 lotes de 50 en 10 min (una semana acumulada, como en RNF-03).
 export function sincronizar() {
   enviarLote();
-  sleep(60);
+  esperar(60); // o lo que pida el servidor con Retry-After (FR-035)
 }
 
 export function mirar() {
   consultarMapa();
-  sleep(5);
+  esperar(5);
 }

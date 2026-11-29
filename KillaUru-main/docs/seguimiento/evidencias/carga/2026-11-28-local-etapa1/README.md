@@ -49,6 +49,26 @@ En las tres ráfagas: 0 errores 5xx y 0 respuestas 503. El vaciado se midió con
 - **Pendiente** en la etapa 1: un k6 que imite a la app (reintentos, `ETag`, velocidad creíble) y repetir en una
   VM A1 temporal con k6 fuera de ella (R-11).
 
+## Picos con el celular realista (001/T088)
+
+600 celulares recuperan la señal en el mismo minuto (esperan 0…60 s) y suben sus lotes como la app.
+Desde una base vacía de pendientes, 1 núcleo:
+
+| Caso | Eventos | Lotes 200 | 503 con `Retry-After` | Otros 5xx | Lote p95 | Descartados por velocidad | Archivo |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Viaje típico (`LOTES=2`, ~6 h a ~16 por hora) | 60 000 | 1 200 (100 %) | 0 | 0 | 252 ms | 0 | [`picos-600x2-celular-realista.txt`](picos-600x2-celular-realista.txt) |
+| Peor caso (`LOTES=10`, una semana sin señal) | 300 000 | 1 712 en 5 min | 4 723 | 0 | — | 0 | [`picos-600x10-celular-realista.txt`](picos-600x10-celular-realista.txt) |
+
+Lectura:
+
+- **Viaje típico: pasa** todos los umbrales (0 errores, 0 429, lote p95 < 300 ms). Los 60 000 eventos llegan en
+  1 minuto (~1 000 por segundo) y el procesamiento (~170 por segundo) termina ~4 min después: la cola los absorbe.
+- **Peor caso: la defensa funciona** (DA-05): con la cola llena, el servidor responde 503 con `Retry-After: 30`, los
+  celulares esperan 30–37,5 s y reenvían el mismo lote; ningún 500 y nada perdido. En 5 min entró el 29 %;
+  absorber 300 000 eventos con 1 núcleo toma ~30 min (DT-06). Por eso este caso **no pasa** el umbral de
+  `http_req_failed < 1 %`: es un hallazgo de capacidad, no se relajó el umbral.
+- En ambos casos, **0 eventos descartados** por `VelocidadImposible` (antes, ~1 % con el recorrido de vértices sueltos).
+
 ## Mapa en frío (006/T035)
 
 Con la caché vacía, cada petición hacía una consulta por celda del corredor. Ahora lo que falta se lee en una.

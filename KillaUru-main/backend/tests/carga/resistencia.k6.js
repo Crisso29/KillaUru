@@ -1,7 +1,6 @@
 // Resistencia (T076, D11): 4 h al 50 % de la carga combinada. Se busca lo que solo aparece con el tiempo:
 // fugas de memoria (mirar Grafana: memoria del contenedor) y una cola que crece sin vaciarse.
-import { enviarLote, consultarMapa, umbralesComunes } from './comun.js';
-import { sleep } from 'k6';
+import { enviarLote, consultarMapa, esperar, umbralesComunes } from './comun.js';
 
 export const options = {
   scenarios: {
@@ -17,10 +16,10 @@ export const options = {
 
 export function sincronizar() {
   enviarLote();
-  sleep(60);
+  esperar(60);
 }
 
 export function mirar() {
   consultarMapa();
-  sleep(5);
+  esperar(5);
 }

@@ -80,10 +80,11 @@ Las suites de arquitectura, carga y E2E compartidas se detallan en [pruebas de p
 </details>
 
 <details>
-<summary>Adaptadores sin host (4 archivos)</summary>
+<summary>Adaptadores sin host (5 archivos)</summary>
 
 - [FuenteCeldasCacheadaTests.cs](../../backend/tests/KillaUru.Mapa.Tests/Infrastructure/FuenteCeldasCacheadaTests.cs) — celdas que faltan en una sola consulta, orden, recorte anónimo y versión cambiada a mitad de lectura (T035, 2026-11-28; escenario en `EscenarioFuenteCeldas.cs`)
 - [FuenteCeldasAnomaliasTests.cs](../../backend/tests/KillaUru.Mapa.Tests/Infrastructure/FuenteCeldasAnomaliasTests.cs) — recorte del anónimo: celdas `Fuera` ni se piden a la base; en el borde, punto por punto (T019)
+- [MetricasMapaTests.cs](../../backend/tests/KillaUru.Mapa.Tests/Infrastructure/MetricasMapaTests.cs) — `killauru.mapa.cache` solo con `acierto`, `fallo` y `no_modificado` (T033)
 - [RespuestasMapaEnMemoriaTests.cs](../../backend/tests/KillaUru.Mapa.Tests/Infrastructure/RespuestasMapaEnMemoriaTests.cs) — cuerpo reutilizado por ETag y tope de memoria (T034, 2026-11-28); pedidos simultáneos del mismo ETag lo arman una vez (T018)
 
 - [ParametrosMapaDtoTests.cs](../../backend/tests/KillaUru.Mapa.Tests/Adapters/ParametrosMapaDtoTests.cs)

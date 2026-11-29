@@ -71,13 +71,14 @@ private fun MapaBase(mapa: EstadoMapaUi.ConMapa, vm: MapaViewModel, onDetalle: (
 
 /**
  * Enciende el punto del conductor y pone la cámara: donde estaba antes de girar el celular o, la primera vez, toda la
- * vía. Cada vez que la cámara se detiene se recuerda dónde mira (FR-080).
+ * vía. Cada vez que la cámara se detiene se recuerda dónde mira (FR-080). El mapa no sale de la franja descargada.
  */
 private fun prepararVista(context: Context, mapa: MapLibreMap, estilo: Style, via: List<Pair<Double, Double>>, vm: MapaViewModel) {
     UbicacionMapa.activar(context, mapa, estilo, alDejarDeSeguir = vm::dejarDeSeguir)
     val inicio = vm.vistaInicial(UbicacionMapa.hayPermiso(context))
     inicio.camara?.let { UbicacionMapa.volverA(mapa, it) } ?: CapasMapa.encuadrar(mapa, via)
     if (inicio.seguir) UbicacionMapa.seguir(mapa)
+    LimitesMapa.aplicar(mapa, via) { vm.siguiendo.value }
     mapa.addOnCameraIdleListener { UbicacionMapa.camaraDe(mapa)?.let(vm::recordarCamara) }
 }
 

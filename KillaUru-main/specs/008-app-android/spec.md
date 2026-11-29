@@ -382,6 +382,7 @@ Como conductor registrado, quiero ver los tramos que recorrí y cuántos baches 
 
 - **FR-079**: Con el permiso de ubicación precisa, el mapa MUST mostrar al conductor como un punto con flecha de rumbo y la cámara MUST seguirlo a la altura de la calle (zoom 16, sin alejar si ya estaba más cerca). Si el conductor mueve el mapa con el dedo, el seguimiento MUST cortarse y aparecer el botón «Mi ubicación», que lo reanuda. La posición solo se dibuja: MUST NOT guardarse ni enviarse. *(T132; FR-040)*
 - **FR-080**: Al girar el celular, el mapa MUST conservar dónde miraba (centro, zoom y rumbo) y si seguía al conductor; la primera vez encuadra toda la PE-28A. La pantalla Mapa, sus botones y avisos MUST poder usarse en vertical y en horizontal. *(T133; RNF de accesibilidad)*
+- **FR-081**: El mapa MUST no dejar arrastrar la cámara fuera de la franja descargada del mapa base (5 km a cada lado de la PE-28A, FR-072), donde se vería en blanco: el centro queda a 2 km de la vía como máximo y el alejamiento mínimo es el que aún muestra la vía entera. *(T134; pedido del equipo 2026-11-29)*
 
 ### Reglas y parámetros (`ParametrosApp`, archivo `assets/parametros.json`)
 

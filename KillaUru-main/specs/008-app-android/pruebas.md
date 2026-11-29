@@ -156,13 +156,14 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 </details>
 
 <details>
-<summary>JVM — mapa (17 archivos)</summary>
+<summary>JVM — mapa (18 archivos)</summary>
 
 - [ContratoMapaTest.kt](../../app/src/test/java/pe/killauru/app/mapa/datos/ContratoMapaTest.kt)
 - [RepositorioAnomaliasRoomTest.kt](../../app/src/test/java/pe/killauru/app/mapa/datos/RepositorioAnomaliasRoomTest.kt)
 - [ActualizacionesTest.kt](../../app/src/test/java/pe/killauru/app/mapa/dominio/ActualizacionesTest.kt)
 - [ActualizarAnomaliasUseCaseTest.kt](../../app/src/test/java/pe/killauru/app/mapa/dominio/ActualizarAnomaliasUseCaseTest.kt)
 - [AvisoFueraDemoTest.kt](../../app/src/test/java/pe/killauru/app/mapa/dominio/AvisoFueraDemoTest.kt)
+- [LimiteCamaraTest.kt](../../app/src/test/java/pe/killauru/app/mapa/dominio/LimiteCamaraTest.kt) — la cámara no se aleja más de 2 km de la vía (T134)
 - [ZonaDemoTest.kt](../../app/src/test/java/pe/killauru/app/mapa/dominio/ZonaDemoTest.kt)
 - [MapaUiTest.kt](../../app/src/test/java/pe/killauru/app/mapa/ui/MapaUiTest.kt)
 - [VistaInicialMapaTest.kt](../../app/src/test/java/pe/killauru/app/mapa/dominio/VistaInicialMapaTest.kt): T133: tras girar vuelve a la cámara guardada; la primera vez encuadra la vía; sin permiso no sigue

@@ -74,10 +74,16 @@ Abre una categoría para ir al archivo exacto. Se listan archivos con pruebas, n
 helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecutarlos.
 
 <details>
-<summary>Unitarias (43 archivos)</summary>
+<summary>Unitarias (49 archivos)</summary>
 
 - [tema.unitaria.test.ts](../../panel/src/compartido/tema/modelo/tema.unitaria.test.ts): sin elección sigue al sistema; lo elegido manda; valor guardado ajeno descartado (T103)
 - [repintarIconos.unitaria.test.ts](../../panel/src/funcionalidades/mapa/ui/repintarIconos.unitaria.test.ts): al cambiar de tema se reemplazan los íconos del mapa (T106)
+- [camara.unitaria.test.ts](../../panel/src/funcionalidades/mapa/modelo/camara.unitaria.test.ts): a dónde va la cámara al elegir una anomalía; no aleja (T109)
+- [movimientos.unitaria.test.ts](../../panel/src/funcionalidades/mapa/ui/movimientos.unitaria.test.ts): vuela sin forzar animación; abrir un grupo acerca hasta separarlo (T109, T110)
+- [grupos.unitaria.test.ts](../../panel/src/funcionalidades/mapa/modelo/grupos.unitaria.test.ts): nombre del ícono de grupo, ida y vuelta y nombres rechazados (T110)
+- [capas.unitaria.test.ts](../../panel/src/funcionalidades/mapa/ui/capas.unitaria.test.ts): sueltas y grupos no se dibujan dos veces; al volar ya no hay grupo (T110)
+- [iconoGrupo.unitaria.test.ts](../../panel/src/funcionalidades/mapa/ui/iconoGrupo.unitaria.test.ts): más anomalías, círculo más grande; número con contraste AA (T110)
+- [eventosGrupos.unitaria.test.ts](../../panel/src/funcionalidades/mapa/ui/eventosGrupos.unitaria.test.ts): ícono a pedido, tocar para abrir, repintar con el tema (T110)
 - [anomaliasSimuladas.unitaria.test.ts](../../panel/pruebas/msw/simulador/anomaliasSimuladas.unitaria.test.ts): simulador con la tabla RN-07 del backend (TablaModeracion.cs) y filtros del contrato 006
 - [problema.unitaria.test.ts](../../panel/src/api/problema.unitaria.test.ts)
 - [rutaBusqueda.unitaria.test.ts](../../panel/src/app/marco/rutaBusqueda.unitaria.test.ts): a qué pantalla lleva cada búsqueda rápida

@@ -246,6 +246,8 @@ implementar. Evidencia: [2026-11-28-panel-tema](../../docs/seguimiento/evidencia
 ### Implementación
 
 - [x] T108 `modelo/tema.ts`, `preferencia.ts` (único archivo con `localStorage` permitido por ESLint), `BotonTema` en `BarraSuperior` y `PaginaAcceso`, íconos `sun` y `moon`, `aplicarTemaGuardado()` en `main.tsx` antes del primer dibujo, `index.html` sin `data-theme` fijo y repintado de íconos en `useMapaBase` · (FR-054)
+- [x] T109 Volar a la anomalía elegida: `modelo/camara.ts` (`coordenadasDe`, `camaraHacia`, `ZOOM_DETALLE` = 16), `ui/movimientos.ts` (`volarAAnomalia` con `essential: false`) y `useVueloAlElegir` en `LienzoMapa` (una vez por elección) — `camara.unitaria.test.ts` (4), `movimientos.unitaria.test.ts` (3) · (FR-055)
+- [x] T110 Grupos de anomalías: `FUENTE_CON_GRUPOS` (radio 48 px, hasta zoom 14, `severidadMax`), `capaGrupos` y filtro de sueltas en `capas.ts`; `modelo/grupos.ts` (nombre `grupo-<severidad>-<cantidad>` validado); `iconoGrupo.ts` (canvas, contraste AA); `eventosGrupos.ts` (`styleimagemissing`, tocar para abrir, repintar con el tema) — `grupos`, `capas`, `iconoGrupo`, `eventosGrupos` (18 pruebas); 5 mutaciones detectadas · (FR-056)
 
 ---
 

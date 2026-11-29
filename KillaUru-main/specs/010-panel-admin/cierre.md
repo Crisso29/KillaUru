@@ -37,6 +37,8 @@ sigue al sistema; la elección se recuerda con la clave `ku-tema` (FR-054, únic
 `localStorage`, que no guarda datos personales ni de sesión). T103–T108 con TDD. **575 Vitest (85,3 % de líneas), 134 E2E sin reintentos, ESLint, `tsc -b`, dependency-cruiser y build en verde.**
 [Evidencia: modo claro y oscuro](../../docs/seguimiento/evidencias/pruebas/2026-11-28-panel-tema/README.md).
 
+**Mapa: volar a la anomalía y grupos (2026-11-28):** al elegir una anomalía la cámara vuela hasta ella (FR-055); de lejos, las cercanas se juntan en un círculo con la cantidad y el color de la más grave, y tocarlo acerca (FR-056). T109–T110 con TDD y 5 mutaciones detectadas. **600 Vitest (86,6 % de líneas), E2E de mapa, tema y moderación (12) sin reintentos, ESLint, `tsc -b`, dependency-cruiser y build en verde.** Revisado a ojo en Chromium con el panel simulado.
+
 ## Qué falta localmente
 
 15 casos vacíos convertidos a fixme; varios flujos con skip. Faltan 11 tareas E2E/calidad, datos de prueba, CORS, CI completo y aceptación. Desde el 21 de noviembre, e2e:pruebas usa configuración separada sin servidor local y requiere PANEL_URL; todavía no tiene archivos *.pruebas.ts. Preparar entorno, datos y escenarios reales antes de ejecutar.

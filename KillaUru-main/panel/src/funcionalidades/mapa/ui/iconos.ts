@@ -8,13 +8,13 @@ const RADIO = 10
 type Lienzo = CanvasRenderingContext2D
 
 /** Lee un color del sistema de diseño (tokens.css): así los íconos siguen la paleta y el modo oscuro. */
-function token(nombre: string, respaldo: string): string {
+export function token(nombre: string, respaldo: string): string {
   const valorCss = typeof document === 'undefined' ? '' : getComputedStyle(document.documentElement).getPropertyValue(nombre).trim()
   return valorCss || respaldo
 }
 
-const colorSeveridad = (severidad: number) => token(`--s${severidad}`, '#E0642A')
-const superficie = () => token('--surface', '#FFFFFF')
+export const colorSeveridad = (severidad: number) => token(`--s${severidad}`, '#E0642A')
+export const superficie = () => token('--surface', '#FFFFFF')
 const tinta3 = () => token('--ink-3', '#56686F')
 const info = () => token('--info', '#2763A6')
 

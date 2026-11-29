@@ -6,7 +6,8 @@ import { entorno } from '@/config/entorno'
 import { suscribirTema } from '@/compartido/tema/preferencia'
 import { obtenerIconos, RELACION_PIXELES } from './iconos'
 import { repintarIconos } from './repintarIconos'
-import { FUENTE_ANOMALIAS, CAPA_ANOMALIAS, capaAnomalias } from './capas'
+import { FUENTE_ANOMALIAS, CAPA_ANOMALIAS, FUENTE_CON_GRUPOS, capaAnomalias, capaGrupos } from './capas'
+import { escucharGrupos, repintarGrupos } from './eventosGrupos'
 
 maplibregl.setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-csp-worker.js', import.meta.url).toString())
 
@@ -37,7 +38,7 @@ export function useMapaBase(onSeleccionar: (id: string) => void) {
     mapaRef.current = mapa
     return () => { mapa.remove(); maplibregl.removeProtocol('pmtiles') }
   }, [])
-  useEffect(() => suscribirTema(() => repintarIconos(mapaRef.current, obtenerIconos())), [])
+  useEffect(() => suscribirTema(() => { repintarIconos(mapaRef.current, obtenerIconos()); repintarGrupos(mapaRef.current) }), [])
   return { contenedor, mapaRef, listo, respaldo }
 }
 
@@ -67,7 +68,8 @@ function agregarCapaAnomalias(mapa: maplibregl.Map) {
     if (!mapa.hasImage(clave)) mapa.addImage(clave, datos, { pixelRatio: RELACION_PIXELES })
   }
   if (mapa.getSource(FUENTE_ANOMALIAS)) return
-  mapa.addSource(FUENTE_ANOMALIAS, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } })
+  mapa.addSource(FUENTE_ANOMALIAS, { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, ...FUENTE_CON_GRUPOS })
+  mapa.addLayer(capaGrupos())
   mapa.addLayer(capaAnomalias(null))
 }
 
@@ -78,4 +80,5 @@ function escucharClics(mapa: maplibregl.Map, alElegir: (id: string) => void) {
   })
   mapa.on('mouseenter', CAPA_ANOMALIAS, () => { mapa.getCanvas().style.cursor = 'pointer' })
   mapa.on('mouseleave', CAPA_ANOMALIAS, () => { mapa.getCanvas().style.cursor = '' })
+  escucharGrupos(mapa)
 }

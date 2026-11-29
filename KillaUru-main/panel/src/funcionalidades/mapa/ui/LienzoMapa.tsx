@@ -1,4 +1,5 @@
 // T045 — LienzoMapa: MapLibre + PMTiles + íconos FR-023 (FR-021, FR-023, R-010; prototipo `.omap`)
+// T109 — al elegir una anomalía (lista, mapa o enlace) la cámara vuela hasta ella (FR-055)
 import { useEffect, useRef, type RefObject } from 'react'
 import maplibregl from 'maplibre-gl'
 import type { ColeccionAnomalias } from '@/api/dtos/002-mapa'
@@ -6,6 +7,7 @@ import { FUENTE_ANOMALIAS, CAPA_ANOMALIAS, prepararPropiedades, tamanoIcono } fr
 import { ControlesMapa } from './ControlesMapa'
 import { TEXTOS_MAPA } from '../textos'
 import { useMapaBase } from './useMapaBase'
+import { volarAAnomalia } from './movimientos'
 
 interface Props {
   datos: ColeccionAnomalias | null | undefined
@@ -26,6 +28,7 @@ export function LienzoMapa({ datos, anomaliaId, onSeleccionar }: Props) {
   const { contenedor, mapaRef, listo, respaldo } = useMapaBase(onSeleccionar)
   useDatosEnMapa(mapaRef, listo, datos)
   useResaltado(mapaRef, listo, anomaliaId)
+  useVueloAlElegir(mapaRef, listo, datos, anomaliaId)
   const encuadrarTodo = () => { if (mapaRef.current && datos) encuadrar(mapaRef.current, datos) }
   return (
     <div className="omap" style={{ height: '100%' }}>
@@ -51,6 +54,20 @@ function useDatosEnMapa(mapaRef: RefMapa, listo: boolean, datos: ColeccionAnomal
     fuente?.setData({ ...datos, features: prepararPropiedades(datos.features) } as GeoJSON.FeatureCollection)
     if (!encuadrado.current && datos.features.length > 0) { encuadrar(mapa, datos); encuadrado.current = true }
   }, [mapaRef, datos, listo])
+}
+
+/**
+ * Vuela una sola vez por cada anomalía elegida: si los datos se refrescan, no le quita la vista a quien movió el mapa.
+ * Con un enlace que ya trae `anomalia`, espera a que lleguen los datos (y al encuadre inicial) para volar.
+ */
+function useVueloAlElegir(mapaRef: RefMapa, listo: boolean, datos: ColeccionAnomalias | null | undefined, anomaliaId: string | null) {
+  const volado = useRef<string | null>(null)
+  useEffect(() => {
+    if (!anomaliaId) { volado.current = null; return }
+    const mapa = mapaRef.current
+    if (!mapa || !listo || !datos || volado.current === anomaliaId) return
+    if (volarAAnomalia(mapa, datos.features, anomaliaId)) volado.current = anomaliaId
+  }, [mapaRef, listo, datos, anomaliaId])
 }
 
 /** La anomalía elegida se dibuja más grande. */

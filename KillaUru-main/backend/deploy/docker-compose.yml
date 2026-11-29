@@ -1,4 +1,4 @@
-# Producción en la VM Oracle A1 (1 OCPU / 6 GB, arm64; R-04 actualizado 2026-11-28). Un comando: `docker compose up -d` (HU-16, RNF-17).
+# Producción en la VM Oracle A1 (1 OCPU / 6 GB, arm64; R-04 actualizado 2026-11-28); la imagen también es amd64 (demo en AWS). Un comando: `docker compose up -d` (HU-16, RNF-17).
 # Todos los servicios comparten el único núcleo: `cpus` es un techo por servicio (Docker no acepta más que los
 # núcleos de la máquina), no una reserva. La memoria suma 5 GB y deja 1 GB al sistema (RecursosVmProduccionTests).
 # Sin puertos publicados: todo el tráfico entra por el túnel de Cloudflare (ADR-010).

@@ -8,20 +8,32 @@ Los comandos siguientes se ejecutan desde `/opt/killauru/KillaUru-main/backend/d
 con un checkout del SHA que se va a desplegar.
 
 1. VM Oracle A1 (1 OCPU / 6 GB, arm64, Santiago; R-04) con Docker y el repositorio en `/opt/killauru`.
-2. Copiar `deploy/.env.example` a `deploy/.env` y llenar los secretos (ver `secretos.md`). Nunca subir `.env`.
-3. Construir las imágenes locales: `docker compose build postgres backup`.
-4. Levantar solo la base: `docker compose up -d postgres`.
-5. Arranque de la base como superusuario: `docker compose run --rm --entrypoint /killauru/deploy/migrar.sh migrador --arranque`.
-6. Migraciones: `docker compose run --rm migrador` (hace respaldo previo y aplica V0001…).
-7. Todo: `./desplegar.sh <sha>`. Termina bien solo si `/health/ready` responde 200.
+   La imagen de la API se publica para arm64 y amd64, así que el mismo procedimiento sirve en una VM x86
+   (ver «Demo en AWS» abajo).
+2. Iniciar sesión en GHCR, que es privado: un token clásico de GitHub solo con `read:packages` y
+   `docker login ghcr.io -u <usuario-github> --password-stdin` (pegar el token). Sin esto, `docker compose pull api` falla.
+3. Copiar `deploy/.env.example` a `deploy/.env` y llenar los secretos (ver `secretos.md`). Nunca subir `.env`.
+4. Construir las imágenes locales: `docker compose build postgres backup`.
+5. Levantar solo la base: `docker compose up -d postgres`.
+6. Arranque de la base como superusuario: `docker compose run --rm --entrypoint /killauru/deploy/migrar.sh migrador --arranque`.
+7. Migraciones: `docker compose run --rm migrador` (hace respaldo previo y aplica V0001…).
+8. Todo: `./desplegar.sh <sha>`. Termina bien solo si `/health/ready` responde 200.
 
 > El orden es siempre **arranque → migraciones → levantar** (T-BD01): la API nueva arranca sobre un esquema ya migrado.
 
 ## Despliegues normales (automáticos, D10)
 
-- Cada unión a `main` con el CI en verde corre `cd.yml`: imagen arm64 → `ghcr.io/<cuenta>/killauru-api:<sha>` → SSH por Cloudflare Access → `desplegar.sh <sha>`.
+- Cada unión a `main` con el CI en verde corre `cd.yml`: imagen amd64 + arm64 → `ghcr.io/<cuenta>/killauru-api:<sha>` → SSH por Cloudflare Access → `desplegar.sh <sha>`.
 - Configurar y comprobar la protección de `main` (T070): CI obligatorio, sin uniones directas ni *force-push*. El estado remoto no está acreditado por este archivo. Verificar el nombre del check real en GitHub antes de exigirlo.
 - A mano, si hiciera falta: `ssh` por Cloudflare Access y `cd /opt/killauru/KillaUru-main/backend/deploy && ./desplegar.sh <sha>`.
+
+## Demo en AWS (sprint 3, 2026-11-29)
+
+Oracle A1 no tenía capacidad en Santiago, así que la demo corre en una EC2 de AWS: `m7i-flex.large` (2 vCPU,
+8 GB, **x86**), Ubuntu 24.04, 30 GB cifrados, Ohio (`us-east-2`), sin puertos abiertos salvo SSH desde la IP del
+autor mientras se prepara. Dominio de la demo: `killauru.app` (API en `api.killauru.app` por el túnel).
+Es una **demostración**, no la producción de R-04: las mediciones de carga hechas ahí no valen como medición
+de la VM de 1 OCPU / 6 GB. El procedimiento es el mismo de arriba.
 
 ## Reglas de migraciones (RNF-18)
 

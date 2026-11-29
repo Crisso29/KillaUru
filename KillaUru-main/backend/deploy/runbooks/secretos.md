@@ -19,8 +19,12 @@ Inventario de configuración requerido; su provisión y rotación externas no se
 
 ## Cloudflare Access para el SSH del despliegue (T072)
 
-1. Zero Trust → Access → Applications → *Self-hosted* `ssh.killauru.pe` con política **Service Auth** que solo acepta el token de servicio del despliegue.
-2. En el túnel, una ruta `ssh.killauru.pe` → `ssh://localhost:22`. La VM sigue sin puertos abiertos.
+1. Zero Trust → Access → Applications → *Self-hosted* `ssh.<dominio>` (`ssh.killauru.pe`; en la demo, `ssh.killauru.app`) con política **Service Auth** que solo acepta el token de servicio del despliegue.
+2. En el túnel, una ruta `ssh.<dominio>` → `ssh://172.30.0.1:22`. La VM sigue sin puertos abiertos.
+   *Corregido el 2026-11-29:* antes decía `ssh://localhost:22`, pero `cloudflared` corre en un contenedor y ahí
+   `localhost` es el propio contenedor, que no tiene SSH. `172.30.0.1` es la VM vista desde la red `interna` de
+   Docker (puerta de enlace de `172.30.0.0/24`, fijada en `docker-compose.yml`); `sshd` de Ubuntu escucha en todas
+   las interfaces, así que no hace falta abrir el puerto 22 hacia internet.
 3. Usuario `killauru` en la VM, sin contraseña, con la llave pública de `SSH_PRIVATE_KEY` y permiso solo sobre Docker.
 
 ## Secretos añadidos por Identidad (003)

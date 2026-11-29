@@ -1,5 +1,6 @@
 # Imagen de la API (T027). Se construye desde la carpeta backend/:
-#   docker buildx build --platform linux/arm64 -f deploy/Dockerfile -t ghcr.io/<cuenta>/killauru-api:<sha> .
+#   docker buildx build --platform linux/amd64,linux/arm64 -f deploy/Dockerfile -t ghcr.io/<cuenta>/killauru-api:<sha> .
+# arm64 = Oracle A1 (producción); amd64 = PC local y EC2 x86 de la demo en AWS.
 # El SDK corre en la plataforma de quien construye y compila para la de destino (más rápido que emular arm64).
 FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS compilacion
 ARG TARGETARCH

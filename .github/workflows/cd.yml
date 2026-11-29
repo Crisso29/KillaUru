@@ -1,4 +1,6 @@
-# CHK036 T072 — imagen arm64 a GHCR y despliegue automático a la VM Oracle A1 (Santiago).
+# CHK036 T072 — imagen multiplataforma (amd64 y arm64) a GHCR y despliegue automático a la VM.
+# Una sola etiqueta sirve en las dos: Docker baja la variante del procesador de la VM. arm64 = Oracle A1
+# (producción, R-04); amd64 = EC2 x86 de AWS (demo del sprint 3, 2026-11-29).
 # Solo corre cuando el job "ci" termina con éxito en main; nunca se dispara si el CI falló.
 #
 # Secretos necesarios en Settings → Secrets and variables → Actions:
@@ -53,7 +55,7 @@ jobs:
           done
           echo "lista=$lista" >> "$GITHUB_OUTPUT"
   publicar:
-    name: Imagen arm64 → GHCR
+    name: Imagen amd64 + arm64 → GHCR
     runs-on: ubuntu-latest
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_repository.full_name == github.repository
 
@@ -89,8 +91,8 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # QEMU emula arm64 en el runner x86-64; buildx usará el SDK nativo ($BUILDPLATFORM) para compilar
-      # y cross-compilará solo la publicación — igual que el comentario del Dockerfile (T027).
+      # amd64 se construye nativo en el runner; para arm64, QEMU emula solo la etapa final. El SDK corre nativo
+      # ($BUILDPLATFORM) y compila para cada destino con TARGETARCH — igual que el comentario del Dockerfile (T027).
       - name: Configurar QEMU (arm64)
         uses: docker/setup-qemu-action@v3
         with:
@@ -99,12 +101,12 @@ jobs:
       - name: Configurar Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Construir y publicar imagen arm64
+      - name: Construir y publicar imagen amd64 + arm64
         uses: docker/build-push-action@v6
         with:
           context: KillaUru-main/backend
           file: KillaUru-main/backend/deploy/Dockerfile
-          platforms: linux/arm64
+          platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.vars.outputs.imagen }}
           # Caché en GitHub Actions para que builds sucesivos reusen capas (D10).
@@ -112,7 +114,7 @@ jobs:
           cache-to: type=gha,mode=max
 
   desplegar:
-    name: Desplegar en Oracle A1
+    name: Desplegar en la VM
     runs-on: ubuntu-latest
     needs: [publicar, configuracion]
     if: needs.configuracion.outputs.lista == 'true'

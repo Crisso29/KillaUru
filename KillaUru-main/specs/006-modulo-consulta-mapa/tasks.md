@@ -40,8 +40,8 @@ description: "Tareas del módulo Consulta de Mapa"
 
 ### Pruebas
 
-- [ ] T009 [P] [US2] `CalculadorETagTests`: mismas versiones → mismo `ETag`; una celda +1 → distinto; otro instante de arranque → distinto; otro alcance → distinto — `MaT/Application/CalculadorETagTests.cs` · (FR-008; R-008)
-- [ ] T010 [P] [US2] `SerializadorGeoJsonTests`: *feature* con los 7 campos (incluido `kmVia`) y `[lon, lat]`; `venceUtc: null` en un estado final; con `estado` solo si se pide; baja con `geometry: null` y sin `kmVia`; colección vacía válida — `MaT/Infrastructure/SerializadorGeoJsonTests.cs` · (FR-005; R-006, R-009, R-011)
+- [x] T009 [P] [US2] `CalculadorETagTests`: mismas versiones → mismo `ETag`; una celda +1 → distinto; otro instante de arranque → distinto; otro alcance → distinto — `MaT/Application/CalculadorETagTests.cs` · (FR-008; R-008) — **Hecho 2026-11-29**: 5 casos (también otras celdas → distinto y el formato `"16 hex"`); 4 mutaciones detectadas (sin alcance, sin arranque, sin versión, sin celda)
+- [x] T010 [P] [US2] `SerializadorGeoJsonTests`: *feature* con los 7 campos (incluido `kmVia`) y `[lon, lat]`; `venceUtc: null` en un estado final; con `estado` solo si se pide; baja con `geometry: null` y sin `kmVia`; colección vacía válida — `MaT/Infrastructure/SerializadorGeoJsonTests.cs` · (FR-005; R-006, R-009, R-011) — **Hecho 2026-11-29** en `MaT/Application/SerializadorGeoJsonTests.cs` (donde vive la clase): 7 campos exactos con sus valores; `venceUtc` null en los 3 estados finales y conservado en `Activa`; `estado` solo si se pide; baja con `geometry: null` y solo `{id, eliminada}`; las dos colecciones vacías válidas. 4 mutaciones detectadas
 - [x] T011 [P] [US2] `ConsultarPorCeldasUseCaseTests` (dobles): `bbox` → solo celdas del corredor; sin `bbox` → todas; 304 sin llamar a la fuente; orden ascendente de celdas — `MaT/Application/ConsultarPorCeldasUseCaseTests.cs` · (FR-003, FR-006, FR-008)
 
 ### Implementación

@@ -149,7 +149,6 @@ de la revisión. “Local” incluye implementación/documentación y preparaci�
 | T027 | Local | `PrimerUsoUiTest` (Compose + Robolectric): botón inactivo hasta marcar las dos casillas; Liviano/Pesado/Moto con su texto; guía del soporte y del cargador; permiso negado → texto de lo que se pierde |
 | T028 | Local | `AjustesUiTest`: «Solo ver el mapa» no cambia la categoría; filas de vehículo, modelo, mapa, perfil, términos y estado del servicio |
 | T044 | Local | `ClasificadorLiteRtTest` (Robolectric con el modelo de prueba): normalización del manifiesto; salida de 3 clases y 5 severidades; intérprete y *buffers* reutilizados (sin asignaciones por ventana) |
-| T045 | Local | `EventoDaoTest` (Room en memoria): `guardar`, `pendientes()` como `Flow`, conteo del indicador |
 | T053 | Local | `ServicioDeteccionTest` (Robolectric, reproductor de sensores y GPS grabados): 10 min de ruta con 6 baches etiquetados → 6 eventos `PENDING`, 0 toques; sensores apagados con Pesado |
 | T061 | Local | `ContratoLoteTest` (MockWebServer + `ValidadorContrato` con `ingesta.openapi.yaml`): cuerpo sin `loteId`, un seudónimo, ≤ 50, cabecera solo sin token; respuestas 200/400/401/403/413/429/503 del YAML interpretadas |
 | T063 | Local | `CorteDeRedTest` (MockWebServer `DISCONNECT_AFTER_REQUEST`, respuesta 200 perdida): reenvío con los mismos `eventoId`; el servidor simulado los cuenta una sola vez |

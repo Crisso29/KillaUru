@@ -129,9 +129,10 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 </details>
 
 <details>
-<summary>JVM — deteccion (13 archivos)</summary>
+<summary>JVM — deteccion (14 archivos)</summary>
 
 - [EventoDaoLoteTest.kt](../../app/src/test/java/pe/killauru/app/deteccion/datos/EventoDaoLoteTest.kt): T060 (Room real con disparadores): un seudónimo por lote, el del más antiguo; orden y desempate; queda ENVIANDO; recuperar y expirar solo PENDING
+- [EventoDaoTest.kt](../../app/src/test/java/pe/killauru/app/deteccion/datos/EventoDaoTest.kt) — guardar, `pendientes()` como `Flow` y conteo del indicador (T045)
 - [ClasificadorLiteRtTest.kt](../../app/src/test/java/pe/killauru/app/deteccion/datos/ClasificadorLiteRtTest.kt)
 - [CalcularIndicadorUseCaseTest.kt](../../app/src/test/java/pe/killauru/app/deteccion/dominio/CalcularIndicadorUseCaseTest.kt)
 - [DetectorViajeTest.kt](../../app/src/test/java/pe/killauru/app/deteccion/dominio/DetectorViajeTest.kt)

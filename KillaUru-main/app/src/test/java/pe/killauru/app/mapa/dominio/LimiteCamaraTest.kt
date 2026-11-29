@@ -64,6 +64,21 @@ class LimiteCamaraTest {
     }
 
     @Test
+    fun `en una via con curva se mide desde el tramo mas cercano`() {
+        // Arrange: la vía va al este y luego dobla al norte. Un centro a ~1 km del segundo tramo (y a más de 5 km del
+        // primero) y otro a ~1 km del primero (y a más de 9 km del segundo): los dos deben quedarse donde están.
+        val enL = LimiteCamara(listOf(Coordenada(-13.0, -75.0), Coordenada(-13.0, -74.9), Coordenada(-12.9, -74.9)))
+
+        // Act
+        val juntoAlSegundo = enL.corregir(Coordenada(-12.95, -74.89))
+        val juntoAlPrimero = enL.corregir(Coordenada(-13.009, -74.99))
+
+        // Assert
+        assertNull(juntoAlSegundo)
+        assertNull(juntoAlPrimero)
+    }
+
+    @Test
     fun `sin via no hay limite`() {
         // Act / Assert: antes de descargar la vía no se corrige nada
         assertNull(LimiteCamara(emptyList()).corregir(Coordenada(0.0, 0.0)))

@@ -46,13 +46,14 @@ class SincronizarConReintentosTest {
         }
     }
 
-    private inner class RepoFalso(private val lista: List<Evento>) : RepositorioEventos {
+    private inner class RepoFalso(eventos: List<Evento>) : RepositorioEventos {
+        private val lista = eventos.toMutableList()
         var recuperaciones = 0
         override suspend fun guardar(evento: Evento) = Unit
         override fun pendientes() = flowOf(lista)
         override suspend fun contarPendientes() = lista.size
         override suspend fun contarEnviando() = 0
-        override suspend fun tomarLote(seudonimo: String, max: Int) = lista.take(max)
+        override suspend fun tomarLote(max: Int) = lista.take(max).also { lista.removeAll(it) } // ya no está pendiente
         override suspend fun expirar(anteriorAUtcMs: Long) = Unit
         override suspend fun recuperarEnviando() {
             recuperaciones++

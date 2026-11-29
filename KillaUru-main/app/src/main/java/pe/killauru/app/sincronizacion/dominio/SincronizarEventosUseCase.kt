@@ -5,7 +5,6 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import pe.killauru.app.comun.dominio.ParametrosApp
 import pe.killauru.app.comun.dominio.Reloj
-import pe.killauru.app.deteccion.dominio.Evento
 import pe.killauru.app.deteccion.dominio.RepositorioEventos
 import java.time.Duration
 import javax.inject.Inject
@@ -26,6 +25,7 @@ internal class SincronizarEventosUseCase @Inject constructor(
     private val turno: TurnoDeEnvio,
 ) {
     private val ttl = Duration.ofHours(168)
+    private val lotesPorEnvio = 10 // hasta 10 × MaxEventosPorLote por sincronización (RNF-03: una semana sin señal)
     private val decidir = DecidirReintento(
         PoliticaReintento(parametros.backoffSegundos, parametros.jitterPorcentaje),
         ultimoPaso = parametros.backoffSegundos.lastIndex,
@@ -43,10 +43,7 @@ internal class SincronizarEventosUseCase @Inject constructor(
         reloj.ahoraConfiable()?.let { ahora ->
             repositorio.expirar(ahora.minus(ttl).toEpochMilli())
         }
-
-        val pendientes = repositorio.tomarLote("", parametros.maxEventosPorLote * 10)
-        if (pendientes.isEmpty()) return null
-        return enviarSinDejarEnviando(pendientes)
+        return enviarSinDejarEnviando()
     }
 
     /** Lo que falta de una espera pedida antes; sin hora confiable no se puede saber y se intenta. */
@@ -57,26 +54,31 @@ internal class SincronizarEventosUseCase @Inject constructor(
     }
 
     /** FR-038: si Android detiene el trabajo a mitad de un lote, sus eventos vuelven a `PENDING`. */
-    private suspend fun enviarSinDejarEnviando(pendientes: List<Evento>): Duration? = try {
-        enviar(pendientes)
+    private suspend fun enviarSinDejarEnviando(): Duration? = try {
+        enviar()
     } catch (corte: CancellationException) {
         withContext(NonCancellable) { repositorio.recuperarEnviando() }
         throw corte
     }
 
-    private suspend fun enviar(pendientes: List<Evento>): Duration? {
+    /** Toma y envía un lote a la vez (R-007: un seudónimo por lote); para al primero que pide esperar. */
+    private suspend fun enviar(): Duration? {
         var paso = estado.paso()
-        for ((seudonimo, eventos) in pendientes.groupBy { it.seudonimo }) {
-            for (lote in PlanParticion(parametros.maxEventosPorLote).partir(eventos.map { it.eventoId })) {
-                val respuesta = enviarLote.ejecutar(seudonimo, lote, eventos.filter { it.eventoId in lote })
-                val decision = decidir.tras(respuesta, paso, uniforme.siguiente())
-                paso = decision.paso
-                decision.espera?.let { espera ->
-                    estado.guardar(paso, reloj.ahoraConfiable()?.plus(espera))
-                    return espera
-                }
+        for (vuelta in 0 until lotesPorEnvio) {
+            val lote = repositorio.tomarLote(parametros.maxEventosPorLote)
+            if (lote.isEmpty()) return if (vuelta == 0) null else terminar(paso)
+            val respuesta = enviarLote.ejecutar(lote.first().seudonimo, lote.map { it.eventoId }, lote)
+            val decision = decidir.tras(respuesta, paso, uniforme.siguiente())
+            paso = decision.paso
+            decision.espera?.let { espera ->
+                estado.guardar(paso, reloj.ahoraConfiable()?.plus(espera))
+                return espera
             }
         }
+        return terminar(paso)
+    }
+
+    private suspend fun terminar(paso: Int): Duration? {
         estado.guardar(paso, noAntesDe = null)
         return null
     }

@@ -129,8 +129,9 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 </details>
 
 <details>
-<summary>JVM — deteccion (12 archivos)</summary>
+<summary>JVM — deteccion (13 archivos)</summary>
 
+- [EventoDaoLoteTest.kt](../../app/src/test/java/pe/killauru/app/deteccion/datos/EventoDaoLoteTest.kt): T060 (Room real con disparadores): un seudónimo por lote, el del más antiguo; orden y desempate; queda ENVIANDO; recuperar y expirar solo PENDING
 - [ClasificadorLiteRtTest.kt](../../app/src/test/java/pe/killauru/app/deteccion/datos/ClasificadorLiteRtTest.kt)
 - [CalcularIndicadorUseCaseTest.kt](../../app/src/test/java/pe/killauru/app/deteccion/dominio/CalcularIndicadorUseCaseTest.kt)
 - [DetectorViajeTest.kt](../../app/src/test/java/pe/killauru/app/deteccion/dominio/DetectorViajeTest.kt)
@@ -214,11 +215,13 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 </details>
 
 <details>
-<summary>JVM — sincronizacion (12 archivos)</summary>
+<summary>JVM — sincronizacion (14 archivos)</summary>
 
 - [ContadorRechazosRoomTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/datos/ContadorRechazosRoomTest.kt): suma real en Room (FR-031)
 - [ContratoIngestaTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/datos/ContratoIngestaTest.kt): petición y respuestas contra `ingesta.openapi.yaml`
 - [DecidirReintentoTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/DecidirReintentoTest.kt): 200 sigue; 429/503 con `Retry-After` espera ese mínimo + 0…25 %; 5xx o sin red sube la escalera con tope (T131, DT-05)
+- [SincronizacionWorkerTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/datos/SincronizacionWorkerTest.kt): T062 (WorkManager de prueba): sin red espera; tras 500 otro envío con la espera del escalón; al volver la red, ≤ 60 s
+- [SincronizacionWorkerCorteTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/datos/SincronizacionWorkerCorteTest.kt): T062: corte a mitad → PENDING; un solo envío a la vez; un solo periódico
 - [DetectorVueltaRedTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/DetectorVueltaRedTest.kt): solo el paso de sin red a con red cuenta como vuelta (T071)
 - [EnviarLoteUseCaseTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/EnviarLoteUseCaseTest.kt)
 - [InterpretarRespuestaLoteTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/InterpretarRespuestaLoteTest.kt)

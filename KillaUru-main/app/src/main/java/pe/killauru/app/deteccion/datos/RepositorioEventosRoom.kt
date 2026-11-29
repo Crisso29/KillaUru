@@ -23,8 +23,8 @@ internal class RepositorioEventosRoom @Inject constructor(
 
     override suspend fun contarEnviando() = dao.contarEnviando()
 
-    override suspend fun tomarLote(seudonimo: String, max: Int): List<Evento> =
-        dao.tomarLote(seudonimo, max).map { it.aDominio() }
+    override suspend fun tomarLote(max: Int): List<Evento> =
+        dao.tomarLote(max, ahoraMs()).map { it.aDominio() }
 
     override suspend fun expirar(anteriorAUtcMs: Long) =
         dao.expirar(anteriorAUtcMs, ahoraMs())

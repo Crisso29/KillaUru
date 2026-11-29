@@ -11,7 +11,8 @@ internal class EventosMemoria : RepositorioEventos {
     override fun pendientes() = flowOf(eventos.toList())
     override suspend fun contarPendientes() = eventos.count { it.estado == EstadoLocal.PENDING }
     override suspend fun contarEnviando() = eventos.count { it.estado == EstadoLocal.ENVIANDO }
-    override suspend fun tomarLote(seudonimo: String, max: Int) = eventos.filter { it.seudonimo == seudonimo }.take(max)
+    override suspend fun tomarLote(max: Int) =
+        eventos.filter { it.estado == EstadoLocal.PENDING }.let { p -> p.filter { it.seudonimo == p.firstOrNull()?.seudonimo } }.take(max)
     override suspend fun expirar(anteriorAUtcMs: Long) { expiracion = anteriorAUtcMs }
     override suspend fun recuperarEnviando() { recuperaciones++ }
     override suspend fun aplicarEstados(cambios: Map<String, EstadoLocal>) = Unit

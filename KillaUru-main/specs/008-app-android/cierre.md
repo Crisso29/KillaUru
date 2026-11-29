@@ -129,6 +129,11 @@ al mover el mapa, y la vista (cámara y seguimiento) que sobrevive al giro. Prob
 simulado sobre la vía, en vertical y horizontal ([evidencia](../../docs/seguimiento/evidencias/pruebas/2026-11-28-mapa-celular/README.md)).
 452 pruebas JVM en verde. Pendiente en campo: verlo con GPS real en marcha (T121).
 
+**2026-11-29 — envío con WorkManager real (T060, T062).** Las pruebas con Room y WorkManager reales hallaron que
+**la app nunca enviaba eventos**: `tomarLote` filtraba por un seudónimo vacío (los dobles lo ignoraban). Corregido según
+R-007, y `expirar` ya no toca ENVIANDO. 6 pruebas de WorkManager + 7 de la base; 7 mutaciones detectadas; 464 pruebas JVM.
+Pendiente en campo: ver un envío real desde el celular al servidor (T123).
+
 ## Qué falta en el entorno desplegado
 
 Modelo aprobado; migraciones instrumentadas; trayectoria/alertas; 5 h offline y conciliación; batería/datos/almacenamiento en 3 celulares; R2 y benchmark p95.
@@ -147,9 +152,7 @@ de la revisión. “Local” incluye implementación/documentación y preparaci�
 | T044 | Local | `ClasificadorLiteRtTest` (Robolectric con el modelo de prueba): normalización del manifiesto; salida de 3 clases y 5 severidades; intérprete y *buffers* reutilizados (sin asignaciones por ventana) |
 | T045 | Local | `EventoDaoTest` (Room en memoria): `guardar`, `pendientes()` como `Flow`, conteo del indicador |
 | T053 | Local | `ServicioDeteccionTest` (Robolectric, reproductor de sensores y GPS grabados): 10 min de ruta con 6 baches etiquetados → 6 eventos `PENDING`, 0 toques; sensores apagados con Pesado |
-| T060 | Local | `EventoDaoLoteTest` (Room en memoria): `tomarLote` en una transacción, un solo seudónimo, orden `detectadoUtc, eventoId`; `recuperarEnviando`; `expirar` |
 | T061 | Local | `ContratoLoteTest` (MockWebServer + `ValidadorContrato` con `ingesta.openapi.yaml`): cuerpo sin `loteId`, un seudónimo, ≤ 50, cabecera solo sin token; respuestas 200/400/401/403/413/429/503 del YAML interpretadas |
-| T062 | Local | `SincronizacionWorkerTest` (`work-testing`, `TestDriver`): restricción de red; tras 500 → nuevo trabajo con espera del paso; `VigiaRed.onAvailable` reemplaza la espera y corre en ≤ 60 s; trabajo detenido → `ENVIANDO` vuelve a `PENDING`; un solo `sync` |
 | T063 | Local | `CorteDeRedTest` (MockWebServer `DISCONNECT_AFTER_REQUEST`, respuesta 200 perdida): reenvío con los mismos `eventoId`; el servidor simulado los cuenta una sola vez |
 | T064 | Local | `PurgaLocalTest` (Room + reloj falso): 7 días − 1 ms y 7 días se conservan, 7 días + 1 ms se borra; `PENDING` y `ENVIANDO` nunca; recorrido de 6 meses + 1 día; anomalía vencida hace 7 días |
 | T065 | Local | `TamanoBaseTest` (Robolectric, archivo real): 85 000 eventos + 5 000 anomalías + 400 recorridos → `killauru.db` + `-wal` < 25 MB; 14 días sin red sin perder `PENDING` |

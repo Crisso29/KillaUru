@@ -47,8 +47,11 @@ class SincronizarEventosUseCaseTest {
         override fun pendientes(): Flow<List<Evento>> = flowOf(lista)
         override suspend fun contarPendientes() = lista.size
         override suspend fun contarEnviando() = 0
-        override suspend fun tomarLote(seudonimo: String, max: Int) =
-            lista.filter { seudonimo.isEmpty() || it.seudonimo == seudonimo }.take(max)
+        /** Como `EventoDao.tomarLote` (R-007): el seudónimo del primero, hasta [max], y lo tomado ya no está pendiente. */
+        override suspend fun tomarLote(max: Int): List<Evento> {
+            val seudonimo = lista.firstOrNull()?.seudonimo ?: return emptyList()
+            return lista.filter { it.seudonimo == seudonimo }.take(max).also { lista.removeAll(it) }
+        }
         override suspend fun expirar(anteriorAUtcMs: Long) { expirados.add(anteriorAUtcMs) }
         override suspend fun recuperarEnviando() = Unit
         override suspend fun aplicarEstados(cambios: Map<String, EstadoLocal>) = Unit

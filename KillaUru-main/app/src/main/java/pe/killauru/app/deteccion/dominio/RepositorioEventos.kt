@@ -8,7 +8,8 @@ internal interface RepositorioEventos {
     fun pendientes(): Flow<List<Evento>>
     suspend fun contarPendientes(): Int
     suspend fun contarEnviando(): Int
-    suspend fun tomarLote(seudonimo: String, max: Int): List<Evento>
+    /** R-007: hasta [max] PENDING de UN seudónimo (el del más antiguo), que quedan ENVIANDO; vacío si no hay. */
+    suspend fun tomarLote(max: Int): List<Evento>
     suspend fun expirar(anteriorAUtcMs: Long)
     suspend fun recuperarEnviando()
     suspend fun aplicarEstados(cambios: Map<String, EstadoLocal>)

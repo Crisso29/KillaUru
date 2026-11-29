@@ -32,10 +32,10 @@
 - [x] CHK017 RF-01 · 50 Hz en servicio en primer plano con RN-03 → FR-009, FR-010 → T051, T052
 - [ ] CHK018 RF-02 · ventana de 500 ms con el modelo embebido → FR-011 → T044, T050
 - [x] CHK019 RF-03 · ≥ 0.75, `eventoId`, hora del GPS, `PENDING` → FR-012, FR-013, FR-026 → T009, T041, T048
-- [ ] CHK020 RF-04 · sincronizar al volver la red y reiniciar el *backoff* → FR-028 → T062, T071
+- [x] CHK020 RF-04 · sincronizar al volver la red y reiniciar el *backoff* → FR-028 → T062, T071
 - [ ] CHK021 RF-05 · todo sin internet → FR-059, FR-041 → T099, T123
 - [ ] CHK022 RF-06 · lotes ≤ 50, más antiguos, estados locales, 400 → partir, un seudónimo, 168 h → FR-020…FR-023, FR-029…FR-032 → T054, T056, T057, T059, T060
-- [ ] CHK023 RF-07 · *backoff* 30 s → 2 h, ±25 %, `Retry-After` → FR-035, FR-036 → T055, T062
+- [x] CHK023 RF-07 · *backoff* 30 s → 2 h, ±25 %, `Retry-After` → FR-035, FR-036 → T055, T062
 - [ ] CHK024 RF-08 · sombreado y aviso del anónimo → FR-049 → T083, T096, T129
 - [x] CHK025 RF-09 · mapa del registrado con persistencia → FR-050 → T089, T096
 - [ ] CHK026 RF-10 · alertas por la vía, solo el rol que las recibe → FR-054…FR-057 → T097…T102

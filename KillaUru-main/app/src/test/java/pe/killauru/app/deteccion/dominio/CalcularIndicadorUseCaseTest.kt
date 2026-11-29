@@ -14,7 +14,7 @@ class CalcularIndicadorUseCaseTest {
         override fun pendientes(): Flow<List<Evento>> = flowOf(emptyList())
         override suspend fun contarPendientes() = pendientesN
         override suspend fun contarEnviando() = 0
-        override suspend fun tomarLote(seudonimo: String, max: Int) = emptyList<Evento>()
+        override suspend fun tomarLote(max: Int) = emptyList<Evento>()
         override suspend fun expirar(anteriorAUtcMs: Long) {}
         override suspend fun recuperarEnviando() {}
         override suspend fun aplicarEstados(cambios: Map<String, EstadoLocal>) {}

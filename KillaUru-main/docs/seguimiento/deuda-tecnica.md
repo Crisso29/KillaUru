@@ -58,7 +58,7 @@ Al arreglar uno: cerrar su tarea, mover la fila a «Resueltos» con la fecha y e
   Pruebas: `DecidirReintentoTest` y `SincronizarConReintentosTest` (12; 3 mutaciones detectadas).
 - **Completado después (008/T071, 2026-11-28):** al volver la red la escalera vuelve a 0 y el envío sale en ≤ 60 s
   (RNF-33); un solo envío a la vez; un evento nuevo encola el envío con `KEEP`.
-- **Sigue abierto aparte:** la prueba con WorkManager real, 008/T062.
+- **Probado con WorkManager real (008/T062, 2026-11-29):** esa prueba halló que la app no tomaba eventos para enviar (`tomarLote` con seudónimo vacío); corregido.
 - **Cómo lo mide k6:** el celular simulado ya hace lo que pide la spec (001/T088); cuando la app lo haga igual, k6 la representa.
 
 ## DT-06 · Ráfaga del peor caso con 1 núcleo

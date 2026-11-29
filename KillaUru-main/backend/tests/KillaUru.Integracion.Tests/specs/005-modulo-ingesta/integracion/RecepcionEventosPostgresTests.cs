@@ -12,9 +12,11 @@ namespace KillaUru.Integracion.Tests.Ingesta;
 /// INSERT … ON CONFLICT DO NOTHING; devuelve solo los eventos que de verdad entraron, así el que ya estaba se
 /// informa como duplicado y nunca se guarda dos veces (la app reenvía cuando pierde la respuesta).
 /// </summary>
-public sealed class RecepcionEventosPostgresTests(BaseDatosPrueba bd)
+public sealed class RecepcionEventosPostgresTests(BaseDatosPrueba bd) : IAsyncDisposable
 {
-    private static readonly DateTimeOffset Recibido = new(2026, 11, 29, 14, 0, 0, TimeSpan.Zero);
+    // Hora real: una fila Recibido con hora vieja pondría en 503 a /health/ready en otras pruebas.
+    private static readonly DateTimeOffset Recibido = TimeProvider.System.GetUtcNow();
+    private readonly List<Guid> usados = [];
     private readonly Guid seudonimo = Guid.NewGuid();
     private readonly ContadorComandos contador = new();
 
@@ -29,7 +31,14 @@ public sealed class RecepcionEventosPostgresTests(BaseDatosPrueba bd)
     private LoteAceptado Lote(params Guid[] ids) =>
         LoteAceptado.De(Guid.CreateVersion7(), Recibido, conSesion: true, ids.Select(Evento), []);
 
-    private static Guid[] Nuevos(int cantidad) => Enumerable.Range(0, cantidad).Select(_ => Guid.CreateVersion7()).ToArray();
+    private Guid[] Nuevos(int cantidad)
+    {
+        var ids = Enumerable.Range(0, cantidad).Select(_ => Guid.CreateVersion7()).ToArray();
+        usados.AddRange(ids);
+        return ids;
+    }
+
+    public async ValueTask DisposeAsync() => await FilasRecibidasEnBd.BorrarAsync(bd.CadenaSuperusuario, usados);
 
     [Fact]
     public async Task Un_lote_de_50_se_guarda_con_un_solo_INSERT()
@@ -42,7 +51,7 @@ public sealed class RecepcionEventosPostgresTests(BaseDatosPrueba bd)
 
         // Assert
         var insercion = Assert.Single(contador.Enviados);
-        Assert.StartsWith("INSERT INTO ingesta.evento_recibido", insercion.Trim(), StringComparison.Ordinal);
+        Assert.StartsWith("INSERT INTO ingesta.evento_recibido", insercion.Texto.Trim(), StringComparison.Ordinal);
         Assert.Equal(50, (await RecepcionEnBd.LeerAsync(bd.CadenaSuperusuario, lote.Aceptados.Select(e => e.EventoId))).Count);
     }
 
@@ -110,7 +119,7 @@ public sealed class RecepcionEventosPostgresTests(BaseDatosPrueba bd)
     public async Task El_seudonimo_va_en_su_columna_y_no_dentro_del_payload()
     {
         // Arrange
-        var id = Guid.CreateVersion7();
+        var id = Nuevos(1)[0];
 
         // Act
         await Adaptador().InsertarAsync(Lote(id), Ct);

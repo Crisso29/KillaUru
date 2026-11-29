@@ -65,7 +65,7 @@ description: "Tareas del módulo Ingesta"
 ### Pruebas
 
 - [x] T019 [P] [US3] `ProcesarLoteUseCaseTests` (dobles): orden por `detectado_utc`; contexto con `ConSesion`, conteo y `RecibidoUtc`; marca `Procesado` ante `Procesado` y `YaProcesado`, `Descartado` con motivo; `RegistrarRetrasoCola(ahora − recibido)` al marcar; excepción → no marca, sin métrica, y sigue con el siguiente — `InT/Application/ProcesarLoteUseCaseTests.cs` · (FR-012…FR-014, FR-026; R-005, R-015)
-- [ ] T020 [US3] `PendientesRepositorioTests` (Testcontainers): `RecibidosDelLoteAsync` usa `ix_recibido_lote` (también con `lote_id IS NULL`); `ContarEnLaHoraAsync` con límites de la hora; `MarcarLoteAsync` (DT-01); `BarridoPendientesPostgres` — `tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/PendientesRepositorioTests.cs` · (FR-013, FR-016; R-007, R-011)
+- [x] T020 [US3] `PendientesRepositorioTests` (Testcontainers): `RecibidosDelLoteAsync` usa `ix_recibido_lote` (también con `lote_id IS NULL`); `ContarEnLaHoraAsync` con límites de la hora; `MarcarLoteAsync` (DT-01); `BarridoPendientesPostgres` — `tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/PendientesRepositorioTests.cs` · (FR-013, FR-016; R-007, R-011) — **Hecho 2026-11-29**: `PendientesRepositorioTests` (5) y `BarridoPendientesTests` (3). El uso de `ix_recibido_lote` se comprueba con `EXPLAIN` de la MISMA consulta que manda EF y `enable_seqscan = off`; `MarcarLoteAsync` ya estaba en `MarcarLoteRepositorioTests`; el más antiguo pendiente queda para la salud (T032). 7 mutaciones detectadas; integración completa 296 (293 + 3 omitidas). Las pruebas de 005 ahora borran sus filas: una Recibido olvidada envejece y pone en 503 `/health/ready`
 
 ### Implementación
 

@@ -101,12 +101,14 @@ Las suites de arquitectura, carga y E2E compartidas se detallan en [pruebas de p
 </details>
 
 <details>
-<summary>Integración HTTP y PostgreSQL (8 archivos)</summary>
+<summary>Integración HTTP y PostgreSQL (10 archivos)</summary>
 
+- [BarridoPendientesTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/BarridoPendientesTests.cs) — lotes con Recibido, en orden, paginados y sin procesados; usa `ix_recibido_lote` (T020)
 - [ConfiguracionTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/ConfiguracionTests.cs) — Ingesta y Anomalías purgan el seudónimo a las mismas horas en cada entorno (T003)
 - [RecepcionEventosPostgresTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/RecepcionEventosPostgresTests.cs) — el lote en un solo INSERT; devuelve solo los nuevos; reinsertar = 0 filas; seudónimo fuera del `payload` (T011)
 - [SemillasLotesTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/SemillasLotesTests.cs) — los lotes de `db/semillas/lotes/` sobre la polilínea real: 50 aceptados; el de errores da lo que anota su `.esperado.json` (T004)
 - [MarcarLoteRepositorioTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/MarcarLoteRepositorioTests.cs) — marcar solo pone estado y motivo; datos del sensor idénticos; el evento que falló sigue Recibido (T042, 2026-11-28)
+- [PendientesRepositorioTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/PendientesRepositorioTests.cs) — Recibido de un lote (y de lote nulo) en orden y por `ix_recibido_lote` (`EXPLAIN`); conteo con los límites de la hora (T020)
 - [RecepcionApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/RecepcionApiTests.cs)
 - [RecepcionRechazosApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/RecepcionRechazosApiTests.cs)
 - [RecepcionLimitesApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/RecepcionLimitesApiTests.cs)

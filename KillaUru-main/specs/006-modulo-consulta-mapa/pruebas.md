@@ -91,13 +91,14 @@ Las suites de arquitectura, carga y E2E compartidas se detallan en [pruebas de p
 </details>
 
 <details>
-<summary>Integración HTTP (5 archivos)</summary>
+<summary>Integración HTTP (6 archivos)</summary>
 
 - [RecorteRolApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/006-modulo-consulta-mapa/integracion/RecorteRolApiTests.cs) — T021: el anónimo solo ve el demo; el conductor todo el corredor; caché por rol (escenarios 1 y 2)
 - [FiltrosApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/006-modulo-consulta-mapa/integracion/FiltrosApiTests.cs) — T024: filtros del administrador y del conductor; `estado` solo para el administrador (escenarios 5–8 y 13)
 - [ErroresMapaApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/006-modulo-consulta-mapa/integracion/ErroresMapaApiTests.cs) — los errores del mapa son `problem+json`, no GeoJSON (2026-11-23)
 - [MapaRolesSemillaTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/006-modulo-consulta-mapa/integracion/MapaRolesSemillaTests.cs) — T003: la semilla `mapa-roles.sql` sobre la vía y el demo reales; anónimo, conductor y administrador ven cada uno lo suyo
 - [CacheEtagApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/006-modulo-consulta-mapa/integracion/CacheEtagApiTests.cs) — T018: 304 sin ir a la base, cambio → huella nueva, 300 pedidos en frío → 1 consulta, reinicio sin 304 falso (escenarios 3, 4, 11 y 12; contador en `soporte/LecturaContada.cs`)
+- [CambiosApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/006-modulo-consulta-mapa/integracion/CambiosApiTests.cs) — T027: bajas `{id, eliminada}` por rol (al anónimo solo las del demo), estrictamente después de T, y 400 con `updatedSince` mal combinado (escenarios 9 y 10)
 
 </details>
 

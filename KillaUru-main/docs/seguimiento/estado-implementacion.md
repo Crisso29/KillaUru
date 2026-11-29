@@ -22,12 +22,12 @@ Conteos de casillas en `tasks.md`, recontados el 2026-11-28; no son cobertura ni
 | 003 | Identidad | 65/65 | 0 |
 | 004 | Anomalías | 57/59 | 2 |
 | 005 | Ingesta | 39/42 | 3 |
-| 006 | Consulta de mapa | 30/35 | 5 |
+| 006 | Consulta de mapa | 31/35 | 4 |
 | 007 | Dashboard | 24/26 | 2 |
 | 008 | Android | 112/133 | 21 |
 | 009 | Dataset/modelo | 45/74 | 29 |
 | 010 | Panel | 103/110 | 7 |
-| **Total** | | **588/669** | **81** |
+| **Total** | | **589/669** | **80** |
 
 Panel tenía 88 tareas marcadas. Se reabrieron 11 por E2E vacíos u omitidos:
 T032, T033, T034, T050, T058, T062, T068, T081, T085, T086 y T087.

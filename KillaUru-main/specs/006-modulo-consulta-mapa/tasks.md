@@ -73,7 +73,7 @@ description: "Tareas del módulo Consulta de Mapa"
 
 - [x] T025 [P] [US3] `ConsultarCambiosUseCaseTests`: alta visible; baja sin estado; anónimo: ni altas ni bajas fuera del polígono demo, en cualquier estado (T-SEG16); administrador sin bajas; `generadoUtc` del `TimeProvider`; futuro → inválido — `MaT/Application/ConsultarCambiosUseCaseTests.cs` · (FR-012, FR-013; R-006)
 - [x] T026 [US3] `ConsultarCambiosUseCase` — `Ma/Application/ConsultarCambiosUseCase.cs`
-- [ ] T027 [US3] `CambiosApiTests`: escenarios 9 y 10 del quickstart — `tests/KillaUru.Integracion.Tests/specs/006-modulo-consulta-mapa/integracion/CambiosApiTests.cs` · (RF-14, RF-26)
+- [x] T027 [US3] `CambiosApiTests`: escenarios 9 y 10 del quickstart — `tests/KillaUru.Integracion.Tests/specs/006-modulo-consulta-mapa/integracion/CambiosApiTests.cs` · (RF-14, RF-26) — **Hecho 2026-11-29**: 6 casos (conductor: las dos bajas y `private, no-store`; anónimo: solo la baja de dentro del demo; lo de antes de T no vuelve; 400 con `tipo`, en el futuro y con `bbox=1,2,3`). 5 mutaciones detectadas. Observación sin cambiar: `ConsultarCambiosUseCase` marca `Publico: !esAdmin`, o sea pública también la del conductor; no llega a salir así porque `CabecerasMiddleware` pone `private, no-store` a toda respuesta con sesión (la mutación que quita esa capa la detecta esta prueba)
 
 ## Phase 7: Polish
 

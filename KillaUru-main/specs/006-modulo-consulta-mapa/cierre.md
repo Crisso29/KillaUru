@@ -34,7 +34,6 @@ de la revisión. “Local” incluye implementación/documentación y preparaci�
 
 | Tarea | Etapa principal | Entregable pendiente |
 |---|---|---|
-| T018 | Local | `CacheEtagApiTests`: escenarios 3, 4, 11 y 12 del quickstart |
 | T033 | Local | `MetricasMapa` (medidor `KillaUru.Mapa`, contador `killauru.mapa.cache{resultado}`) contado en `FuenteCeldasCacheada` (`acierto`/`fallo`) y en `ConsultarPorCeldasUseCase` (`no_modificado`); prueba `MetricasMapaTests` con `MeterListener`: solo esos 3 valores de etiqueta |
 | T027 | Local | `CambiosApiTests`: escenarios 9 y 10 del quickstart |
 | T030 | Desplegado/campo | Regla de caché de Cloudflare (cachear `GET /api/v1/anomalies` solo sin `Authorization` ni cookie `ku_acceso`, respetando `Cache-Control` del origen) documentada en `deploy/runbooks/monitoreo.md` y comprobada como en el quickstart §4; la tasa de aciertos en el borde se lee en las analíticas de Cloudflare y se anota en ese *runbook* |

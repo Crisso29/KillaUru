@@ -64,4 +64,55 @@ public sealed class RespuestasMapaEnMemoriaTests
         Assert.Equal(2 * 1024 * 1024, cuerpo.Length);
         Assert.Equal(2, armados);
     }
+
+    [Fact]
+    public async Task Pedidos_simultaneos_del_mismo_ETag_lo_arman_una_sola_vez()
+    {
+        // Arrange (006/T018, quickstart 11): 300 conductores abren el mapa a la vez con la caché fría.
+        using var respuestas = Crear();
+        var armados = 0;
+        var listo = new TaskCompletionSource<byte[]>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task<byte[]> Armar() { Interlocked.Increment(ref armados); return listo.Task; }
+
+        // Act: todos esperan mientras el primero arma; después llega el cuerpo.
+        var pedidos = Enumerable.Range(0, 50).Select(_ => respuestas.ObtenerOArmarAsync("\"A\"", Armar)).ToArray();
+        listo.SetResult(new byte[100]);
+        var cuerpos = await Task.WhenAll(pedidos);
+
+        // Assert
+        Assert.Equal(1, armados);
+        Assert.All(cuerpos, c => Assert.Same(cuerpos[0], c));
+    }
+
+    [Fact]
+    public async Task Si_armar_falla_el_siguiente_pedido_lo_intenta_de_nuevo()
+    {
+        // Arrange: un error de la base no debe quedar «pegado» a ese ETag.
+        using var respuestas = Crear();
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            respuestas.ObtenerOArmarAsync("\"A\"", () => Task.FromException<byte[]>(new InvalidOperationException())));
+
+        // Act
+        var cuerpo = await respuestas.ObtenerOArmarAsync("\"A\"", () => Task.FromResult(new byte[] { 7 }));
+
+        // Assert
+        Assert.Equal([7], cuerpo);
+    }
+
+    [Fact]
+    public async Task Si_quien_armaba_cancela_los_que_esperaban_arman_por_su_cuenta()
+    {
+        // Arrange: el primer conductor cerró la app a mitad de la consulta.
+        using var respuestas = Crear();
+        var primero = new TaskCompletionSource<byte[]>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var esperando = respuestas.ObtenerOArmarAsync("\"A\"", () => primero.Task);
+        var segundo = respuestas.ObtenerOArmarAsync("\"A\"", () => Task.FromResult(new byte[] { 2 }));
+
+        // Act
+        primero.SetCanceled(TestContext.Current.CancellationToken);
+
+        // Assert: el que se fue ve su cancelación; el otro recibe su mapa.
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => esperando);
+        Assert.Equal([2], await segundo);
+    }
 }

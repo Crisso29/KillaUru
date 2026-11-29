@@ -84,19 +84,20 @@ Las suites de arquitectura, carga y E2E compartidas se detallan en [pruebas de p
 
 - [FuenteCeldasCacheadaTests.cs](../../backend/tests/KillaUru.Mapa.Tests/Infrastructure/FuenteCeldasCacheadaTests.cs) — celdas que faltan en una sola consulta, orden, recorte anónimo y versión cambiada a mitad de lectura (T035, 2026-11-28; escenario en `EscenarioFuenteCeldas.cs`)
 - [FuenteCeldasAnomaliasTests.cs](../../backend/tests/KillaUru.Mapa.Tests/Infrastructure/FuenteCeldasAnomaliasTests.cs) — recorte del anónimo: celdas `Fuera` ni se piden a la base; en el borde, punto por punto (T019)
-- [RespuestasMapaEnMemoriaTests.cs](../../backend/tests/KillaUru.Mapa.Tests/Infrastructure/RespuestasMapaEnMemoriaTests.cs) — cuerpo reutilizado por ETag y tope de memoria (T034, 2026-11-28)
+- [RespuestasMapaEnMemoriaTests.cs](../../backend/tests/KillaUru.Mapa.Tests/Infrastructure/RespuestasMapaEnMemoriaTests.cs) — cuerpo reutilizado por ETag y tope de memoria (T034, 2026-11-28); pedidos simultáneos del mismo ETag lo arman una vez (T018)
 
 - [ParametrosMapaDtoTests.cs](../../backend/tests/KillaUru.Mapa.Tests/Adapters/ParametrosMapaDtoTests.cs)
 
 </details>
 
 <details>
-<summary>Integración HTTP (4 archivos)</summary>
+<summary>Integración HTTP (5 archivos)</summary>
 
 - [RecorteRolApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/006-modulo-consulta-mapa/integracion/RecorteRolApiTests.cs) — T021: el anónimo solo ve el demo; el conductor todo el corredor; caché por rol (escenarios 1 y 2)
 - [FiltrosApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/006-modulo-consulta-mapa/integracion/FiltrosApiTests.cs) — T024: filtros del administrador y del conductor; `estado` solo para el administrador (escenarios 5–8 y 13)
 - [ErroresMapaApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/006-modulo-consulta-mapa/integracion/ErroresMapaApiTests.cs) — los errores del mapa son `problem+json`, no GeoJSON (2026-11-23)
 - [MapaRolesSemillaTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/006-modulo-consulta-mapa/integracion/MapaRolesSemillaTests.cs) — T003: la semilla `mapa-roles.sql` sobre la vía y el demo reales; anónimo, conductor y administrador ven cada uno lo suyo
+- [CacheEtagApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/006-modulo-consulta-mapa/integracion/CacheEtagApiTests.cs) — T018: 304 sin ir a la base, cambio → huella nueva, 300 pedidos en frío → 1 consulta, reinicio sin 304 falso (escenarios 3, 4, 11 y 12; contador en `soporte/LecturaContada.cs`)
 
 </details>
 

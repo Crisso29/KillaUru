@@ -79,7 +79,7 @@ public sealed class RecepcionLimitesApiTests(BaseDatosPrueba bd)
         using var api = new FabricaApi(bd).WithWebHostBuilder(b =>
         {
             b.UseSetting("Ingesta:CapacidadCola", "1");
-            b.ConfigureTestServices(QuitarConsumidoresDeLaCola);
+            b.ConfigureTestServices(ConsumidoresDeCola.Quitar);
         });
         var cliente = api.CreateClient();
         var lote = new LoteDePrueba();
@@ -94,16 +94,5 @@ public sealed class RecepcionLimitesApiTests(BaseDatosPrueba bd)
         Assert.Equal("30", Assert.Single(respuesta.Headers.GetValues("Retry-After")));
         Assert.Equal("saturado", await ProblemaLeido.CodigoAsync(respuesta));
         Assert.Empty(await RecepcionEnBd.LeerAsync(bd.CadenaSuperusuario, rechazados.Select(e => (Guid)e["eventoId"]!)));
-    }
-
-    private static void QuitarConsumidoresDeLaCola(IServiceCollection servicios)
-    {
-        var consumidores = new[]
-        {
-            typeof(KillaUru.Ingesta.Infrastructure.ProcesadorEventosBackgroundService),
-            typeof(KillaUru.Ingesta.Infrastructure.BarredorBackgroundService),
-        };
-        foreach (var registro in servicios.Where(s => consumidores.Contains(s.ImplementationType)).ToArray())
-            servicios.Remove(registro);
     }
 }

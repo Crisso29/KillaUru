@@ -18,9 +18,9 @@ internal static class EfectoProcesamiento
         WHERE e.evento_id = ANY(@ids)
         """;
 
-    internal static async Task<IReadOnlyDictionary<Guid, EfectoEvento>> EsperarAsync(string cadena, IReadOnlyCollection<Guid> ids)
+    internal static async Task<IReadOnlyDictionary<Guid, EfectoEvento>> EsperarAsync(string cadena, IReadOnlyCollection<Guid> ids, TimeSpan? plazo = null)
     {
-        await RecepcionEnBd.EsperarProcesadasAsync(cadena, ids, TimeSpan.FromSeconds(60));
+        await RecepcionEnBd.EsperarProcesadasAsync(cadena, ids, plazo ?? TimeSpan.FromSeconds(60));
         await using var conexion = new NpgsqlConnection(cadena);
         await conexion.OpenAsync(TestContext.Current.CancellationToken);
         await using var comando = new NpgsqlCommand(Sql, conexion);

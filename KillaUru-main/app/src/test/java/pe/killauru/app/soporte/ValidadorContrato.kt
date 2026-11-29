@@ -52,7 +52,7 @@ internal object ValidadorContrato {
      * (p. ej. `type: { const: FeatureCollection }` en el contrato 006), y eso rechazaría un JSON correcto.
      * Con `const` el valor ya queda fijado del todo, así que quitar ese `type` no afloja ninguna regla del YAML.
      */
-    private fun quitarTipoJuntoAConst(nodo: JsonNode) {
+    internal fun quitarTipoJuntoAConst(nodo: JsonNode) {
         if (nodo is ObjectNode && nodo.has("const")) nodo.remove("type")
         nodo.forEach(::quitarTipoJuntoAConst)
     }
@@ -71,7 +71,7 @@ internal object ValidadorContrato {
         return Json31.mapper().writeValueAsString(ejemplo ?: error("$ruta $codigo no tiene ejemplo en $nombreYaml"))
     }
 
-    private fun abrir(nombreYaml: String): OpenAPI {
+    internal fun abrir(nombreYaml: String): OpenAPI {
         val opciones = ParseOptions().apply { isResolve = true; isResolveFully = true }
         return OpenAPIParser().readLocation("build/generated/contratos/$nombreYaml", null, opciones).openAPI
             ?: error("No se pudo cargar el YAML: $nombreYaml")

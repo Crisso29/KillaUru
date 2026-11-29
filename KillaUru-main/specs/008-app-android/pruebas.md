@@ -115,7 +115,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 <details>
 <summary>JVM — contratos (1 archivo)</summary>
 
-- [ValidadorContratoTest.kt](../../app/src/test/java/pe/killauru/app/contratos/ValidadorContratoTest.kt)
+- [ValidadorContratoTest.kt](../../app/src/test/java/pe/killauru/app/contratos/ValidadorContratoTest.kt) — los contratos se leen y cada ejemplo cumple su esquema (T017; recorrido en `soporte/EjemplosContrato.kt`)
 
 </details>
 

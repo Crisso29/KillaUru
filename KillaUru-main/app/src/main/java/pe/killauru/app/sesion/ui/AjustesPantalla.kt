@@ -65,7 +65,8 @@ private fun Deteccion(estado: EstadoAjustes, viewModel: AjustesViewModel) {
     if (eligiendo) {
         SelectorVehiculo(estado.categoria) { viewModel.cambiarCategoria(it); eligiendo = false }
     }
-    FilaAjuste("Solo ver el mapa", detalle = "No detecta ni envía. Sigues viendo el mapa y las alertas.") {
+    FilaAjuste("Solo ver el mapa", detalle = "No detecta ni envía. Sigues viendo el mapa y las alertas.",
+        alPulsar = { viewModel.cambiarSoloVerMapa(!estado.soloVerMapa) }) {
         Switch(checked = estado.soloVerMapa, onCheckedChange = viewModel::cambiarSoloVerMapa)
     }
     FilaAjuste("Modelo de detección", detalle = "Se actualiza con Wi-Fi, nunca a mitad de un viaje") {
@@ -77,7 +78,8 @@ private fun Deteccion(estado: EstadoAjustes, viewModel: AjustesViewModel) {
 private fun MapaSinConexion(estado: EstadoAjustes, viewModel: AjustesViewModel) {
     TituloSeccion("Mapa sin conexión")
     FilaAjuste("Corredor PE-28A", detalle = estado.mapaVersion?.let { "Versión $it" } ?: "Aún no descargado")
-    FilaAjuste("Usar datos móviles", detalle = "Para descargar sin Wi-Fi") {
+    FilaAjuste("Usar datos móviles", detalle = "Para descargar sin Wi-Fi",
+        alPulsar = { viewModel.cambiarUsarDatosMoviles(!estado.usarDatosMoviles) }) {
         Switch(checked = estado.usarDatosMoviles, onCheckedChange = viewModel::cambiarUsarDatosMoviles)
     }
 }

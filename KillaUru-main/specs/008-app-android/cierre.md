@@ -146,14 +146,10 @@ de la revisión. “Local” incluye implementación/documentación y preparaci�
 
 | Tarea | Etapa principal | Entregable pendiente |
 |---|---|---|
-| T027 | Local | `PrimerUsoUiTest` (Compose + Robolectric): botón inactivo hasta marcar las dos casillas; Liviano/Pesado/Moto con su texto; guía del soporte y del cargador; permiso negado → texto de lo que se pierde |
-| T028 | Local | `AjustesUiTest`: «Solo ver el mapa» no cambia la categoría; filas de vehículo, modelo, mapa, perfil, términos y estado del servicio |
 | T044 | Local | `ClasificadorLiteRtTest` (Robolectric con el modelo de prueba): normalización del manifiesto; salida de 3 clases y 5 severidades; intérprete y *buffers* reutilizados (sin asignaciones por ventana) |
 | T053 | Local | `ServicioDeteccionTest` (Robolectric, reproductor de sensores y GPS grabados): 10 min de ruta con 6 baches etiquetados → 6 eventos `PENDING`, 0 toques; sensores apagados con Pesado |
-| T061 | Local | `ContratoLoteTest` (MockWebServer + `ValidadorContrato` con `ingesta.openapi.yaml`): cuerpo sin `loteId`, un seudónimo, ≤ 50, cabecera solo sin token; respuestas 200/400/401/403/413/429/503 del YAML interpretadas |
 | T100 | Local | `ProximidadTrayectoriasTest` (fixtures de `src/test/resources/trayectorias/`: recta, curva de 80 m / 1 km, ida y vuelta, 30/60/90 km/h): alerta a 8 s ± 1 s y 12 s ± 1 s, respetando mínimos |
 | T101 | Local | `AlertaSonoraAndroidTest` (Robolectric): foco `MAY_DUCK`, `USAGE_ALARM`, vibración, clip según tipo y cantidad, notificación de alta prioridad que se cierra sola |
-| T108 | Local | `RenovadorTokenTest` (MockWebServer): 401 → una sola renovación aunque haya 3 peticiones en paralelo; reintenta la petición; `cuenta_desactivada` → `AplicarSesionInvalidaUseCase` (permiso borrado y recorte al demo) |
 | T109 | Local | `ContratoIdentidadTest` (MockWebServer + `identidad.openapi.yaml`): registro, inicio de sesión (`canal = app`), renovar, cerrar sesión, recuperar, `GET`/`DELETE /me`, aceptaciones, reenviar verificación y versiones legales |
 | T110 | Local | `CuentaUiTest` (Compose): registro, «Revisa tu correo» sin bloquear, login con mensaje genérico, olvidé, perfil con todos los campos, aviso de cerrar sesión (3 pendientes), eliminar con contraseña y casilla |
 | T119 | Local | `ContratoManifiestoModeloTest` (MockWebServer + `ManifiestoModelo` de `cdn.openapi.yaml`, con el `assets/modelo/manifiesto.json` del APK) |

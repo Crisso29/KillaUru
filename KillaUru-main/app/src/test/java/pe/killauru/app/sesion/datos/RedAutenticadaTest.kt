@@ -15,6 +15,10 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import pe.killauru.app.comun.datos.red.ClienteHttp
+import pe.killauru.app.comun.dominio.Coordenada
+import pe.killauru.app.deteccion.dominio.TipoAnomalia
+import pe.killauru.app.historial.dominio.ViajeRecorrido
+import pe.killauru.app.mapa.dominio.AnomaliaLocal
 import pe.killauru.app.seudonimo.datos.InterceptorSeudonimo
 import pe.killauru.app.sesion.dominio.Rol
 import pe.killauru.app.sesion.dominio.casos.AplicarSesionInvalidaUseCase
@@ -44,7 +48,11 @@ class RedAutenticadaTest {
     private val seudonimo = SeudonimoMemoria("seudonimo-vigente")
     private val json = Json { ignoreUnknownKeys = true }
     private val renovaciones = AtomicInteger()
+    private val recorridos = RecorridosMemoria(ViajeRecorrido("v1", 1_000L, 2_000L, 268.0, 270.0, 1))
+    private val anomalias = RepositorioAnomaliasMemoria()
     @Volatile private var renovacionRechazada = false
+    /** Respuesta del servidor a `renovar` cuando no es 200 (código y cuerpo), o null para la sesión renovada. */
+    @Volatile private var respuestaRenovar: MockResponse? = null
 
     private val sesionRenovada = """
         {"tokenAcceso":"acceso-2","expiraAccesoUtc":"2026-11-22T10:05:00Z","tokenRenovacion":"renovacion-2",
@@ -54,6 +62,7 @@ class RedAutenticadaTest {
     /** Responde 401 al token viejo y 200 al nuevo; cuenta las renovaciones. */
     private val api = object : Dispatcher() {
         override fun dispatch(request: RecordedRequest): MockResponse = when {
+            request.path == "/api/v1/auth/renovar" && respuestaRenovar != null -> respuestaRenovar!!.also { renovaciones.incrementAndGet() }
             request.path == "/api/v1/auth/renovar" && renovacionRechazada -> MockResponse().setResponseCode(401)
             request.path == "/api/v1/auth/renovar" -> MockResponse().setBody(sesionRenovada).also { renovaciones.incrementAndGet() }
             request.getHeader("Authorization") == "Bearer acceso-1" -> MockResponse().setResponseCode(401)
@@ -64,7 +73,7 @@ class RedAutenticadaTest {
     @Before fun setUp() {
         servidor = MockWebServer().apply { dispatcher = api; start() }
         var identidad: IdentidadApi? = null
-        val invalida = AplicarSesionInvalidaUseCase(sesiones, LimpiezaLocalSesion(sesiones, prefs, RecorridosMemoria(), RecortarAlDemoUseCase(RepositorioAnomaliasMemoria())))
+        val invalida = AplicarSesionInvalidaUseCase(sesiones, LimpiezaLocalSesion(sesiones, prefs, recorridos, RecortarAlDemoUseCase(anomalias)))
         cliente = ClienteHttp.construir(
             InterceptorToken(sesiones),
             InterceptorSeudonimo(seudonimo),
@@ -135,4 +144,43 @@ class RedAutenticadaTest {
         assertNull(sesiones.actual)
         assertEquals(1, prefs.limpiezas)
     }
+
+    /**
+     * T108 · RN-21 c, FR-051, FR-069: `cuenta_desactivada` al renovar (401 con ProblemDetails, contrato de 003) borra el
+     * permiso local entero: la sesión, Mis viajes y lo del mapa que no es del tramo demo. La petición termina en 401.
+     */
+    @Test fun `cuenta desactivada al renovar borra la sesion los viajes y el mapa fuera del demo`() = runTest {
+        // Arrange
+        sesiones.actual = SesionesDePrueba.de(Rol.ConductorRegistrado, tokenAcceso = "acceso-1")
+        anomalias.anomalias += listOf(anomalia("demo", enDemo = true), anomalia("fuera", enDemo = false))
+        respuestaRenovar = MockResponse().setResponseCode(401).setHeader("Content-Type", "application/problem+json")
+            .setBody("""{"type":"https://killauru.pe/problemas/cuenta_desactivada","title":"x","status":401,"codigo":"cuenta_desactivada"}""")
+        // Act
+        val codigo = pedir("/api/v1/anomalies")
+        // Assert
+        assertEquals(401, codigo)
+        assertNull(sesiones.actual)
+        assertEquals(emptyList(), recorridos.viajes)
+        assertEquals(listOf("demo"), anomalias.anomalias.map { it.id })
+        assertEquals(1, renovaciones.get())
+    }
+
+    /** Un corte o un 503 al renovar no dice nada de la cuenta: se conserva la sesión para reintentar después. */
+    @Test fun `si renovar falla por el servidor la sesion y los viajes se conservan`() {
+        // Arrange
+        sesiones.actual = SesionesDePrueba.de(Rol.ConductorRegistrado, tokenAcceso = "acceso-1")
+        respuestaRenovar = MockResponse().setResponseCode(503)
+        // Act
+        val codigo = pedir("/api/v1/anomalies")
+        // Assert
+        assertEquals(401, codigo)
+        assertEquals("acceso-1", sesiones.actual?.tokenAcceso)
+        assertEquals(1, recorridos.viajes.size)
+        assertEquals(0, prefs.limpiezas)
+    }
+
+    private fun anomalia(id: String, enDemo: Boolean) = AnomaliaLocal(
+        id = id, tipo = TipoAnomalia.Bache, severidad = 3, persistente = false, coordenada = Coordenada(-13.16, -74.22),
+        km = 268.5, venceUtc = null, ultimaDeteccionUtc = 0L, enDemo = enDemo,
+    )
 }

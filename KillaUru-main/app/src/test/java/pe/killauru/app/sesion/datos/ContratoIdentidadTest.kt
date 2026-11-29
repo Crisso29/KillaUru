@@ -22,7 +22,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 
 /**
- * FR-060, FR-061, FR-064, FR-067, FR-078: el cliente de cuenta sigue
+ * FR-060…FR-064, FR-067, FR-078 (T109): el cliente de cuenta sigue
  * `specs/003-modulo-identidad-accesos/contracts/identidad.openapi.yaml`. MockWebServer hace de API. Patrón AAA.
  */
 class ContratoIdentidadTest {
@@ -30,6 +30,7 @@ class ContratoIdentidadTest {
     private val json = Json { ignoreUnknownKeys = true }
     private lateinit var servidor: MockWebServer
     private lateinit var cuenta: ApiCuentaHttp
+    private lateinit var api: IdentidadApi
 
     private val sesionApp = """
         {"tokenAcceso":"jwt-acceso","expiraAccesoUtc":"2026-11-22T10:05:00Z","tokenRenovacion":"opaco-renovacion",
@@ -45,7 +46,8 @@ class ContratoIdentidadTest {
         val retrofit = Retrofit.Builder().baseUrl(servidor.url("/"))
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
-        cuenta = ApiCuentaHttp(retrofit.create(IdentidadApi::class.java))
+        api = retrofit.create(IdentidadApi::class.java)
+        cuenta = ApiCuentaHttp(api)
     }
 
     @After fun tearDown() = servidor.shutdown()
@@ -134,5 +136,23 @@ class ContratoIdentidadTest {
         assertEquals("""{"contrasena":"una-clave-larga"}""", ValidadorContrato.bodyDe(peticion))
         assertEquals(ResultadoEliminacion.Eliminada, eliminada)
         assertEquals(ResultadoEliminacion.ConfirmacionInvalida, rechazada)
+    }
+
+    /** FR-062: lo que usa `RenovadorToken` (la cadena entera la prueba `RedAutenticadaTest`). */
+    @Test fun `renovar envia RenovarSolicitud a la ruta del contrato y entiende la SesionApp`() = runTest {
+        // Arrange
+        servidor.enqueue(MockResponse().setResponseCode(200).setBody(sesionApp))
+        // Act
+        val respuesta = api.renovar(RenovarSolicitudDto("opaco-renovacion"))
+        // Assert
+        val peticion = servidor.takeRequest()
+        assertEquals("POST /api/v1/auth/renovar", "${peticion.method} ${peticion.requestUrl?.encodedPath}")
+        val cuerpo = ValidadorContrato.bodyDe(peticion)
+        assertEquals(emptyList(), ValidadorContrato.validarJson(cuerpo, ValidadorContrato.esquema(yaml, "RenovarSolicitud")))
+        // El esquema admite cuerpo vacío (el panel renueva con cookie): por eso se compara también el nombre del campo.
+        val enviado = Json.parseToJsonElement(cuerpo).jsonObject
+        assertEquals(ValidadorContrato.propiedades(yaml, "RenovarSolicitud"), enviado.keys)
+        assertEquals("opaco-renovacion", enviado.getValue("tokenRenovacion").jsonPrimitive.content)
+        assertEquals("opaco-renovacion", MapeadorSesion.aDominio(requireNotNull(respuesta.body())).tokenRenovacion)
     }
 }

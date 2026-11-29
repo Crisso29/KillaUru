@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -16,8 +17,9 @@ import pe.killauru.app.sesion.dominio.CategoriaVehiculo
 import kotlin.test.assertEquals
 
 /**
- * FR-001, FR-004, RN-18 y prototipo («Términos y privacidad», «¿Qué manejas?»): textos de cada pantalla y filas
- * pulsables enteras (el texto también marca; un conductor no tiene que acertar a un control de 20 dp). Patrón AAA.
+ * T027 · FR-001, FR-004, FR-006, RN-18 y prototipo («Términos y privacidad», «¿Qué manejas?», «Permisos»): textos de
+ * cada pantalla y filas pulsables enteras (el texto también marca; un conductor no tiene que acertar a un control de
+ * 20 dp). Patrón AAA.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33])
@@ -77,5 +79,48 @@ class PrimerUsoPantallasTest {
         compose.onNodeWithText("Continuar").assertIsNotEnabled()
         // Assert
         assertEquals(false, llamado)
+    }
+
+    private fun permisos(ubicacion: Boolean, notificaciones: Boolean, bateria: Boolean, pedidos: MutableList<String>, alSeguir: () -> Unit = {}) =
+        compose.setContent {
+            PermisosPantalla(
+                ubicacion, notificaciones, bateria,
+                onSolicitarUbicacion = { pedidos += "ubicacion" }, onSolicitarNotificaciones = { pedidos += "notificaciones" },
+                onSolicitarBateria = { pedidos += "bateria" }, onContinuar = alSeguir,
+            )
+        }
+
+    /** FR-006: si niega un permiso, la pantalla le dice qué deja de funcionar, en palabras de conductor. */
+    @Test fun `cada permiso dice para que sirve y que se pierde sin el`() {
+        // Arrange + Act
+        permisos(ubicacion = false, notificaciones = false, bateria = false, pedidos = mutableListOf())
+        // Assert
+        compose.onNodeWithText("Para ubicar cada bache y detectar con la pantalla apagada.").performScrollTo()
+        compose.onNodeWithText("Sin él: ves el mapa, pero no detecta ni avisa.").performScrollTo()
+        compose.onNodeWithText("Sin él: las alertas solo suenan con la app abierta.").performScrollTo()
+        compose.onNodeWithText("Sin él: la detección puede detenerse sola.").performScrollTo()
+    }
+
+    @Test fun `el permiso negado tiene su boton para pedirlo y el concedido dice permitido`() {
+        // Arrange: ubicación y batería concedidas; notificaciones negadas.
+        val pedidos = mutableListOf<String>()
+        permisos(ubicacion = true, notificaciones = false, bateria = true, pedidos = pedidos)
+        // Act
+        compose.onNodeWithText("Permitir").performScrollTo().performClick()
+        // Assert: un solo «Permitir» (el que falta) y pide justo ese permiso.
+        assertEquals(listOf("notificaciones"), pedidos)
+        assertEquals(2, compose.onAllNodesWithText(" Permitido").fetchSemanticsNodes().size)
+    }
+
+    /** FR-006: «sigue con lo que pueda»: negar todo no deja al conductor atascado en esta pantalla. */
+    @Test fun `sin ningun permiso igual se puede continuar`() {
+        // Arrange
+        var siguio = false
+        permisos(ubicacion = false, notificaciones = false, bateria = false, pedidos = mutableListOf()) { siguio = true }
+        // Act
+        compose.onNodeWithText("Continuar").assertIsEnabled().performClick()
+        // Assert
+        assertEquals(true, siguio)
+        assertEquals(3, compose.onAllNodesWithText("Permitir").fetchSemanticsNodes().size)
     }
 }

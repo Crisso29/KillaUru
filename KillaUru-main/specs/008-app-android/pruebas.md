@@ -101,7 +101,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 - [CodigosEstablesTest.kt](../../app/src/test/java/pe/killauru/app/comun/datos/bd/CodigosEstablesTest.kt)
 - [DisparadoresTest.kt](../../app/src/test/java/pe/killauru/app/comun/datos/bd/DisparadoresTest.kt)
 - [EsquemaInicialTest.kt](../../app/src/test/java/pe/killauru/app/comun/datos/bd/EsquemaInicialTest.kt)
-- [TamanoBaseTest.kt](../../app/src/test/java/pe/killauru/app/comun/datos/bd/TamanoBaseTest.kt)
+- [TamanoBaseTest.kt](../../app/src/test/java/pe/killauru/app/comun/datos/bd/TamanoBaseTest.kt) — peor caso de 14 días sin red en el archivo real: base + `-wal` = 19,7 MB (< 25) y los 85 000 PENDING siguen al reabrir (T065)
 - [CargadorParametrosTest.kt](../../app/src/test/java/pe/killauru/app/comun/datos/CargadorParametrosTest.kt)
 - [RelojConfiableTest.kt](../../app/src/test/java/pe/killauru/app/comun/datos/RelojConfiableTest.kt)
 - [AnclaTiempoTest.kt](../../app/src/test/java/pe/killauru/app/comun/dominio/AnclaTiempoTest.kt)

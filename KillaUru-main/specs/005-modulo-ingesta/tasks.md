@@ -90,7 +90,7 @@ description: "Tareas del módulo Ingesta"
 ## Phase 7: User Story 5 — Salud de la cola (P2)
 
 - [x] T031 [US5] `ChequeoColaIngesta` (caché de 5 s) y `ObservarCola` (tamaño del `Channel` + antigüedad) — `In/Infrastructure/ChequeoColaIngesta.cs`, `In/Infrastructure/ColaLotesChannel.cs` · (FR-021, FR-022; R-009)
-- [ ] T032 [US5] `SaludIngestaTests`: escenario 14; con la cola al día `/health/ready` = 200 — `tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/SaludIngestaTests.cs` · (FR-021)
+- [x] T032 [US5] `SaludIngestaTests`: escenario 14; con la cola al día `/health/ready` = 200 — `tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/SaludIngestaTests.cs` · (FR-021) — **Hecho 2026-11-29**: fila Recibido nueva y RELOJ del servidor adelantado (no una fila vieja, que dañaría la salud de otras pruebas), sin trabajador ni barredor: 6 min → 503 «Unhealthy»; 4 min → 200 «Healthy». 3 mutaciones detectadas; la 4.ª (reloj del sistema) no compila por el analizador de APIs prohibidas. `MarcarLoteRepositorioTests` ahora borra sus filas (dejaba Recibido que a los 5 min ponían en 503 `/health/ready`). Integración 304 (301 + 3 omitidas)
 - [ ] T040 [US5] Alerta de Grafana «pendiente más viejo de Ingesta > 72 h» (riesgo de R-008 frente a RNF-25) y paso de reproceso manual, en el runbook de monitoreo de 001 — `deploy/runbooks/monitoreo.md` · (FR-018, FR-022; SEG-05)
 
 ## Phase 8: Polish

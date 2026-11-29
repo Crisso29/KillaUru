@@ -12,11 +12,23 @@ namespace KillaUru.Integracion.Tests.Ingesta;
 /// Estas pruebas fijan ese contrato antes de cambiar cómo se envía a la base (F4, 2026-11-28): deben pasar igual
 /// con los 50 UPDATE de hoy y con la instrucción única.
 /// </summary>
-public sealed class MarcarLoteRepositorioTests(BaseDatosPrueba bd)
+public sealed class MarcarLoteRepositorioTests(BaseDatosPrueba bd) : IAsyncDisposable
 {
     private const short MotivoConfidenceBajo = 2;   // Anomalias.Contracts.MotivoDescarte.ConfidenceBajo
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private readonly List<Guid> sembrados = [];
+
+    /// <summary>Filas Recibido de un lote nuevo; se borran al final (una olvidada pone en 503 /health/ready).</summary>
+    private async Task<Guid[]> SembrarAsync(int cantidad)
+    {
+        var ids = await FilasPendientesEnBd.SembrarAsync(bd.CadenaSuperusuario, Guid.CreateVersion7(), cantidad);
+        sembrados.AddRange(ids);
+        return ids;
+    }
+
+    public async ValueTask DisposeAsync() => await FilasRecibidasEnBd.BorrarAsync(bd.CadenaSuperusuario, sembrados);
 
     private PendientesRepositorio Repositorio() =>
         new(new IngestaDbContext(new DbContextOptionsBuilder<IngestaDbContext>().UseNpgsql(bd.CadenaApp).Options));
@@ -25,7 +37,7 @@ public sealed class MarcarLoteRepositorioTests(BaseDatosPrueba bd)
     public async Task Cada_evento_recibe_exactamente_su_estado_y_motivo()
     {
         // Arrange
-        var ids = await FilasPendientesEnBd.SembrarAsync(bd.CadenaSuperusuario, Guid.CreateVersion7(), 3);
+        var ids = await SembrarAsync(3);
         MarcaEvento[] marcas =
         [
             new(ids[0], EstadoRecepcion.Procesado, null),
@@ -47,7 +59,7 @@ public sealed class MarcarLoteRepositorioTests(BaseDatosPrueba bd)
     public async Task Los_datos_del_sensor_quedan_identicos()
     {
         // Arrange
-        var ids = await FilasPendientesEnBd.SembrarAsync(bd.CadenaSuperusuario, Guid.CreateVersion7(), 50);
+        var ids = await SembrarAsync(50);
         var antes = await FilasPendientesEnBd.FotoAsync(bd.CadenaSuperusuario, ids);
         var marcas = ids.Select((id, i) => new MarcaEvento(id,
             i % 2 == 0 ? EstadoRecepcion.Procesado : EstadoRecepcion.Descartado,
@@ -65,7 +77,7 @@ public sealed class MarcarLoteRepositorioTests(BaseDatosPrueba bd)
     public async Task Evento_que_fallo_y_no_esta_en_la_lista_sigue_recibido_para_el_barredor()
     {
         // Arrange: R-015 — si Anomalías lanzó una excepción, el evento no trae marca.
-        var ids = await FilasPendientesEnBd.SembrarAsync(bd.CadenaSuperusuario, Guid.CreateVersion7(), 2);
+        var ids = await SembrarAsync(2);
 
         // Act
         await Repositorio().MarcarLoteAsync([new(ids[0], EstadoRecepcion.Procesado, null)], Ct);
@@ -80,7 +92,7 @@ public sealed class MarcarLoteRepositorioTests(BaseDatosPrueba bd)
     public async Task Un_eventoId_inexistente_no_crea_filas_ni_toca_otros_lotes()
     {
         // Arrange: otro lote del mismo momento, y un id que nunca se recibió.
-        var otroLote = await FilasPendientesEnBd.SembrarAsync(bd.CadenaSuperusuario, Guid.CreateVersion7(), 2);
+        var otroLote = await SembrarAsync(2);
         var inexistente = Guid.CreateVersion7();
 
         // Act
@@ -96,7 +108,7 @@ public sealed class MarcarLoteRepositorioTests(BaseDatosPrueba bd)
     public async Task Lista_vacia_no_cambia_nada()
     {
         // Arrange
-        var ids = await FilasPendientesEnBd.SembrarAsync(bd.CadenaSuperusuario, Guid.CreateVersion7(), 2);
+        var ids = await SembrarAsync(2);
 
         // Act
         await Repositorio().MarcarLoteAsync([], Ct);

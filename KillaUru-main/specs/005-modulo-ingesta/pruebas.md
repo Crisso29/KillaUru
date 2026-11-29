@@ -101,12 +101,13 @@ Las suites de arquitectura, carga y E2E compartidas se detallan en [pruebas de p
 </details>
 
 <details>
-<summary>Integración HTTP y PostgreSQL (13 archivos)</summary>
+<summary>Integración HTTP y PostgreSQL (14 archivos)</summary>
 
 - [BarridoPendientesTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/BarridoPendientesTests.cs) — lotes con Recibido, en orden, paginados y sin procesados; usa `ix_recibido_lote` (T020)
 - [ConfiguracionTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/ConfiguracionTests.cs) — Ingesta y Anomalías purgan el seudónimo a las mismas horas en cada entorno (T003)
 - [RecepcionEventosPostgresTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/RecepcionEventosPostgresTests.cs) — el lote en un solo INSERT; devuelve solo los nuevos; reinsertar = 0 filas; seudónimo fuera del `payload` (T011)
 - [ReinicioTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/ReinicioTests.cs) — EQ-09: cae a mitad de un lote con 500 aceptados; otro host los termina en < 60 s sin perder ni duplicar (T027)
+- [SaludIngestaTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/SaludIngestaTests.cs) — #14: un Recibido de 6 min → `/health/ready` 503; de 4 min → 200 (T032)
 - [SemillasLotesTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/SemillasLotesTests.cs) — los lotes de `db/semillas/lotes/` sobre la polilínea real: 50 aceptados; el de errores da lo que anota su `.esperado.json` (T004)
 - [MarcarLoteRepositorioTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/MarcarLoteRepositorioTests.cs) — marcar solo pone estado y motivo; datos del sensor idénticos; el evento que falló sigue Recibido (T042, 2026-11-28)
 - [PendientesRepositorioTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/005-modulo-ingesta/integracion/PendientesRepositorioTests.cs) — Recibido de un lote (y de lote nulo) en orden y por `ix_recibido_lote` (`EXPLAIN`); conteo con los límites de la hora (T020)

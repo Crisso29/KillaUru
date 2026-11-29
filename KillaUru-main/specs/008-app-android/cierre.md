@@ -152,7 +152,6 @@ de la revisión. “Local” incluye implementación/documentación y preparaci�
 | T053 | Local | `ServicioDeteccionTest` (Robolectric, reproductor de sensores y GPS grabados): 10 min de ruta con 6 baches etiquetados → 6 eventos `PENDING`, 0 toques; sensores apagados con Pesado |
 | T061 | Local | `ContratoLoteTest` (MockWebServer + `ValidadorContrato` con `ingesta.openapi.yaml`): cuerpo sin `loteId`, un seudónimo, ≤ 50, cabecera solo sin token; respuestas 200/400/401/403/413/429/503 del YAML interpretadas |
 | T063 | Local | `CorteDeRedTest` (MockWebServer `DISCONNECT_AFTER_REQUEST`, respuesta 200 perdida): reenvío con los mismos `eventoId`; el servidor simulado los cuenta una sola vez |
-| T064 | Local | `PurgaLocalTest` (Room + reloj falso): 7 días − 1 ms y 7 días se conservan, 7 días + 1 ms se borra; `PENDING` y `ENVIANDO` nunca; recorrido de 6 meses + 1 día; anomalía vencida hace 7 días |
 | T065 | Local | `TamanoBaseTest` (Robolectric, archivo real): 85 000 eventos + 5 000 anomalías + 400 recorridos → `killauru.db` + `-wal` < 25 MB; 14 días sin red sin perder `PENDING` |
 | T066 | Local | `CadenaMigracionesTest` (instrumentada, `MigrationTestHelper`): con v1 sembrada (`PENDING`, `ENVIANDO`, recorridos) abre con `Migraciones.TODAS` y verifica filas y disparadores; falla si falta el JSON de la versión actual |
 | T100 | Local | `ProximidadTrayectoriasTest` (fixtures de `src/test/resources/trayectorias/`: recta, curva de 80 m / 1 km, ida y vuelta, 30/60/90 km/h): alerta a 8 s ± 1 s y 12 s ± 1 s, respetando mínimos |

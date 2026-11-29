@@ -87,8 +87,9 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 </details>
 
 <details>
-<summary>JVM — comun (22 archivos)</summary>
+<summary>JVM — comun (23 archivos)</summary>
 
+- [PurgaLocalTest.kt](../../app/src/test/java/pe/killauru/app/comun/datos/PurgaLocalTest.kt) — purga diaria al milisegundo: eventos finales y anomalías a 7 días, recorridos a 6 meses, nunca PENDING/ENVIANDO, nada sin hora confiable (T064)
 - [ComponentesPrototipoTest.kt](../../app/src/test/java/pe/killauru/app/comun/ui/ComponentesPrototipoTest.kt): íconos del prototipo, encabezado con pasos y atrás, tarjeta y fila pulsables enteras
 - [TextoConNegritasTest.kt](../../app/src/test/java/pe/killauru/app/comun/ui/TextoConNegritasTest.kt): `**negrita**` de los textos legales
 - [TemaCoherenteConPanelTest.kt](../../app/src/test/java/pe/killauru/app/comun/ui/tema/TemaCoherenteConPanelTest.kt): la paleta de la app (claro, oscuro y ventana) es la de `panel/.../tokens.css`

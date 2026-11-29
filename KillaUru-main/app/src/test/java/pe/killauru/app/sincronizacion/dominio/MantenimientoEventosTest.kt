@@ -45,15 +45,33 @@ class MantenimientoEventosTest {
         assertEquals(1, repo.recuperaciones)
     }
 
-    @Test fun `la purga recibe el limite indicado`() = runTest {
+    @Test fun `la purga calcula los tres limites desde la hora confiable`() = runTest {
         // Arrange
-        var limite: Long? = null
-        val purgador = object : PurgadorEventos {
-            override suspend fun purgarEventosFinales(anteriorAUtcMs: Long) { limite = anteriorAUtcMs }
+        val limites = mutableMapOf<String, Long>()
+        val purgador = object : PurgadorLocal {
+            override suspend fun purgarEventosFinales(anteriorAUtcMs: Long) { limites["eventos"] = anteriorAUtcMs }
+            override suspend fun purgarRecorridos(anteriorAUtcMs: Long) { limites["recorridos"] = anteriorAUtcMs }
+            override suspend fun purgarAnomaliasVencidas(anteriorAUtcMs: Long) { limites["anomalias"] = anteriorAUtcMs }
         }
         // Act
-        PurgarLocalUseCase(purgador).ejecutar(1234)
+        PurgarLocalUseCase(purgador, reloj(Instant.parse("2026-08-31T00:00:00Z"))).ejecutar()
+        // Assert — 7 días para eventos y anomalías; 6 meses de calendario para recorridos (31 de agosto → 28 de febrero)
+        val ms = { texto: String -> Instant.parse(texto).toEpochMilli() }
+        assertEquals(mapOf("eventos" to ms("2026-08-24T00:00:00Z"), "anomalias" to ms("2026-08-24T00:00:00Z"),
+            "recorridos" to ms("2026-02-28T00:00:00Z")), limites)
+    }
+
+    @Test fun `sin hora confiable no purga nada`() = runTest {
+        // Arrange
+        var llamadas = 0
+        val purgador = object : PurgadorLocal {
+            override suspend fun purgarEventosFinales(anteriorAUtcMs: Long) { llamadas++ }
+            override suspend fun purgarRecorridos(anteriorAUtcMs: Long) { llamadas++ }
+            override suspend fun purgarAnomaliasVencidas(anteriorAUtcMs: Long) { llamadas++ }
+        }
+        // Act
+        PurgarLocalUseCase(purgador, reloj(null)).ejecutar()
         // Assert
-        assertEquals(1234L, limite)
+        assertEquals(0, llamadas)
     }
 }

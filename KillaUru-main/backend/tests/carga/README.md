@@ -28,6 +28,7 @@ export KU_URL_PRUEBAS=https://api-pruebas.killauru.pe
 | `caos.k6.js` | T079 | 150 VUs válidos + 50 VUs de tráfico basura | 5 min |
 | `identidad.k6.js` | SC-005 | 300 logins + renovación de token | ~3 min |
 | `progresiva-2000.k6.js` | Sprint 2 | Escalones 100 → 300 → 500 → 1 000 → 1 500 → **2 000** usuarios concurrentes (mitad lotes, mitad mapa) | ~19 min |
+| `capacidad.k6.js` | Pedido del autor (2026-11-29) | N celulares en ruta al ritmo de la app (16 detecciones/h en 4 lotes, mapa cada 15 min), escalones de 10 000 a 150 000 | ~27 min |
 | `mapa-solo.k6.js` | 006/T034 | 50 usuarios consultando el mapa sin pausa (con `-e ETAG=...` mide el `304`) | 30 s |
 
 `progresiva-2000` responde al pedido de «simular progresivamente hasta 2 000 usuarios virtuales concurrentes».

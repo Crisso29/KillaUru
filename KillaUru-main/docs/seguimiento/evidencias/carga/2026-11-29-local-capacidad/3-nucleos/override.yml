@@ -1,0 +1,10 @@
+services:
+  postgres:
+    command: postgres -c shared_buffers=1536MB -c effective_cache_size=4608MB
+    cpuset: "1-3"
+    cpus: "3.0"
+    mem_limit: 6g
+  api:
+    cpuset: "1-3"
+    cpus: "3.0"
+    mem_limit: 4g

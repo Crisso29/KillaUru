@@ -144,6 +144,7 @@ de la revisión. “Local” incluye implementación/documentación y preparaci�
 | T053 | Local | `ServicioDeteccionTest` (Robolectric, reproductor de sensores y GPS grabados): 10 min de ruta con 6 baches etiquetados → 6 eventos `PENDING`, 0 toques; sensores apagados con Pesado |
 | T060 | Local | `EventoDaoLoteTest` (Room en memoria): `tomarLote` en una transacción, un solo seudónimo, orden `detectadoUtc, eventoId`; `recuperarEnviando`; `expirar` |
 | T061 | Local | `ContratoLoteTest` (MockWebServer + `ValidadorContrato` con `ingesta.openapi.yaml`): cuerpo sin `loteId`, un seudónimo, ≤ 50, cabecera solo sin token; respuestas 200/400/401/403/413/429/503 del YAML interpretadas |
+| T071 | Local | Reabierta 2026-11-28: `VigiaRed.onAvailable` reanuda el envío en ≤ 60 s al volver la red (RNF-33) y un evento nuevo encola con `KEEP`. Los reintentos de FR-035/FR-036 ya están (T131) |
 | T062 | Local | `SincronizacionWorkerTest` (`work-testing`, `TestDriver`): restricción de red; tras 500 → nuevo trabajo con espera del paso; `VigiaRed.onAvailable` reemplaza la espera y corre en ≤ 60 s; trabajo detenido → `ENVIANDO` vuelve a `PENDING`; un solo `sync` |
 | T063 | Local | `CorteDeRedTest` (MockWebServer `DISCONNECT_AFTER_REQUEST`, respuesta 200 perdida): reenvío con los mismos `eventoId`; el servidor simulado los cuenta una sola vez |
 | T064 | Local | `PurgaLocalTest` (Room + reloj falso): 7 días − 1 ms y 7 días se conservan, 7 días + 1 ms se borra; `PENDING` y `ENVIANDO` nunca; recorrido de 6 meses + 1 día; anomalía vencida hace 7 días |

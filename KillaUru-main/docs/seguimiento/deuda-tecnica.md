@@ -10,7 +10,7 @@ Al arreglar uno: cerrar su tarea, mover la fila a «Resueltos» con la fecha y e
 |---|---|---|---|---|
 | DT-01 | ~~El procesamiento es más lento que la llegada en el pico de RNF-03~~ **RESUELTO 2026-11-24** | ~~🔴 Alta~~ ✅ | 005/T041 (y 004/T053) | — |
 | DT-02 | ~~La API tiene 3 pools de conexiones (techo real 90, no 30)~~ **RESUELTO 2026-11-24** | ~~🟠 Media~~ ✅ | 001/T082 | — |
-| DT-05 | La app no espera el `Retry-After` ni aplica la escalera de reintentos al subir lotes | 🔴 Alta | 008/T062 (y revisar T071) | Muchos 503 seguidos del mismo seudónimo en los registros de la API |
+| DT-05 | ~~La app no espera el `Retry-After` ni aplica la escalera de reintentos al subir lotes~~ **RESUELTO 2026-11-28** | ~~🔴 Alta~~ ✅ | 008/T131 | — |
 | DT-06 | Con 1 núcleo, absorber una ráfaga de 300 000 eventos toma ~30 min | 🟡 Baja | Etapa 2 de escala | 503 de Ingesta (`Retry-After`) fuera de un simulacro, o cola con pendientes de más de 5 min |
 
 ## DT-01 · Procesamiento más lento que la llegada (RNF-23)
@@ -45,7 +45,7 @@ Al arreglar uno: cerrar su tarea, mover la fila a «Resueltos» con la fecha y e
 - **Arreglo aplicado:** `NpgsqlDataSourceBuilder` + `UseNetTopologySuite()` en `ConfiguracionExtensions`; singleton registrado en DI; los 5 módulos reciben la fuente con `sp.GetRequiredService<NpgsqlDataSource>()`. Un solo pool, techo 30 real.
 - **Protección nueva:** `backend/tests/KillaUru.Arquitectura.Tests/UnFuenteConexionesTests.cs` (3 pruebas, verde).
 
-## DT-05 · La app no aplica FR-035 ni FR-036 al subir lotes
+## DT-05 · La app no aplicaba FR-035 ni FR-036 al subir lotes — RESUELTO 2026-11-28
 
 - **Evidencia:** lectura del código al hacer el k6 realista (2026-11-28). `ClienteLotesHttp` sí lee el `Retry-After`,
   pero `EnviarLoteUseCase` solo devuelve el lote a `PENDING` y **sigue con el siguiente lote** en el mismo ciclo;
@@ -53,8 +53,11 @@ Al arreglar uno: cerrar su tarea, mover la fila a «Resueltos» con la fecha y e
   `PoliticaReintento` y `EstadoBackoffDataStore` existen y tienen pruebas, pero **nadie los usa**.
 - **Qué pasa hoy:** ante un 503, el celular manda igual los lotes que le quedan (hasta 10), todos con 503, y luego
   espera 15 min en vez de `Retry-After` + 0…25 %. En una ráfaga eso multiplica las peticiones rechazadas.
-- **Arreglo:** cortar el ciclo ante 429/503/5xx y reprogramar el trabajo con `setInitialDelay` = `PoliticaReintento`
-  (como describe 008/T071), con la prueba pendiente 008/T062. T071 figura como hecha: revisarla.
+- **Arreglo aplicado (008/T131):** `DecidirReintento` decide tras cada lote; `SincronizarEventosUseCase` para al
+  primero que pide esperar y guarda el paso y el «no antes de»; el worker reprograma con `REPLACE` + `setInitialDelay`.
+  Pruebas: `DecidirReintentoTest` y `SincronizarConReintentosTest` (12; 3 mutaciones detectadas).
+- **Sigue abierto aparte:** 008/T071, reabierta: reanudar en ≤ 60 s al volver la red (`VigiaRed.onAvailable`, RNF-33)
+  y la prueba de WorkManager 008/T062.
 - **Cómo lo mide k6:** el celular simulado ya hace lo que pide la spec (001/T088); cuando la app lo haga igual, k6 la representa.
 
 ## DT-06 · Ráfaga del peor caso con 1 núcleo
@@ -74,6 +77,7 @@ Medido solo en local, con k6 en la misma máquina. Repetir antes de cerrar 005/T
 
 | Fecha | Problema | Arreglo | Evidencia |
 |---|---|---|---|
+| 2026-11-28 | DT-05: la app seguía mandando lotes tras un 503 y no usaba `PoliticaReintento` | Para al primer lote que pide esperar, guarda paso y «no antes de» y reprograma con `setInitialDelay` (008/T131) | [DT-05](#dt-05--la-app-no-aplicaba-fr-035-ni-fr-036-al-subir-lotes--resuelto-2026-11-28) |
 | 2026-11-24 | DT-01: procesamiento más lento que la llegada (77 eventos/s vs ~250 eventos/s en pico RNF-03) | **Fix A**: `MarcarLoteAsync` une todos los marcados en 1 transacción WAL por lote (antes: N fsyncs); **Fix B**: `DesdeAsync` proyección slim (5 columnas, sin geometría `Posicion`). 9 tests unitarios nuevos en `KillaUru.Ingesta.Tests`; 005/T041 | specs/005-modulo-ingesta/tasks.md T041 |
 | 2026-11-23 | DT-03: carrera del *healthcheck* de PostgreSQL (el migrador salía con `exit 2` al crear la VM) | `pg_isready -h 127.0.0.1` en `docker-compose.yml` y `docker-compose.pruebas.yml` + `ChequeoDeSaludPostgresTests`, que revisa todo compose de `deploy/` (001/T083) | [evidencia](evidencias/pruebas/2026-11-23-backend-parte3/README.md) |
 | 2026-11-23 | DT-04: prueba intermitente `ConsolaPrivacidadTests` (`chunkLength`) | La causa no era la escritura (ya tenía candado) sino **leer** el `StringWriter` sin candado mientras el host registraba. `SinkDePrueba` guarda el texto privado y solo se lee con `Capturado`, bajo el mismo candado; `SinkDePruebaTests` lo reproducía 3/3 antes y pasa 5/5 después (001/T084) | [evidencia](evidencias/pruebas/2026-11-23-backend-parte3/README.md) |

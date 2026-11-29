@@ -19,12 +19,14 @@ internal class EnviarLoteUseCase @Inject constructor(
 ) {
     private val aleatorio = SecureRandom()
 
-    suspend fun ejecutar(seudonimo: String, ids: List<String>, eventos: List<Evento>) {
-        if (eventos.isEmpty()) return
+    /** @return la respuesta del servidor, para que [SincronizarEventosUseCase] decida si sigue o espera. */
+    suspend fun ejecutar(seudonimo: String, ids: List<String>, eventos: List<Evento>): RespuestaLoteApi {
+        require(eventos.isNotEmpty()) { "Un lote sin eventos no se envía" }
         repositorio.aplicarEstados(ids.associateWith { EstadoLocal.ENVIANDO })
         val resp = api.enviar(armarLote(seudonimo, eventos))
         repositorio.aplicarEstados(estadosTrasRespuesta(ids, resp))
         if (resp is RespuestaLoteApi.Exitosa) contador.sumar(resp.respuesta.rechazados.map { it.motivo })
+        return resp
     }
 
     /** El `loteId` local solo identifica el lote en la app; el servidor genera el suyo (D3). */

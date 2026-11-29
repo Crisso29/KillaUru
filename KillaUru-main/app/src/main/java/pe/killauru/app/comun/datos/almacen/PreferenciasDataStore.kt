@@ -24,6 +24,8 @@ internal class PreferenciasDataStore(private val store: DataStore<Preferences>) 
         val K_SEUDONIMO = stringPreferencesKey("seudonimo")
         val K_SEUDONIMO_DESDE = longPreferencesKey("seudonimoDesdeUtc")
         val K_BACKOFF_PASO = androidx.datastore.preferences.core.intPreferencesKey("backoff.paso")
+        /** Epoch ms antes del cual no se reintenta el envío de lotes (FR-035, FR-036; DT-05). */
+        val K_REINTENTO_NO_ANTES = longPreferencesKey("reintento.noAntesDeUtc")
         val K_MAPA_VERSION = stringPreferencesKey("mapa.version")
         val K_MODELO_VERSION = stringPreferencesKey("modelo.version")
         val K_AVISO_DEMO_VIAJE = stringPreferencesKey("aviso.demo.viajeId")

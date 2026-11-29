@@ -24,6 +24,7 @@ class IniciarAppTest {
     }
     private val sync = object : ProgramadorSincronizacion {
         override fun programar() { orden += "sync" }
+        override fun reintentarEn(espera: java.time.Duration) = Unit
     }
     private val mapa = object : DescargaMapa {
         override val estado = emptyFlow<EstadoDescarga>()

@@ -211,15 +211,17 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 </details>
 
 <details>
-<summary>JVM — sincronizacion (8 archivos)</summary>
+<summary>JVM — sincronizacion (10 archivos)</summary>
 
 - [ContadorRechazosRoomTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/datos/ContadorRechazosRoomTest.kt): suma real en Room (FR-031)
 - [ContratoIngestaTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/datos/ContratoIngestaTest.kt): petición y respuestas contra `ingesta.openapi.yaml`
+- [DecidirReintentoTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/DecidirReintentoTest.kt): 200 sigue; 429/503 con `Retry-After` espera ese mínimo + 0…25 %; 5xx o sin red sube la escalera con tope (T131, DT-05)
 - [EnviarLoteUseCaseTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/EnviarLoteUseCaseTest.kt)
 - [InterpretarRespuestaLoteTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/InterpretarRespuestaLoteTest.kt)
 - [MantenimientoEventosTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/MantenimientoEventosTest.kt)
 - [PlanParticionTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/PlanParticionTest.kt)
 - [PoliticaReintentoTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/PoliticaReintentoTest.kt)
+- [SincronizarConReintentosTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/SincronizarConReintentosTest.kt): para al primer lote que pide esperar, guarda el «no antes de» y no manda nada antes (T131, DT-05)
 - [SincronizarEventosUseCaseTest.kt](../../app/src/test/java/pe/killauru/app/sincronizacion/dominio/SincronizarEventosUseCaseTest.kt)
 
 </details>

@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using KillaUru.Integracion.Tests.Infraestructura;
@@ -35,6 +36,24 @@ public sealed class EnvioOtlpTests(BaseDatosPrueba bd)
         }
     }
 
+    /// <summary>
+    /// TestServer devuelve la respuesta antes de cerrar la traza del servidor. Si la API se cierra en ese hueco, la
+    /// traza nunca se exporta (falló así en CI, 2026-11-30). Se escucha después de arrancar la API, así su exportador
+    /// recibe la traza antes que este oyente.
+    /// </summary>
+    private static (ActivityListener Oyente, Task Cerrada) EsperarTrazaDelServidor(ActivityTraceId traza)
+    {
+        var cerrada = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var oyente = new ActivityListener
+        {
+            ShouldListenTo = fuente => fuente.Name == "Microsoft.AspNetCore",
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.None,
+            ActivityStopped = a => { if (a.TraceId == traza) cerrada.TrySetResult(); },
+        };
+        ActivitySource.AddActivityListener(oyente);
+        return (oyente, cerrada.Task);
+    }
+
     [Fact]
     public async Task Trazas_metricas_y_logs_llegan_por_HTTP_a_su_ruta_con_el_token()
     {
@@ -53,8 +72,13 @@ public sealed class EnvioOtlpTests(BaseDatosPrueba bd)
         using var pedido = new HttpRequestMessage(HttpMethod.Get, new Uri("/api/v1/no-existe", UriKind.Relative));
         pedido.Headers.Add("traceparent", "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01");
 
+        var cliente = api.CreateClient();
+        var (oyente, trazaCerrada) = EsperarTrazaDelServidor(ActivityTraceId.CreateFromString("0af7651916cd43dd8448eb211c80319c"));
+        using var _ = oyente;
+
         // Act
-        await api.CreateClient().SendAsync(pedido, TestContext.Current.CancellationToken);
+        await cliente.SendAsync(pedido, TestContext.Current.CancellationToken);
+        await trazaCerrada.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
         await api.DisposeAsync();
         receptor.Stop();
         await escucha;

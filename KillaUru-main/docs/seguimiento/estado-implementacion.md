@@ -128,6 +128,11 @@ La deuda técnica ya demostrada (procesamiento, pools, *healthcheck*, prueba int
   **Respaldo a R2 con llave mínima (2026-11-29):** en la VM de la demo, el respaldo previo a migrar falló con 403:
   la llave solo escribe objetos del bucket y rclone intentaba revisar o crear el bucket. `respaldar.sh` ahora usa
   `RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true` (`RespaldoR2Tests`); con esa opción, la misma llave subió un archivo de prueba.
+  **Demo desplegada (2026-11-29):** primer despliegue a mano de `bb77cba` en la EC2 (el túnel vive en el compose, así
+  que el CD no puede entrar antes); `https://api.killauru.app/health/ready` respondió 200 desde fuera. El panel se
+  publicó en `panel.killauru.app` y sus 5 cabeceras pasan `verificar-cabeceras.mjs`; la verificación de Panel Deploy
+  había fallado por revisar antes de que Cloudflare sirviera la versión nueva, y ahora reintenta hasta 1 min
+  (`esperar-cabeceras.seguridad.test.ts`). Falta probar el CD automático, subir el mapa y crear el primer administrador.
 - **Panel:** E2E simulados completos; `e2e:pruebas` requiere `PANEL_URL` y el entorno desplegado; T087 (.size-limit, Lighthouse) pendiente.
 - **Android:** aún no existen `src/androidTest/` ni `src/test/resources/`; quedan pruebas
   instrumentadas, de campo, sesión y sincronización. No se ejecutó Gradle en este cambio.

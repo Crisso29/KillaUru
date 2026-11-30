@@ -11,7 +11,7 @@
 | Unitarias | `*.unitaria.test.ts`: enlaces individuales en el inventario inferior |
 | Componentes | `*.componente.test.tsx`: React con jsdom, router o MSW según el caso |
 | Integración HTTP | [http](../../panel/src/api/http.integracion.test.ts) con MSW |
-| Seguridad de plantillas | [cabeceras](../../panel/scripts/cabeceras.seguridad.test.ts) |
+| Seguridad de plantillas | [cabeceras](../../panel/scripts/cabeceras.seguridad.test.ts), [espera tras publicar](../../panel/scripts/esperar-cabeceras.seguridad.test.ts) |
 | Accesibilidad de estilos | [contraste](../../panel/src/compartido/estilos/contraste.accesibilidad.test.ts) |
 | Contratos de datos simulados | [contrato](../../panel/pruebas/contrato/) |
 | Límites de archivos | [arquitectura](../../panel/pruebas/arquitectura/) |
@@ -197,9 +197,10 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 </details>
 
 <details>
-<summary>Seguridad de plantillas (1 archivo)</summary>
+<summary>Seguridad de plantillas (2 archivos)</summary>
 
 - [cabeceras.seguridad.test.ts](../../panel/scripts/cabeceras.seguridad.test.ts)
+- [esperar-cabeceras.seguridad.test.ts](../../panel/scripts/esperar-cabeceras.seguridad.test.ts) — tras publicar, reintenta hasta 1 min antes de declarar que faltan cabeceras (falso rojo en Panel Deploy, 2026-11-29)
 
 </details>
 

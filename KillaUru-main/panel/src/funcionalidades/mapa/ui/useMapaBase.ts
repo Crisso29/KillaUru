@@ -1,7 +1,7 @@
 // T045 — crea el mapa MapLibre + PMTiles una sola vez y avisa cuando está listo (FR-021, R-010)
 import { useEffect, useRef, useState } from 'react'
 import maplibregl, { type StyleSpecification } from 'maplibre-gl'
-import { Protocol } from 'pmtiles'
+import { PMTiles, Protocol } from 'pmtiles'
 import { entorno } from '@/config/entorno'
 import { suscribirTema } from '@/compartido/tema/preferencia'
 import { obtenerIconos, RELACION_PIXELES } from './iconos'
@@ -9,6 +9,7 @@ import { repintarIconos } from './repintarIconos'
 import { FUENTE_ANOMALIAS, CAPA_ANOMALIAS, FUENTE_CON_GRUPOS, capaAnomalias, capaGrupos } from './capas'
 import { escucharGrupos, repintarGrupos } from './eventosGrupos'
 import { conGlifosPropios } from '../modelo/glifos'
+import { limitesDelMapa } from '../modelo/limites'
 
 maplibregl.setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-csp-worker.js', import.meta.url).toString())
 
@@ -50,7 +51,23 @@ function crearMapa(contenedor: HTMLDivElement) {
   const mapa = new maplibregl.Map({ container: contenedor, center: [-75.2, -13.4], zoom: 7,
     attributionControl: { customAttribution: ATRIBUCION } })
   mapa.setStyle(entorno.urlEstiloMapa, { transformStyle: (_, siguiente) => conGlifosPropios(siguiente, location.origin) })
+  limitarAlCorredor(mapa)
   return mapa
+}
+
+/**
+ * Fuera del recorte del corredor solo hay fondo vacío: no se deja mover ni alejar más allá de los límites del archivo
+ * del mapa, y se abre mostrando el corredor entero. Si no se pueden leer, el mapa queda libre (no se cae).
+ */
+function limitarAlCorredor(mapa: maplibregl.Map) {
+  new PMTiles(entorno.urlPmtiles).getHeader()
+    .then((cabecera) => {
+      const limites = limitesDelMapa(cabecera)
+      if (!limites) return
+      mapa.setMaxBounds(limites)
+      mapa.fitBounds(limites, { animate: false })
+    })
+    .catch(() => undefined)
 }
 
 /**

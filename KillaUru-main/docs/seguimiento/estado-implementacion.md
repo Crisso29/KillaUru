@@ -140,7 +140,10 @@ La deuda técnica ya demostrada (procesamiento, pools, *healthcheck*, prueba int
   Publicado eso, el mapa seguía vacío: la CSP tenía `worker-src blob:`, pero el panel sirve el worker de MapLibre
   como archivo propio (`setWorkerUrl`), así que el navegador no lo dejaba arrancar. La plantilla vuelve a
   `worker-src 'self'`, como fijó research.md (prueba en `cabeceras.seguridad.test.ts`). Comprobado con una página que
-  aplica la misma CSP, el estilo y el mapa reales; falta verlo en `panel.killauru.app` tras publicar.
+  aplica la misma CSP, el estilo y el mapa reales. Publicado, el autor vio el mapa en `panel.killauru.app`.
+  **Mapa limitado al corredor (2026-11-30):** fuera del recorte solo había fondo vacío. El panel lee los límites del
+  propio archivo del mapa (Pisco–Ayacucho) y no deja mover ni alejar más allá (`limites.ts`); abre mostrando el
+  corredor entero. Comprobado en la página de prueba: al pedir zoom 3 y arrastrar lejos, la vista se queda dentro.
 - **Panel:** E2E simulados completos; `e2e:pruebas` requiere `PANEL_URL` y el entorno desplegado; T087 (.size-limit, Lighthouse) pendiente.
 - **Android:** aún no existen `src/androidTest/` ni `src/test/resources/`; quedan pruebas
   instrumentadas, de campo, sesión y sincronización. No se ejecutó Gradle en este cambio.

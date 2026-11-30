@@ -151,6 +151,10 @@ La deuda técnica ya demostrada (procesamiento, pools, *healthcheck*, prueba int
   empaquetado en la página de prueba y el corredor v1. Publicado, no se veía: la vía se dibujaba solo si
   `isStyleLoaded()` era verdadero, y MapLibre responde falso mientras bajan teselas. Ahora basta que el estilo haya
   cargado una vez (prueba en `viaEnMapa.unitaria.test.ts`, repetida en la página de prueba con teselas cargando).
+  **Resumen del panel vacío (2026-11-30):** el servidor mandaba los seis indicadores sueltos y `eventosAnterior`,
+  pero el contrato (`dashboard.openapi.yaml`) y el panel los esperan dentro de `indicadores` y como
+  `eventosPeriodoAnterior`. El panel no los encontraba y solo mostraba «No se pudo cargar los indicadores». La
+  respuesta ahora sigue el contrato (`ResumenDashboardDtoTests`); sin datos, el Resumen muestra «—» y sus avisos.
 - **Panel:** E2E simulados completos; `e2e:pruebas` requiere `PANEL_URL` y el entorno desplegado; T087 (.size-limit, Lighthouse) pendiente.
 - **Android:** aún no existen `src/androidTest/` ni `src/test/resources/`; quedan pruebas
   instrumentadas, de campo, sesión y sincronización. No se ejecutó Gradle en este cambio.

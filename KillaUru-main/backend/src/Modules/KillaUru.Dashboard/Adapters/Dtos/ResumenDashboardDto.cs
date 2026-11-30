@@ -2,27 +2,20 @@ using KillaUru.Dashboard.Application;
 
 namespace KillaUru.Dashboard.Adapters.Dtos;
 
-/// <summary>Respuesta del endpoint GET /api/v1/dashboard/indicadores.</summary>
+/// <summary>
+/// Respuesta del endpoint GET /api/v1/dashboard/indicadores. Los seis indicadores van agrupados en
+/// <see cref="Indicadores"/>, como fija dashboard.openapi.yaml (el panel los lee de ahí).
+/// </summary>
 internal sealed record ResumenDashboardDto(
     DateOnly?            UltimoDiaCerrado,
     DateTimeOffset?      CalculadoUtc,
-    IndicadorDto         EventosDia,
-    IndicadorDto         ConductoresActivos,
-    IndicadorDto         DispositivosDia,
-    IndicadorDto         CoberturaPct,
-    IndicadorDto         ConfirmacionPct,
-    IndicadorDto         ReaparicionPct,
+    IndicadoresDashboardDto Indicadores,
     IReadOnlyList<EventosDiaDto> EventosPorDia,
     string               UrlPanelesTecnicos)
 {
     internal static ResumenDashboardDto Desde(ResumenDashboard r) =>
         new(r.UltimoDiaCerrado, r.CalculadoUtc,
-            IndicadorDto.Desde(r.EventosDia),
-            IndicadorDto.Desde(r.ConductoresActivos),
-            IndicadorDto.Desde(r.DispositivosDia),
-            IndicadorDto.Desde(r.CoberturaPct),
-            IndicadorDto.Desde(r.ConfirmacionPct),
-            IndicadorDto.Desde(r.ReaparicionPct),
+            IndicadoresDashboardDto.Desde(r),
             r.EventosPorDia.Select(EventosDiaDto.Desde).ToList(),
             r.UrlPanelesTecnicos);
 }

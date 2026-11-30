@@ -56,6 +56,7 @@ Las suites de arquitectura, carga y E2E compartidas se detallan en [pruebas de p
 - [CalcularIndicadoresUseCaseTests.cs](../../backend/tests/KillaUru.Dashboard.Tests/Application/CalcularIndicadoresUseCaseTests.cs)
 - [ConsultarResumenUseCaseTests.cs](../../backend/tests/KillaUru.Dashboard.Tests/Application/ConsultarResumenUseCaseTests.cs)
 - [MapeoResumenDiaTests.cs](../../backend/tests/KillaUru.Dashboard.Tests/Application/MapeoResumenDiaTests.cs)
+- [ResumenDashboardDtoTests.cs](../../backend/tests/KillaUru.Dashboard.Tests/Adapters/ResumenDashboardDtoTests.cs): la respuesta sigue el contrato: indicadores agrupados en `indicadores` y `eventosPeriodoAnterior` por día; sueltos, el Resumen del panel quedaba vacío (2026-11-30)
 
 </details>
 

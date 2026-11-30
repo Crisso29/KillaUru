@@ -135,6 +135,15 @@ class AjustesUiTest {
     }
 
     @Test
+    fun `estado del servicio es la pagina publica de UptimeRobot`() {
+        // Arrange y Act — RS-03: página gratuita de UptimeRobot, sin dominio propio (estado.killauru.pe no existe)
+        val url = ApplicationProvider.getApplicationContext<android.content.Context>().getString(R.string.url_estado_servicio)
+
+        // Assert
+        assertEquals("https://stats.uptimerobot.com/SjyKJgGiTh", url)
+    }
+
+    @Test
     fun `usar datos moviles se guarda y queda encendido`() {
         // Arrange
         mostrar()

@@ -42,7 +42,7 @@ Variables disponibles:
 | `VITE_URL_API` | URL base de la API | `https://api.killauru.pe` |
 | `VITE_URL_ESTILO_MAPA` | URL del estilo MapLibre | `https://cdn.killauru.pe/estilo/v1/style.json` |
 | `VITE_URL_PMTILES` | URL del archivo PMTiles en R2 | `https://cdn.killauru.pe/mapa/corredor.pmtiles` |
-| `VITE_URL_ESTADO` | URL de la página de estado (UptimeRobot) | `https://status.killauru.pe` |
+| `VITE_URL_ESTADO` | URL de la página pública de UptimeRobot (sin dominio propio, RS-03) | `https://stats.uptimerobot.com/SjyKJgGiTh` |
 | `VITE_TURNSTILE_SITEKEY` | Clave pública de Turnstile; nombre leído por el código | (ver H-02) |
 | `VITE_URL_CDN` | Origen CDN usado por la generación de cabeceras del despliegue | Configurar según entorno |
 | `PANEL_URL` | URL comprobada por el script de cabeceras, fuera del bundle | Configurar según entorno |

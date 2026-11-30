@@ -171,6 +171,10 @@ La deuda técnica ya demostrada (procesamiento, pools, *healthcheck*, prueba int
   aceptaba `GET`, así que respondía 405 aunque la API funcionaba. Ahora `/health/live` y `/health/ready` también
   responden a `HEAD`, fuera del contrato OpenAPI (`SaludTests`). Monitores creados para la API, el panel y la CDN
   (`/mapa/manifiesto.json`; la raíz de la CDN da 404).
+  **«Estado del servicio» no abría (2026-11-30):** la app y el panel apuntaban a `estado.killauru.pe`, que nunca se
+  creó. Ahora apuntan a la página pública gratuita de UptimeRobot `https://stats.uptimerobot.com/SjyKJgGiTh` (RS-03),
+  con los monitores de la API, el panel y la CDN (prueba en `AjustesUiTest`). En el panel la dirección viene de la
+  variable de GitHub `VITE_URL_ESTADO`, que hay que cambiar y volver a publicar.
 - **Panel:** E2E simulados completos; `e2e:pruebas` requiere `PANEL_URL` y el entorno desplegado; T087 (.size-limit, Lighthouse) pendiente.
 - **Android:** aún no existen `src/androidTest/` ni `src/test/resources/`; quedan pruebas
   instrumentadas, de campo, sesión y sincronización. No se ejecutó Gradle en este cambio.

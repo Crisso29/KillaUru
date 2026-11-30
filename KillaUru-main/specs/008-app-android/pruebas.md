@@ -187,7 +187,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 <details>
 <summary>JVM — sesion (22 archivos)</summary>
 
-- [AjustesUiTest.kt](../../app/src/test/java/pe/killauru/app/sesion/ui/AjustesUiTest.kt) — «Solo ver el mapa» no toca la categoría; cada fila muestra lo guardado; los interruptores cambian con toda la fila (T028)
+- [AjustesUiTest.kt](../../app/src/test/java/pe/killauru/app/sesion/ui/AjustesUiTest.kt) — «Solo ver el mapa» no toca la categoría; cada fila muestra lo guardado; los interruptores cambian con toda la fila (T028); «Estado del servicio» abre la página pública de UptimeRobot (2026-11-30)
 - [VersionesLegalesCoherentesTest.kt](../../app/src/test/java/pe/killauru/app/sesion/datos/VersionesLegalesCoherentesTest.kt): la versión legal del APK es la vigente del backend (estaba 1.0 contra 1.2) y nombra a los proveedores
 - [TextoAceptacionTest.kt](../../app/src/test/java/pe/killauru/app/sesion/ui/TextoAceptacionTest.kt): «Aceptaste la v1.2 el 14 oct 2026» en hora de Lima
 - [PrimerUsoPantallasTest.kt](../../app/src/test/java/pe/killauru/app/sesion/ui/PrimerUsoPantallasTest.kt): textos del prototipo, «Acepto y continúo» y filas pulsables enteras (términos, vehículo y permisos: qué se pierde sin cada uno; T027)

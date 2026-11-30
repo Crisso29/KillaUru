@@ -142,6 +142,7 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.litert)
     implementation(libs.maplibre)
+    implementation(libs.play.services.location)
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.coroutines.test)

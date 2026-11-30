@@ -102,7 +102,7 @@ description: "Tareas de la app Android KillaUru"
 - [x] T048 [US2] Puertos `RepositorioEventos`, `Clasificador`, `Fuentes`; `GuardarEventoUseCase`, `ProcesarVentanaUseCase`, `IndicadorEstado`, `CalcularIndicadorUseCase` — `K/deteccion/dominio/` · (FR-012, FR-013, FR-016)
 - [x] T049 [US2] `EventoDao` y `RepositorioEventosRoom` — `K/deteccion/datos/` · (FR-019)
 - [x] T050 [US2] `ClasificadorLiteRt` + `NormalizadorEntrada` (lee `assets/modelo/manifiesto.json`), modelo inicial en el APK — `K/deteccion/datos/`, `src/main/assets/modelo/` · (FR-011, FR-015, FR-071)
-- [x] T051 [US2] `LectorSensores` (50 Hz, `maxReportLatencyUs` 1 s, se registra y desregistra según `PoliticaDeteccion`), `LectorGps` (`LocationManagerCompat`, 1 Hz; 0,1 Hz tras fin de viaje), `LectorBateria`, `BufferVentanas`, `DeteccionModulo` — `K/deteccion/datos/` · (FR-009, FR-010, FR-017; R-020)
+- [x] T051 [US2] `LectorSensores` (50 Hz, `maxReportLatencyUs` 1 s, se registra y desregistra según `PoliticaDeteccion`), `LectorGps` (proveedor combinado de Play Services en alta precisión desde 2026-11-30, con `LocationManagerCompat` de respaldo; 1 Hz; 0,1 Hz tras fin de viaje), `LectorBateria`, `BufferVentanas`, `DeteccionModulo` — `K/deteccion/datos/` · (FR-009, FR-010, FR-017; R-020)
 - [x] T052 [US2] `ServicioDeteccion` (`location`, `START_STICKY`, botón «Detener»), `OrquestadorServicio`, `NotificacionEstado`, `IndicadorEstadoChip`, `EstadosPantalla` — `K/deteccion/ui/` · (FR-009, FR-016; R-020)
 - [ ] T053 [US2] `ServicioDeteccionTest` (Robolectric, reproductor de sensores y GPS grabados): 10 min de ruta con 6 baches etiquetados → 6 eventos `PENDING`, 0 toques; sensores apagados con Pesado — `KT/deteccion/ui/ServicioDeteccionTest.kt` · (FR-008, FR-009, FR-010; HU-01, SC-007)
 

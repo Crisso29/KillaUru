@@ -10,6 +10,7 @@ import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.location.LocationComponentActivationOptions
 import org.maplibre.android.location.OnCameraTrackingChangedListener
+import dagger.hilt.android.EntryPointAccessors
 import org.maplibre.android.location.engine.LocationEngineRequest
 import org.maplibre.android.location.modes.CameraMode
 import org.maplibre.android.location.modes.RenderMode
@@ -34,7 +35,7 @@ internal object UbicacionMapa {
     fun activar(context: Context, mapa: MapLibreMap, estilo: Style, alDejarDeSeguir: () -> Unit) {
         if (!hayPermiso(context)) return
         val opciones = LocationComponentActivationOptions.builder(context, estilo)
-            .useDefaultLocationEngine(true)
+            .conMotor(context)
             .locationEngineRequest(LocationEngineRequest.Builder(CADA_MS).setPriority(LocationEngineRequest.PRIORITY_HIGH_ACCURACY).build())
             .build()
         mapa.locationComponent.apply {
@@ -48,6 +49,10 @@ internal object UbicacionMapa {
             })
         }
     }
+
+    /** FR-079 (2026-11-30): con Play Services, el punto usa el proveedor combinado de Google, como la detección. */
+    private fun LocationComponentActivationOptions.Builder.conMotor(context: Context) = useDefaultLocationEngine(false)
+        .locationEngine(EntryPointAccessors.fromApplication(context, MotorUbicacionEntrada::class.java).motorUbicacion())
 
     /**
      * La cámara sigue al conductor con el norte arriba, a la altura de la calle (sin alejar si ya estaba más cerca).

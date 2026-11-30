@@ -87,7 +87,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 </details>
 
 <details>
-<summary>JVM — comun (24 archivos)</summary>
+<summary>JVM — comun (25 archivos)</summary>
 
 - [CadenaMigracionesTest.kt](../../app/src/test/java/pe/killauru/app/comun/datos/bd/CadenaMigracionesTest.kt) — base de la versión 1 (desde su esquema en git) abierta por la app actual: no se pierden PENDING, ENVIANDO ni recorridos y siguen los disparadores (T066)
 - [PurgaLocalTest.kt](../../app/src/test/java/pe/killauru/app/comun/datos/PurgaLocalTest.kt) — purga diaria al milisegundo: eventos finales y anomalías a 7 días, recorridos a 6 meses, nunca PENDING/ENVIANDO, nada sin hora confiable (T064)
@@ -105,6 +105,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 - [TamanoBaseTest.kt](../../app/src/test/java/pe/killauru/app/comun/datos/bd/TamanoBaseTest.kt) — peor caso de 14 días sin red en el archivo real: base + `-wal` = 19,7 MB (< 25) y los 85 000 PENDING siguen al reabrir (T065)
 - [CargadorParametrosTest.kt](../../app/src/test/java/pe/killauru/app/comun/datos/CargadorParametrosTest.kt)
 - [RelojConfiableTest.kt](../../app/src/test/java/pe/killauru/app/comun/datos/RelojConfiableTest.kt)
+- [PedidosUbicacionTest.kt](../../app/src/test/java/pe/killauru/app/comun/datos/ubicacion/PedidosUbicacionTest.kt): FR-009 (2026-11-30): alta precisión de Google, 1 s en viaje y 10 s sin viaje; el pedido del mapa conserva prioridad e intervalo
 - [AnclaTiempoTest.kt](../../app/src/test/java/pe/killauru/app/comun/dominio/AnclaTiempoTest.kt)
 - [GeodesiaTest.kt](../../app/src/test/java/pe/killauru/app/comun/dominio/GeodesiaTest.kt)
 - [TiempoRelativoTest.kt](../../app/src/test/java/pe/killauru/app/comun/dominio/TiempoRelativoTest.kt)
@@ -159,7 +160,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 </details>
 
 <details>
-<summary>JVM — mapa (18 archivos)</summary>
+<summary>JVM — mapa (19 archivos)</summary>
 
 - [ContratoMapaTest.kt](../../app/src/test/java/pe/killauru/app/mapa/datos/ContratoMapaTest.kt)
 - [RepositorioAnomaliasRoomTest.kt](../../app/src/test/java/pe/killauru/app/mapa/datos/RepositorioAnomaliasRoomTest.kt)
@@ -176,6 +177,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 - [ArchivosMapaLocalTest.kt](../../app/src/test/java/pe/killauru/app/mapa/datos/ArchivosMapaLocalTest.kt): activar deja la versión y borra la anterior; estado ilegible = sin mapa; tamaño y huella del manifiesto
 - [EstiloMapaLocalTest.kt](../../app/src/test/java/pe/killauru/app/mapa/datos/EstiloMapaLocalTest.kt): T096: el estilo publicado pasa a leer el PMTiles del celular y los glifos del APK
 - [EstadoTrabajoMapaTest.kt](../../app/src/test/java/pe/killauru/app/mapa/datos/EstadoTrabajoMapaTest.kt): el trabajo de WorkManager se traduce a «descargando», «reintentando», «esperando Wi-Fi» o «listo»
+- [MotorUbicacionGoogleTest.kt](../../app/src/test/java/pe/killauru/app/mapa/datos/MotorUbicacionGoogleTest.kt): FR-079 (2026-11-30): cada posición del proveedor de Google llega al punto del mapa
 - [ActualizarMapaUseCaseTest.kt](../../app/src/test/java/pe/killauru/app/mapa/dominio/ActualizarMapaUseCaseTest.kt): FR-041…FR-044: activa solo con los 4 archivos íntegros, 304, misma versión, espera Wi-Fi, datos móviles, sin red
 - [EnDemoAnomaliasTest.kt](../../app/src/test/java/pe/killauru/app/mapa/dominio/EnDemoAnomaliasTest.kt): FR-051: `enDemo` con el polígono descargado; lo del anónimo siempre es demo
 - [MapaViewModelTest.kt](../../app/src/test/java/pe/killauru/app/mapa/ui/MapaViewModelTest.kt): sin mapa / con mapa, recarga al terminar una descarga y sin carrera entre cargas

@@ -711,7 +711,7 @@ Si la lista trae más de una anomalía, `Alertas` emite **una sola** alerta que 
 | Sensores en lote (`registerListener` con `maxReportLatencyUs` ≈ 1 s) | El procesador despierta 1 vez por segundo, no 50 |
 | Acelerómetro y giroscopio **apagados** por debajo de la velocidad de RN-03 o en las situaciones de RN-18 y RN-22 | Cero costo de sensores con el vehículo detenido |
 | **Prefiltro de energía**: la ventana solo pasa al modelo si su variación vertical supera un umbral mínimo | En una pista lisa, el modelo casi no corre |
-| GPS a 1 Hz con `LocationManagerCompat` (sin depender de Google Play Services) | Funciona en cualquier Android con GPS |
+| Ubicación a 1 Hz con el proveedor combinado de Google Play Services en alta precisión; sin Play Services, GPS con `LocationManagerCompat` (cambio 2026-11-30) | Posición tan precisa como la de Google Maps y sigue funcionando en un Android sin Google |
 | Inferencia LiteRT con un intérprete reutilizado y *buffers* preasignados | Sin basura en memoria por ventana; < 50 ms (RNF-04) |
 
 ### 7.5 Sincronización

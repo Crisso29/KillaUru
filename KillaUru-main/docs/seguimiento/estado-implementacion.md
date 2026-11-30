@@ -160,6 +160,13 @@ La deuda técnica ya demostrada (procesamiento, pools, *healthcheck*, prueba int
   OTLP por HTTP, con la ruta de cada señal. Ahora va por HTTP a `/v1/traces`, `/v1/metrics` y `/v1/logs`
   (`DestinosOtlp`), con el mismo `.env`. Probado con la API real y un receptor local (`EnvioOtlpTests`); falta verlo
   en Grafana Cloud tras desplegar.
+  **GPS más preciso en la app (2026-11-30):** el autor vio que la posición era menos precisa que en Google Maps.
+  La detección leía solo el chip GPS y el punto del mapa usaba el motor básico de MapLibre. Ahora los dos usan el
+  proveedor combinado de Google Play Services en alta precisión (GPS + wifi + antenas + sensores); sin Play Services
+  vuelven al GPS (`PedidosUbicacion`, `LectorGps`, `MotorUbicacionGoogle`, `UbicacionMapaModulo`). FR-009 cambió con
+  esa decisión. Pruebas: `PedidosUbicacionTest`, `MotorUbicacionGoogleTest`; 503 pruebas y detekt en verde.
+  Instalado en un Galaxy A35: `dumpsys location` pasó de un pedido `BALANCED` a `gps provider … 1s HIGH_ACCURACY`
+  para KillaUru. Falta comprobar la precisión manejando en la vía (T121).
 - **Panel:** E2E simulados completos; `e2e:pruebas` requiere `PANEL_URL` y el entorno desplegado; T087 (.size-limit, Lighthouse) pendiente.
 - **Android:** aún no existen `src/androidTest/` ni `src/test/resources/`; quedan pruebas
   instrumentadas, de campo, sesión y sincronización. No se ejecutó Gradle en este cambio.

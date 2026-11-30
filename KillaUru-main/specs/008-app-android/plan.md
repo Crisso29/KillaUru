@@ -14,7 +14,7 @@ App Kotlin *offline-first* con las tres capas de `enfoque-arquitectonico.md` §9
 
 **Language/Version**: Kotlin 2.x (JVM 17), Android Gradle Plugin 9.3.3 y Gradle 9.7.1 (actualización intencional del autor, 2026-11-04; R-036); `minSdk` 26, `targetSdk`/`compileSdk` 35
 
-**Primary Dependencies**: Jetpack Compose (Material 3, Navigation), Room (KSP, `room-ktx`), WorkManager, Hilt, Retrofit + OkHttp + kotlinx.serialization, LiteRT (`com.google.ai.edge.litert`), MapLibre Native Android (PMTiles), DataStore (Preferences) + Android Keystore, `androidx.core` (`LocationManagerCompat`). Versiones fijas en `gradle/libs.versions.toml`
+**Primary Dependencies**: Jetpack Compose (Material 3, Navigation), Room (KSP, `room-ktx`), WorkManager, Hilt, Retrofit + OkHttp + kotlinx.serialization, LiteRT (`com.google.ai.edge.litert`), MapLibre Native Android (PMTiles), DataStore (Preferences) + Android Keystore, `play-services-location` (`FusedLocationProviderClient`, desde 2026-11-30) con `androidx.core` (`LocationManagerCompat`) de respaldo. Versiones fijas en `gradle/libs.versions.toml`
 
 **Storage**: Room `killauru.db` (5 tablas, `data-model.md`); DataStore `preferencias` y `sesion` (cifrado); archivos verificados en `filesDir` (PMTiles, polilínea, polígono demo, modelos)
 

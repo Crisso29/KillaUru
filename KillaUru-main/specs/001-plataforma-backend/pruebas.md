@@ -104,7 +104,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 - [DestinosOtlpTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/001-plataforma-backend/integracion/DestinosOtlpTests.cs): rutas `/v1/traces`, `/v1/metrics` y `/v1/logs` bajo `KU_GRAFANA_OTLP_ENDPOINT` y lectura de las cabeceras OTLP (2026-11-30)
 - [EnvioOtlpTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/001-plataforma-backend/integracion/EnvioOtlpTests.cs): la API real manda trazas, métricas y logs por HTTP a su ruta y con el token; un receptor local hace de Grafana Cloud. Con el código anterior (gRPC a la dirección base) falla (2026-11-30)
 - [MigracionesTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/001-plataforma-backend/integracion/MigracionesTests.cs)
-- [SaludTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/001-plataforma-backend/integracion/SaludTests.cs)
+- [SaludTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/001-plataforma-backend/integracion/SaludTests.cs): también responde 200 a `HEAD`, que es lo único que usa el plan gratis de UptimeRobot (2026-11-30)
 - [SinFkEntreEsquemasTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/001-plataforma-backend/integracion/SinFkEntreEsquemasTests.cs)
 
 </details>

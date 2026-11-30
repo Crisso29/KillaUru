@@ -6,7 +6,7 @@
 |---|---|---|
 | API | métricas de ASP.NET Core por `http.route`, `killauru.*` (lotes, rechazos, descartes, cola, retraso de cola, tareas, acciones de riesgo), trazas al 10 %, logs JSON | OpenTelemetry por OTLP (`KU_GRAFANA_OTLP_*`) |
 | Alloy | disco, CPU, memoria de la VM; logs de Docker; `killauru_tarea_ultima_ok{tarea="backup"}` | `deploy/alloy/config.alloy` |
-| UptimeRobot | `GET https://api.killauru.pe/health/ready` cada 5 min, página de estado pública | alerta por correo en ≤ 10 min |
+| UptimeRobot | `https://api.killauru.pe/health/ready` cada 5 min (el plan gratis pregunta con `HEAD`; la API lo acepta desde 2026-11-30), página de estado pública | alerta por correo en ≤ 10 min |
 
 `KU_GRAFANA_OTLP_ENDPOINT` es la **base** que muestra Grafana Cloud (*OpenTelemetry → OTLP endpoint*), p. ej.
 `https://otlp-gateway-prod-us-east-2.grafana.net/otlp`, sin `/v1/...`: la API agrega `/v1/traces`, `/v1/metrics`

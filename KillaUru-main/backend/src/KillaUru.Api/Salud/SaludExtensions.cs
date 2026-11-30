@@ -35,6 +35,9 @@ internal static class SaludExtensions
             .WithDescription("Rol: público. Lo usan UptimeRobot y el despliegue: base de datos, migraciones y módulos.")
             .Produces<string>(StatusCodes.Status200OK, "text/plain")
             .Produces<string>(StatusCodes.Status503ServiceUnavailable, "text/plain");
+        // El plan gratis de UptimeRobot solo pregunta con HEAD: misma respuesta sin cuerpo, fuera del contrato OpenAPI.
+        salud.MapMethods("/live", [HttpMethods.Head], () => Results.Text("Healthy")).ExcludeFromDescription();
+        salud.MapMethods("/ready", [HttpMethods.Head], ListoAsync).ExcludeFromDescription();
         return app;
     }
 

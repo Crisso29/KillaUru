@@ -167,6 +167,10 @@ La deuda técnica ya demostrada (procesamiento, pools, *healthcheck*, prueba int
   esa decisión. Pruebas: `PedidosUbicacionTest`, `MotorUbicacionGoogleTest`; 503 pruebas y detekt en verde.
   Instalado en un Galaxy A35: `dumpsys location` pasó de un pedido `BALANCED` a `gps provider … 1s HIGH_ACCURACY`
   para KillaUru. Falta comprobar la precisión manejando en la vía (T121).
+  **UptimeRobot marcaba la API caída (2026-11-30):** el plan gratis solo pregunta con `HEAD` y `/health` solo
+  aceptaba `GET`, así que respondía 405 aunque la API funcionaba. Ahora `/health/live` y `/health/ready` también
+  responden a `HEAD`, fuera del contrato OpenAPI (`SaludTests`). Monitores creados para la API, el panel y la CDN
+  (`/mapa/manifiesto.json`; la raíz de la CDN da 404).
 - **Panel:** E2E simulados completos; `e2e:pruebas` requiere `PANEL_URL` y el entorno desplegado; T087 (.size-limit, Lighthouse) pendiente.
 - **Android:** aún no existen `src/androidTest/` ni `src/test/resources/`; quedan pruebas
   instrumentadas, de campo, sesión y sincronización. No se ejecutó Gradle en este cambio.

@@ -32,6 +32,22 @@ public sealed class SaludTests(BaseDatosPrueba bd)
         Assert.Equal("Healthy", estadoListo);
     }
 
+    [Theory]
+    [InlineData("/health/live")]
+    [InlineData("/health/ready")]
+    public async Task Responde_200_a_HEAD_como_pregunta_UptimeRobot_gratis(string ruta)
+    {
+        // Arrange — el plan gratis de UptimeRobot solo pregunta con HEAD; antes la API respondía 405 (2026-11-30)
+        using var api = new FabricaApi(bd);
+        using var pedido = new HttpRequestMessage(HttpMethod.Head, new Uri(ruta, UriKind.Relative));
+
+        // Act
+        using var respuesta = await api.CreateClient().SendAsync(pedido, Ct);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, respuesta.StatusCode);
+    }
+
     [Fact]
     public async Task Ready_es_503_Unhealthy_si_la_BD_no_responde_pero_live_sigue_en_200()
     {

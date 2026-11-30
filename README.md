@@ -11,7 +11,7 @@ Tu celular siente la vía. KillaUru la convierte en un mapa vivo para el siguien
 
 <br>
 
-[![Presentación en Canva](https://img.shields.io/badge/Presentación-Ver%20en%20Canva-00C4CC?style=for-the-badge&logo=canva&logoColor=white)](https://canva.link/c7z789asvq54bws)
+[![Presentación en Canva](https://img.shields.io/badge/Presentación-Ver%20en%20Canva-00C4CC?style=for-the-badge&logo=canva&logoColor=white)](https://canva.link/9vv1t7kf2f1lsas)
 [![Backlog en Jira](https://img.shields.io/badge/Backlog-Ver%20en%20Jira-0052CC?style=for-the-badge&logo=jira&logoColor=white)](https://crisso.atlassian.net/jira/software/projects/KU/list?jql=project%20%3D%20KU%20ORDER%20BY%20cf%5B10019%5D%20ASC)
 
 ![Android](https://img.shields.io/badge/Android-Kotlin%20·%20Compose-3DDC84?style=flat-square&logo=android&logoColor=white)

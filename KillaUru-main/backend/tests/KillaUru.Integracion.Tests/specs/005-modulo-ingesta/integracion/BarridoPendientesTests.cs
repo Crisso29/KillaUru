@@ -9,7 +9,10 @@ namespace KillaUru.Integracion.Tests.Ingesta;
 /// que quedaron Recibido (avisos perdidos, reinicio) de a páginas, en orden de `lote_id`, con el lote nulo al final.
 /// Los lotes de la prueba empiezan con `ffffffff-…`: en el orden de PostgreSQL quedan después de todos los demás de
 /// la base compartida, así la página es predecible. El más antiguo pendiente se prueba con la salud (T032).
+/// Va en la colección sin paralelismo: si otra prueba arranca la API a la vez, su barredor procesa los lotes
+/// sembrados aquí y alguno desaparece de la lista (falló así en CI, 2026-11-30).
 /// </summary>
+[Collection("Anomalias")]
 public sealed class BarridoPendientesTests(BaseDatosPrueba bd) : IAsyncDisposable
 {
     private static readonly Guid Antes = Guid.Parse("ffffffff-ffff-ffff-ffff-fffffffff000");

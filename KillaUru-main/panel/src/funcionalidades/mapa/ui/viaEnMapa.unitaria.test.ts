@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { descargarVia } from './viaEnMapa'
+import type maplibregl from 'maplibre-gl'
+import { descargarVia, prepararVia } from './viaEnMapa'
+import type { DatosVia } from './capasVia'
 
 // FR-021 · La vía se arma con el corredor del CDN: el manifiesto está junto al archivo del mapa y dice dónde está
 // el corredor de la versión publicada; así un mapa nuevo trae su propia vía sin cambiar el panel (2026-11-30).
@@ -54,5 +56,56 @@ describe('Descarga de la Vía Los Libertadores', () => {
 
     // Assert
     expect(datos).toBeNull()
+  })
+})
+
+// FR-021 · En producción el estilo carga antes que el corredor, y MapLibre responde isStyleLoaded() = false mientras
+// baja teselas: la vía no se dibujaba nunca. Basta que el estilo haya cargado una vez (2026-11-30).
+
+const linea = { type: 'Feature' as const, properties: {}, geometry: { type: 'LineString' as const, coordinates: [] } }
+const datosVia: DatosVia = { via: linea, tramo: linea, km: { type: 'FeatureCollection', features: [] } }
+
+function mapaCargandoTeselas() {
+  const oyentes: Array<() => void> = []
+  const fuentes = new Set<string>()
+  const mapa = {
+    on: (_evento: string, oyente: () => void) => { oyentes.push(oyente) },
+    isStyleLoaded: () => false,
+    getStyle: () => ({ glyphs: 'https://panel/fuentes/{fontstack}/{range}.pbf' }),
+    getSource: (id: string) => (fuentes.has(id) ? {} : undefined),
+    addSource: (id: string) => { fuentes.add(id) },
+    getLayer: () => undefined,
+    addLayer: () => undefined,
+  }
+  return { comoMapa: mapa as unknown as maplibregl.Map, fuentes, cargarEstilo: () => oyentes.forEach((oyente) => oyente()) }
+}
+
+describe('Dibujo de la vía al llegar el corredor', () => {
+  it('si el estilo ya cargó, la dibuja aunque aún bajen teselas', async () => {
+    // Arrange
+    const { comoMapa, fuentes, cargarEstilo } = mapaCargandoTeselas()
+    let entregar: (datos: DatosVia) => void = () => undefined
+    prepararVia(comoMapa, () => new Promise((resolver) => { entregar = resolver }))
+    cargarEstilo()
+
+    // Act
+    entregar(datosVia)
+    await Promise.resolve()
+
+    // Assert
+    expect(fuentes.size).toBe(3)
+  })
+
+  it('si el corredor llega antes que el estilo, la dibuja al cargar el estilo', async () => {
+    // Arrange
+    const { comoMapa, fuentes, cargarEstilo } = mapaCargandoTeselas()
+    prepararVia(comoMapa, async () => datosVia)
+    await Promise.resolve()
+
+    // Act
+    cargarEstilo()
+
+    // Assert
+    expect(fuentes.size).toBe(3)
   })
 })

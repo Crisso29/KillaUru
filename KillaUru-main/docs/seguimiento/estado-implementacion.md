@@ -148,7 +148,9 @@ La deuda técnica ya demostrada (procesamiento, pools, *healthcheck*, prueba int
   `manifiesto.json` junto al mapa) y dibuja la vía en amarillo con borde, el tramo demo (km 268–335) resaltado y
   marcas de km cada 10 (las de 50 se ven de lejos; las demás al acercarse). Va debajo de las anomalías; si el CDN
   falla, el mapa sigue sin la vía (`via.ts`, `capasVia.ts`, `viaEnMapa.ts`). Comprobado con el código real
-  empaquetado en la página de prueba y el corredor v1; falta verlo publicado en `panel.killauru.app`.
+  empaquetado en la página de prueba y el corredor v1. Publicado, no se veía: la vía se dibujaba solo si
+  `isStyleLoaded()` era verdadero, y MapLibre responde falso mientras bajan teselas. Ahora basta que el estilo haya
+  cargado una vez (prueba en `viaEnMapa.unitaria.test.ts`, repetida en la página de prueba con teselas cargando).
 - **Panel:** E2E simulados completos; `e2e:pruebas` requiere `PANEL_URL` y el entorno desplegado; T087 (.size-limit, Lighthouse) pendiente.
 - **Android:** aún no existen `src/androidTest/` ni `src/test/resources/`; quedan pruebas
   instrumentadas, de campo, sesión y sincronización. No se ejecutó Gradle en este cambio.

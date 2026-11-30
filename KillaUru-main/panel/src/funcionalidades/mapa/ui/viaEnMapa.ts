@@ -27,13 +27,14 @@ export async function descargarVia(urlPmtiles: string, pedir: Pedir = fetch): Pr
   }
 }
 
-/** Dibuja la vía al llegar los datos y en cada carga de estilo (cambiar de estilo borra las capas). */
-export function prepararVia(mapa: maplibregl.Map) {
+/**
+ * Dibuja la vía al llegar los datos y en cada carga de estilo (cambiar de estilo borra las capas). No se usa
+ * isStyleLoaded(): responde false mientras bajan teselas, y la vía no llegaba a dibujarse nunca.
+ */
+export function prepararVia(mapa: maplibregl.Map, descargar = () => descargarVia(entorno.urlPmtiles)) {
   let datos: DatosVia | null = null
-  const pintar = () => { if (datos) agregarVia(mapa, datos) }
-  mapa.on('style.load', pintar)
-  void descargarVia(entorno.urlPmtiles).then((descargados) => {
-    datos = descargados
-    if (mapa.isStyleLoaded()) pintar()
-  })
+  let estiloCargado = false
+  const pintar = () => { if (datos && estiloCargado) agregarVia(mapa, datos) }
+  mapa.on('style.load', () => { estiloCargado = true; pintar() })
+  void descargar().then((descargados) => { datos = descargados; pintar() })
 }

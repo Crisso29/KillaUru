@@ -85,7 +85,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 - [iconoGrupo.unitaria.test.ts](../../panel/src/funcionalidades/mapa/ui/iconoGrupo.unitaria.test.ts): más anomalías, círculo más grande; número con contraste AA (T110)
 - [eventosGrupos.unitaria.test.ts](../../panel/src/funcionalidades/mapa/ui/eventosGrupos.unitaria.test.ts): ícono a pedido, tocar para abrir, repintar con el tema (T110)
 - [capasVia.unitaria.test.ts](../../panel/src/funcionalidades/mapa/ui/capasVia.unitaria.test.ts): la Vía Los Libertadores va debajo de las anomalías, sin duplicarse; sin letras no hay etiquetas de km (2026-11-30)
-- [viaEnMapa.unitaria.test.ts](../../panel/src/funcionalidades/mapa/ui/viaEnMapa.unitaria.test.ts): el corredor se busca en el manifiesto junto al mapa; si el CDN falla, el mapa sigue sin la vía (2026-11-30)
+- [viaEnMapa.unitaria.test.ts](../../panel/src/funcionalidades/mapa/ui/viaEnMapa.unitaria.test.ts): el corredor se busca en el manifiesto junto al mapa; si el CDN falla, el mapa sigue sin la vía (2026-11-30); se dibuja aunque aún bajen teselas
 - [anomaliasSimuladas.unitaria.test.ts](../../panel/pruebas/msw/simulador/anomaliasSimuladas.unitaria.test.ts): simulador con la tabla RN-07 del backend (TablaModeracion.cs) y filtros del contrato 006
 - [problema.unitaria.test.ts](../../panel/src/api/problema.unitaria.test.ts)
 - [rutaBusqueda.unitaria.test.ts](../../panel/src/app/marco/rutaBusqueda.unitaria.test.ts): a qué pantalla lleva cada búsqueda rápida

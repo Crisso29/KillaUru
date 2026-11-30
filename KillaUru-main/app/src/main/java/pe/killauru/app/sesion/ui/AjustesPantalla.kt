@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import pe.killauru.app.R
+import pe.killauru.app.actualizador.ui.TextosDescarga
 import pe.killauru.app.comun.ui.FilaAjuste
 import pe.killauru.app.comun.ui.IconosKillaUru
 import pe.killauru.app.comun.ui.TituloSeccion
@@ -77,7 +78,7 @@ private fun Deteccion(estado: EstadoAjustes, viewModel: AjustesViewModel) {
 @Composable
 private fun MapaSinConexion(estado: EstadoAjustes, viewModel: AjustesViewModel) {
     TituloSeccion("Mapa sin conexión")
-    FilaAjuste("Corredor PE-28A", detalle = estado.mapaVersion?.let { "Versión $it" } ?: "Aún no descargado")
+    FilaAjuste("Corredor PE-28A", detalle = textoMapa(estado))
     FilaAjuste("Usar datos móviles", detalle = "Para descargar sin Wi-Fi",
         alPulsar = { viewModel.cambiarUsarDatosMoviles(!estado.usarDatosMoviles) }) {
         Switch(checked = estado.usarDatosMoviles, onCheckedChange = viewModel::cambiarUsarDatosMoviles)
@@ -104,6 +105,12 @@ private fun CuentaYPrivacidad(estado: EstadoAjustes, cuenta: AccionesCuenta, onV
 
 /** A dónde llevan las filas de cuenta: perfil con sesión; crear o iniciar sesión sin ella. */
 private class AccionesCuenta(val verPerfil: () -> Unit, val crear: () -> Unit, val iniciarSesion: () -> Unit)
+
+/** «Descargado · versión 1 · 2,4 MB» si el mapa está en el celular (FR-044). */
+internal fun textoMapa(estado: EstadoAjustes): String {
+    val version = estado.mapaVersion ?: return "Aún no descargado"
+    return listOf("Descargado", "versión $version", TextosDescarga.peso(estado.mapaBytes)).filter { it.isNotEmpty() }.joinToString(" · ")
+}
 
 /** «Aceptaste la v1.2 el 14 oct 2026» (FR-007), en hora de Lima. */
 internal fun textoAceptacion(estado: EstadoAjustes): String {

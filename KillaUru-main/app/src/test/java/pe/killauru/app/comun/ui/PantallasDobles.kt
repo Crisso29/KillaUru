@@ -18,12 +18,14 @@ internal object PantallasDobles : PantallasApp {
     }
     @Composable override fun Mapa(alVerDetalle: (String) -> Unit) = Boton("pantalla mapa") { alVerDetalle("a-1") }
     @Composable override fun Historial(alCrearCuenta: () -> Unit) = Boton("pantalla historial", alCrearCuenta)
-    @Composable override fun Ajustes(alVerPerfil: () -> Unit, alCrearCuenta: () -> Unit, alIniciarSesion: () -> Unit) =
-        Column {
-            Text("pantalla ajustes")
-            Boton("ajustes perfil", alVerPerfil)
-            Boton("ajustes iniciar sesion", alIniciarSesion)
-        }
+    @Composable override fun Ajustes(alVerPerfil: () -> Unit, alCrearCuenta: () -> Unit, alIniciarSesion: () -> Unit,
+        alVerTerminos: () -> Unit) = Column {
+        Text("pantalla ajustes")
+        Boton("ajustes perfil", alVerPerfil)
+        Boton("ajustes iniciar sesion", alIniciarSesion)
+        Boton("ajustes terminos", alVerTerminos)
+    }
+    @Composable override fun TerminosAceptados(alVolver: () -> Unit) = Boton("terminos volver", alVolver)
     @Composable override fun Detalle(anomaliaId: String, alVolver: () -> Unit) = Boton("detalle $anomaliaId", alVolver)
     @Composable override fun Login(alEntrado: () -> Unit, alOlvide: () -> Unit, alVolver: () -> Unit) = Column {
         Boton("login entrar", alEntrado)

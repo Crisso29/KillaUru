@@ -15,6 +15,7 @@ import org.json.JSONObject
 import pe.killauru.app.comun.datos.almacen.CifradorKeystore
 import pe.killauru.app.comun.datos.almacen.SerializadorCifrado
 import pe.killauru.app.sesion.dominio.RepositorioPreferencias
+import pe.killauru.app.sesion.dominio.TextosLegales
 import pe.killauru.app.sesion.dominio.casos.AceptarVersionesUseCase
 import pe.killauru.app.sesion.dominio.casos.RevisarVersionesLegalesUseCase
 
@@ -32,12 +33,17 @@ internal object PreferenciasSesionModulo {
     @Provides
     fun aceptar(prefs: RepositorioPreferencias, ahora: () -> Long) = AceptarVersionesUseCase(prefs, ahora)
 
+    /** FR-001, FR-007: los textos legales del APK, para el primer uso y para releerlos desde Ajustes. */
     @Provides
-    fun revisar(@ApplicationContext ctx: Context, prefs: RepositorioPreferencias): RevisarVersionesLegalesUseCase {
+    fun textosLegales(@ApplicationContext ctx: Context): TextosLegales {
         val legal = ctx.assets.open("legal/textos.json").bufferedReader().use { JSONObject(it.readText()) }
         val terminos = legal.getJSONObject("terminos")
         val politica = legal.getJSONObject("politica")
-        return RevisarVersionesLegalesUseCase(prefs, terminos.getString("version"),
-            politica.getString("version"), terminos.getString("texto"), politica.getString("texto"))
+        return TextosLegales(terminos.getString("version"), politica.getString("version"),
+            terminos.getString("texto"), politica.getString("texto"))
     }
+
+    @Provides
+    fun revisar(prefs: RepositorioPreferencias, textos: TextosLegales) = RevisarVersionesLegalesUseCase(prefs,
+        textos.terminosVersion, textos.politicaVersion, textos.terminosTexto, textos.politicaTexto)
 }

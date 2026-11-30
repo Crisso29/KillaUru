@@ -32,6 +32,11 @@ internal object DeteccionModulo {
 
     @Provides fun descomposicion() = DescomposicionEjes()
 
+    /** FR-070 (2026-11-30): la detección usa el modelo del APK; Ajustes muestra esa misma versión. */
+    @Provides fun modeloEnUso(@ApplicationContext ctx: Context) = ModeloEnUso {
+        ctx.assets.open("modelo/manifiesto.json").bufferedReader().use { JSONObject(it.readText()) }.getString("modeloVersion")
+    }
+
     @Provides fun procesar(@ApplicationContext ctx: Context, p: ParametrosApp,
         guardar: GuardarEventoUseCase): ProcesarVentanaUseCase {
         val json = ctx.assets.open("modelo/manifiesto.json").bufferedReader().use { JSONObject(it.readText()) }

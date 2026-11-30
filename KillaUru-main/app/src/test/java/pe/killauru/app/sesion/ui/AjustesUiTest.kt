@@ -16,6 +16,7 @@ import org.robolectric.annotation.Config
 import pe.killauru.app.R
 import pe.killauru.app.sesion.dominio.CategoriaVehiculo
 import pe.killauru.app.sesion.dominio.Rol
+import pe.killauru.app.soporte.MapaInstaladoMemoria
 import pe.killauru.app.soporte.PreferenciasMemoria
 import pe.killauru.app.soporte.SesionMemoria
 import pe.killauru.app.soporte.SesionesDePrueba
@@ -35,8 +36,6 @@ class AjustesUiTest {
 
     private val prefs = PreferenciasMemoria().apply {
         categoria = CategoriaVehiculo.LIVIANO
-        modeloVersion = "1.2.0"
-        mapaVersion = "2026.11.20"
         terminosVersion = "1.2"
         terminosAceptadoUtc = Instant.parse("2026-10-14T15:00:00Z").toEpochMilli()
     }
@@ -45,8 +44,8 @@ class AjustesUiTest {
 
     // El ViewModel se crea una sola vez, fuera de la composición: dentro, cada recomposición haría uno nuevo y
     // perdería el estado (lint ViewModelConstructorInComposable).
-    private fun mostrar(sesion: SesionMemoria = SesionMemoria()) {
-        val viewModel = AjustesViewModel(prefs, sesion)
+    private fun mostrar(sesion: SesionMemoria = SesionMemoria(), mapa: MapaInstaladoMemoria = MapaInstaladoMemoria.version1()) {
+        val viewModel = AjustesViewModel(prefs, sesion, mapa) { "0.0.1-ci" }
         val navegador = object : UriHandler {
             override fun openUri(uri: String) { abiertos += uri }
         }
@@ -85,9 +84,42 @@ class AjustesUiTest {
 
         // Assert
         compose.onNodeWithText("Liviano").performScrollTo()
-        compose.onNodeWithText("v1.2.0").performScrollTo()
-        compose.onNodeWithText("Versión 2026.11.20").performScrollTo()
+        compose.onNodeWithText("v0.0.1-ci").performScrollTo()
+        compose.onNodeWithText("Descargado · versión 1 · 2,4 MB").performScrollTo()
         compose.onNodeWithText("Aceptaste la v1.2 el 14 oct 2026").performScrollTo()
+    }
+
+    @Test
+    fun `el corredor se ve descargado aunque se haya borrado la nota de la version`() {
+        // Arrange — la nota «mapa.version» se borra al limpiar la sesión; los archivos del mapa siguen (2026-11-30)
+        prefs.mapaVersion = null
+
+        // Act
+        mostrar(mapa = MapaInstaladoMemoria.version1())
+
+        // Assert
+        compose.onNodeWithText("Descargado · versión 1 · 2,4 MB").performScrollTo()
+    }
+
+    @Test
+    fun `sin mapa en el celular el corredor dice que aun no se descargo`() {
+        // Arrange y Act
+        mostrar(mapa = MapaInstaladoMemoria())
+
+        // Assert
+        compose.onNodeWithText("Aún no descargado").performScrollTo()
+    }
+
+    @Test
+    fun `el modelo muestra la version que usa la deteccion aunque nunca se haya actualizado`() {
+        // Arrange — sin modelo descargado, la detección usa el que viene en la app
+        prefs.modeloVersion = null
+
+        // Act
+        mostrar()
+
+        // Assert
+        compose.onNodeWithText("v0.0.1-ci").performScrollTo()
     }
 
     @Test

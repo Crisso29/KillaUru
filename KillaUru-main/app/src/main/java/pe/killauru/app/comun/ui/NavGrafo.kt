@@ -64,8 +64,10 @@ private fun NavGraphBuilder.destinosPestanas(pantallas: PantallasApp, nav: NavHo
             alVerPerfil = { nav.navigate(Rutas.Perfil.ruta) },
             alCrearCuenta = { nav.navigate(Rutas.Registro.ruta) },
             alIniciarSesion = { nav.navigate(Rutas.Login.ruta) },
+            alVerTerminos = { nav.navigate(Rutas.TerminosAceptados.ruta) },
         )
     }
+    composable(Rutas.TerminosAceptados.ruta) { pantallas.TerminosAceptados(alVolver = { nav.popBackStack() }) }
     composable(Rutas.Detalle.ruta, arguments = listOf(navArgument(Rutas.ARG_ANOMALIA) { type = NavType.StringType })) { e ->
         pantallas.Detalle(e.arguments?.getString(Rutas.ARG_ANOMALIA).orEmpty(), alVolver = { nav.popBackStack() })
     }

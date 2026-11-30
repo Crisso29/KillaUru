@@ -25,6 +25,7 @@ import pe.killauru.app.sesion.dominio.casos.RecuperarContrasenaUseCase
 import pe.killauru.app.sesion.dominio.casos.RegistrarCuentaUseCase
 import pe.killauru.app.soporte.ApiCuentaDoble
 import pe.killauru.app.soporte.EventosMemoria
+import pe.killauru.app.soporte.MapaInstaladoMemoria
 import pe.killauru.app.soporte.PreferenciasMemoria
 import pe.killauru.app.soporte.SesionMemoria
 import pe.killauru.app.soporte.RecorridosMemoria
@@ -130,7 +131,7 @@ class CuentaViewModelsTest {
     @Test fun `ajustes sabe si hay cuenta para ofrecer perfil o crear cuenta`() {
         // Arrange
         val sesiones = SesionMemoria()
-        val vm = AjustesViewModel(PreferenciasMemoria(), sesiones)
+        val vm = AjustesViewModel(PreferenciasMemoria(), sesiones, MapaInstaladoMemoria()) { "0.0.1-ci" }
         assertFalse(vm.estado.value.conCuenta)
         // Act — el conductor inicia sesión y vuelve a Ajustes
         sesiones.actual = SesionesDePrueba.de(Rol.ConductorRegistrado)

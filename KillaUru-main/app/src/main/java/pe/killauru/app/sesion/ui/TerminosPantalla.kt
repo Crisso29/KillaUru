@@ -47,9 +47,9 @@ internal fun TerminosPantalla(
         paso = Paso(1, PASOS_PRIMER_USO),
         pie = { BotonPrincipal("Acepto y continúo", onAceptar, habilitado = terminos && privacidad) },
     ) {
-        Bloque("info", "Términos de uso", terminosTexto)
+        BloqueLegal("info", "Términos de uso", terminosTexto)
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Bloque("shield", "Aviso de privacidad", politicaTexto)
+        BloqueLegal("shield", "Aviso de privacidad", politicaTexto)
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Casilla(terminos, { terminos = it }, "Acepto los términos de uso")
         Casilla(privacidad, { privacidad = it }, "Acepto el aviso de privacidad")
@@ -65,9 +65,9 @@ private fun NotaVersion(version: String) = Text(
     color = MaterialTheme.colorScheme.onSurfaceVariant,
 )
 
-/** Bloque del prototipo (`.blk`): título con ícono y una viñeta por línea del texto legal. */
+/** Bloque del prototipo (`.blk`): título con ícono y una viñeta por línea del texto legal (también en Ajustes). */
 @Composable
-private fun Bloque(icono: String, titulo: String, texto: String) {
+internal fun BloqueLegal(icono: String, titulo: String, texto: String) {
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(IconosKillaUru.de(icono), contentDescription = null, modifier = Modifier.size(20.dp))

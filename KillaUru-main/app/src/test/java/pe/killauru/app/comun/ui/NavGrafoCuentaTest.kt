@@ -99,6 +99,17 @@ class NavGrafoCuentaTest : PruebaNavegacion() {
         seVe("pantalla mapa")
     }
 
+    /** FR-007 (2026-11-30): la fila tenía el «>» pero no llevaba a ningún lado. */
+    @Test fun `terminos y privacidad desde ajustes se abre y vuelve a ajustes`() {
+        // Arrange
+        abrirApp()
+        pulsar("terminar primer uso")
+        pulsar("Ajustes")
+        // Act + Assert
+        pulsar("ajustes terminos"); seVe("terminos volver")
+        pulsar("terminos volver"); seVe("pantalla ajustes")
+    }
+
     @Test fun `mis viajes sin cuenta lleva a crear cuenta`() {
         // Arrange
         abrirApp()

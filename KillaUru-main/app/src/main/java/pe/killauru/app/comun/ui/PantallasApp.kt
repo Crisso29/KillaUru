@@ -12,7 +12,8 @@ internal interface PantallasApp {
     @Composable fun PrimerUso(alCompletar: (TrasPrimerUso) -> Unit)
     @Composable fun Mapa(alVerDetalle: (String) -> Unit)
     @Composable fun Historial(alCrearCuenta: () -> Unit)
-    @Composable fun Ajustes(alVerPerfil: () -> Unit, alCrearCuenta: () -> Unit, alIniciarSesion: () -> Unit)
+    @Composable fun Ajustes(alVerPerfil: () -> Unit, alCrearCuenta: () -> Unit, alIniciarSesion: () -> Unit, alVerTerminos: () -> Unit)
+    @Composable fun TerminosAceptados(alVolver: () -> Unit)
     @Composable fun Detalle(anomaliaId: String, alVolver: () -> Unit)
 
     @Composable fun Login(alEntrado: () -> Unit, alOlvide: () -> Unit, alVolver: () -> Unit)

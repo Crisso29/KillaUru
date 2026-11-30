@@ -61,8 +61,9 @@ correos invitados, junto a su huella; Play Store queda para cuando la app esté 
 |---|---|---|
 | 1.0.0 (versionCode 1) | `KillaUru-demo-1.0.0.apk` (84 MB) | `c6f58d37611ed2c7491b6e1e26e3e89da25fc9b9ab04cd5f2c8ce8c76adacedb` |
 | 1.0.1 (versionCode 2) · GPS de Google en alta precisión y «Estado del servicio» con UptimeRobot | `KillaUru-demo-1.0.1.apk` (85 MB) | `2cf60f5052819c4039fdb12b3a3f57f3b4bace5ebcda3c236d576dbcbd2dfec9` |
+| 1.0.2 (versionCode 3) · Ajustes muestra el mapa y el modelo en uso; «Términos y privacidad» se abre | `KillaUru-demo-1.0.2.apk` (85 MB) | `c9c29efeaf6c53ac89bf30e31ecda2a8f0c2f5764d70947445d28cb5c5d5aedb` |
 
-- Comprobar antes de instalar (PowerShell): `(Get-FileHash .\KillaUru-demo-1.0.1.apk -Algorithm SHA256).Hash`; debe
+- Comprobar antes de instalar (PowerShell): `(Get-FileHash .\KillaUru-demo-1.0.2.apk -Algorithm SHA256).Hash`; debe
   coincidir con la tabla (sin importar mayúsculas).
 - Firma: llave de depuración de la PC del autor (certificado SHA-256
   `3b18043cbd1ed8b5df8ef14ca84edae17a3846173d697dda0ec04c43391b8d9e`). Una versión nueva firmada desde otra PC no

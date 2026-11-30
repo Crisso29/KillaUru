@@ -14,6 +14,8 @@ internal sealed class Rutas(val ruta: String) {
     }
     data object Historial : Rutas("historial")
     data object Ajustes : Rutas("ajustes")
+    /** FR-007: releer los términos y el aviso de privacidad aceptados, encima de Ajustes. */
+    data object TerminosAceptados : Rutas("terminos_aceptados")
 
     // Cuenta (FR-060…FR-069): pantallas encima de las pestañas, sin barra inferior.
     data object Login : Rutas("login")

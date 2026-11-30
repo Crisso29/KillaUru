@@ -175,6 +175,13 @@ La deuda técnica ya demostrada (procesamiento, pools, *healthcheck*, prueba int
   creó. Ahora apuntan a la página pública gratuita de UptimeRobot `https://stats.uptimerobot.com/SjyKJgGiTh` (RS-03),
   con los monitores de la API, el panel y la CDN (prueba en `AjustesUiTest`). En el panel la dirección viene de la
   variable de GitHub `VITE_URL_ESTADO`, que hay que cambiar y volver a publicar.
+  **Ajustes incoherente (2026-11-30):** con el mapa a la vista, «Corredor PE-28A» decía «Aún no descargado»: leía
+  una nota (`mapa.version`) que se borra al limpiar la sesión, mientras los archivos del mapa quedan. «Modelo de
+  detección» decía «—» porque solo se anotaba al descargar un modelo, nunca el del APK. «Términos y privacidad» tenía
+  «>» pero no llevaba a ningún lado. Ahora Ajustes lee el mapa instalado («Descargado · versión 1 · 2,5 MB») y el
+  modelo que usa la detección (`ModeloEnUso`), y la fila abre los textos aceptados con su fecha
+  (`TerminosAceptadosRuta`). Pruebas: `AjustesUiTest`, `TerminosAceptadosUiTest`, `NavGrafoCuentaTest`; 511 pruebas y
+  detekt en verde; comprobado en el Galaxy A35 (APK 1.0.2).
 - **Panel:** E2E simulados completos; `e2e:pruebas` requiere `PANEL_URL` y el entorno desplegado; T087 (.size-limit, Lighthouse) pendiente.
 - **Android:** aún no existen `src/androidTest/` ni `src/test/resources/`; quedan pruebas
   instrumentadas, de campo, sesión y sincronización. No se ejecutó Gradle en este cambio.

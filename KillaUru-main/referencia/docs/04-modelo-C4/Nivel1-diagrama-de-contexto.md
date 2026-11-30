@@ -1,6 +1,6 @@
 # Nivel 1 · Diagrama de Contexto del Sistema
 
-> **Proyecto:** KillaUru · **Modelo:** C4 · Nivel 1 de 4 · **Versión:** 3.1 · **Revisión:** 2026-10-21 · **Estado:** Vigente (alineado con `01-actores.md` y ADR-001…ADR-015)
+> **Proyecto:** KillaUru · **Modelo:** C4 · Nivel 1 de 4 · **Versión:** 3.2 · **Revisión:** 2026-11-30 · **Estado:** Vigente (alineado con `01-actores.md` y ADR-001…ADR-015)
 > **Herramienta:** Mermaid en este documento
 
 ## 1. Objetivo
@@ -71,7 +71,7 @@ flowchart TB
 | **UptimeRobot** | Consulta `GET /health/ready` y publica una página de estado pública gratuita | Solo el código de respuesta | Monitoreo independiente del servidor (RNF-20) |
 | **Proveedor de correo transaccional** | Envía los correos de verificación y de recuperación de contraseña | Correo del destinatario y el enlace | Integrado **solo** desde Identidad y Accesos (regla 11) |
 | **Grafana Cloud** | Recibe métricas, trazas y logs (de la API y del agente Grafana Alloy de la VM); alerta por degradación, disco y tareas atrasadas | Telemetría sin datos personales de alta cardinalidad (RNF-32) | Observabilidad gratuita sin servidor propio (ADR-010) |
-| **GitHub Actions y GitHub Container Registry (GHCR)** | CI en cada PR; al unir a `main`, construye la imagen arm64, la publica en GHCR con etiqueta = commit y despliega a la VM | Código fuente; secretos de despliegue como secretos de GitHub (RNF-34) | Servicio de terceros; la VM no abre puertos (RNF-17, RNF-18) |
+| **GitHub Actions y GitHub Container Registry (GHCR)** | CI en cada PR; al unir a `main`, construye la imagen amd64 + arm64, la publica en GHCR con etiqueta = commit y despliega a la VM | Código fuente; secretos de despliegue como secretos de GitHub (RNF-34) | Servicio de terceros; la VM no abre puertos (RNF-17, RNF-18) |
 
 > Todos reciben datos fuera del Perú: están declarados como flujo transfronterizo en la política de privacidad (R-06).
 

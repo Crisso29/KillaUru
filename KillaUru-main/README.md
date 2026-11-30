@@ -5,6 +5,12 @@ explica dónde encontrar cada tema. Para revisar las pruebas, empieza por
 [el índice de pruebas](docs/guias/pruebas.md); para conocer pendientes, abre
 [el estado de implementación](docs/seguimiento/estado-implementacion.md).
 
+## Demo desplegada (sprint 3)
+
+Panel en `https://panel.killauru.app`, API en `https://api.killauru.app` (AWS EC2 detrás de Cloudflare Tunnel)
+y mapa en `https://cdn.killauru.app`. Cómo se desplegó y cómo reproducirlo:
+[guía de despliegue](backend/deploy/runbooks/desplegar.md) y [secretos](backend/deploy/runbooks/secretos.md).
+
 ## Dónde está cada responsabilidad
 
 | Ubicación | Responsabilidad y fuente vigente |

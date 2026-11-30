@@ -23,6 +23,22 @@ Tu celular siente la vía. KillaUru la convierte en un mapa vivo para el siguien
 
 </div>
 
+---
+
+## 🌐 Demo en línea · Sprint 3
+
+| Pieza | Dirección | Dónde corre |
+|---|---|---|
+| 🖥️ Panel de administración | [panel.killauru.app](https://panel.killauru.app) | Cloudflare Pages |
+| ⚙️ API | [api.killauru.app/health/ready](https://api.killauru.app/health/ready) | AWS EC2 (Ohio) con Docker Compose, detrás de Cloudflare Tunnel |
+| 🗺️ Mapa base y corredor | [cdn.killauru.app/mapa/manifiesto.json](https://cdn.killauru.app/mapa/manifiesto.json) | Cloudflare R2 |
+| 📱 App Android | APK de la variante demo, con su hash SHA-256 para comprobar que no fue alterado | Google Drive con acceso solo para correos invitados; Play Store después |
+
+Cada cambio en `main` pasa por GitHub Actions: pruebas, imagen Docker en GHCR y despliegue automático a la VM.
+Es una **demostración**: la producción queda prevista en Oracle Cloud con `killauru.pe` (cambiar de dominio es
+configuración, no código). Diagrama y detalle: [C2 · despliegue de la demo](docs/04-modelo-C4/Nivel2-diagrama-de-contenedores.md#71-despliegue-de-la-demo-del-sprint-3-2026-11-30) ·
+[guía de despliegue](KillaUru-main/backend/deploy/runbooks/desplegar.md).
+
 **Implementación y pruebas:** [mapa del repositorio](KillaUru-main/README.md) · [índice de pruebas por spec](KillaUru-main/docs/guias/pruebas.md).
 
 ---
@@ -123,7 +139,7 @@ flowchart LR
     subgraph B["☁️ Borde · Cloudflare"]
         CF["DNS · TLS · Tunnel<br/>Pages · R2 (PMTiles)"]
     end
-    subgraph S["🗄️ Servidor · Oracle ARM Free Tier"]
+    subgraph S["🗄️ Servidor · AWS EC2 (demo) · Oracle ARM (producción)"]
         API["API KillaUru<br/>Monolito modular .NET 10<br/>6 módulos"]
         DB[("PostgreSQL<br/>+ PostGIS")]
     end

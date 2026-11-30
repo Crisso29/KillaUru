@@ -84,6 +84,8 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 - [capas.unitaria.test.ts](../../panel/src/funcionalidades/mapa/ui/capas.unitaria.test.ts): sueltas y grupos no se dibujan dos veces; al volar ya no hay grupo (T110)
 - [iconoGrupo.unitaria.test.ts](../../panel/src/funcionalidades/mapa/ui/iconoGrupo.unitaria.test.ts): más anomalías, círculo más grande; número con contraste AA (T110)
 - [eventosGrupos.unitaria.test.ts](../../panel/src/funcionalidades/mapa/ui/eventosGrupos.unitaria.test.ts): ícono a pedido, tocar para abrir, repintar con el tema (T110)
+- [capasVia.unitaria.test.ts](../../panel/src/funcionalidades/mapa/ui/capasVia.unitaria.test.ts): la Vía Los Libertadores va debajo de las anomalías, sin duplicarse; sin letras no hay etiquetas de km (2026-11-30)
+- [viaEnMapa.unitaria.test.ts](../../panel/src/funcionalidades/mapa/ui/viaEnMapa.unitaria.test.ts): el corredor se busca en el manifiesto junto al mapa; si el CDN falla, el mapa sigue sin la vía (2026-11-30)
 - [anomaliasSimuladas.unitaria.test.ts](../../panel/pruebas/msw/simulador/anomaliasSimuladas.unitaria.test.ts): simulador con la tabla RN-07 del backend (TablaModeracion.cs) y filtros del contrato 006
 - [problema.unitaria.test.ts](../../panel/src/api/problema.unitaria.test.ts)
 - [rutaBusqueda.unitaria.test.ts](../../panel/src/app/marco/rutaBusqueda.unitaria.test.ts): a qué pantalla lleva cada búsqueda rápida
@@ -109,6 +111,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 - [bloqueo.unitaria.test.ts](../../panel/src/funcionalidades/login/modelo/bloqueo.unitaria.test.ts)
 - [busqueda.unitaria.test.ts](../../panel/src/funcionalidades/mapa/modelo/busqueda.unitaria.test.ts)
 - [filtros.unitaria.test.ts](../../panel/src/funcionalidades/mapa/modelo/filtros.unitaria.test.ts)
+- [via.unitaria.test.ts](../../panel/src/funcionalidades/mapa/modelo/via.unitaria.test.ts): trazo de la vía, tramo demo por km y marcas cada 10 km (las de 50 se ven de lejos) (2026-11-30)
 - [limites.unitaria.test.ts](../../panel/src/funcionalidades/mapa/modelo/limites.unitaria.test.ts): no se mueve ni aleja fuera del recorte del corredor, cuyos límites trae el archivo del mapa (2026-11-30)
 - [glifos.unitaria.test.ts](../../panel/src/funcionalidades/mapa/modelo/glifos.unitaria.test.ts): las letras del mapa se piden al panel, no a protomaps.github.io que la CSP bloquea (2026-11-29)
 - [peticion.unitaria.test.ts](../../panel/src/funcionalidades/mapa/modelo/peticion.unitaria.test.ts)

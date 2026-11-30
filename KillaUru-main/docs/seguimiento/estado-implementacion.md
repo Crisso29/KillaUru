@@ -144,6 +144,11 @@ La deuda técnica ya demostrada (procesamiento, pools, *healthcheck*, prueba int
   **Mapa limitado al corredor (2026-11-30):** fuera del recorte solo había fondo vacío. El panel lee los límites del
   propio archivo del mapa (Pisco–Ayacucho) y no deja mover ni alejar más allá (`limites.ts`); abre mostrando el
   corredor entero. Comprobado en la página de prueba: al pedir zoom 3 y arrastrar lejos, la vista se queda dentro.
+  **Vía Los Libertadores dibujada (2026-11-30):** el panel lee el corredor que publica el CDN (lo indica el
+  `manifiesto.json` junto al mapa) y dibuja la vía en amarillo con borde, el tramo demo (km 268–335) resaltado y
+  marcas de km cada 10 (las de 50 se ven de lejos; las demás al acercarse). Va debajo de las anomalías; si el CDN
+  falla, el mapa sigue sin la vía (`via.ts`, `capasVia.ts`, `viaEnMapa.ts`). Comprobado con el código real
+  empaquetado en la página de prueba y el corredor v1; falta verlo publicado en `panel.killauru.app`.
 - **Panel:** E2E simulados completos; `e2e:pruebas` requiere `PANEL_URL` y el entorno desplegado; T087 (.size-limit, Lighthouse) pendiente.
 - **Android:** aún no existen `src/androidTest/` ni `src/test/resources/`; quedan pruebas
   instrumentadas, de campo, sesión y sincronización. No se ejecutó Gradle en este cambio.

@@ -10,6 +10,7 @@ import { FUENTE_ANOMALIAS, CAPA_ANOMALIAS, FUENTE_CON_GRUPOS, capaAnomalias, cap
 import { escucharGrupos, repintarGrupos } from './eventosGrupos'
 import { conGlifosPropios } from '../modelo/glifos'
 import { limitesDelMapa } from '../modelo/limites'
+import { prepararVia } from './viaEnMapa'
 
 maplibregl.setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-csp-worker.js', import.meta.url).toString())
 
@@ -52,6 +53,7 @@ function crearMapa(contenedor: HTMLDivElement) {
     attributionControl: { customAttribution: ATRIBUCION } })
   mapa.setStyle(entorno.urlEstiloMapa, { transformStyle: (_, siguiente) => conGlifosPropios(siguiente, location.origin) })
   limitarAlCorredor(mapa)
+  prepararVia(mapa)
   return mapa
 }
 

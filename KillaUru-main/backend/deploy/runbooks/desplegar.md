@@ -84,6 +84,17 @@ correos invitados, junto a su huella; Play Store queda para cuando la app esté 
   el bucket (`RCLONE_CONFIG_R2_NO_CHECK_BUCKET`).
 - **Secretos y variables de GitHub:** en la demo se pusieron a nivel de repositorio (12 secretos y 9 variables,
   nombres en `secretos.md`), no en el entorno `produccion`.
+- **Correo (Resend), arreglado el 2026-11-30.** La demo arrancó con una `KU_CORREO_API_KEY` de relleno y sin
+  dominio en Resend: los correos de verificación no salían, sin error visible en la app. Se agregó `killauru.app`
+  en Resend (us-east-1, Return-Path `send`, sin seguimiento de clics ni aperturas, que romperían el enlace con
+  `#token`) con «Auto configure» de Cloudflare (CNAME `send`, CNAME `rsend`, TXT `resend._domainkey`), se creó una
+  clave «Sending access» solo para ese dominio, se puso en `.env` y se reinició solo la API:
+  `KU_VERSION=$(docker inspect -f '{{.Config.Image}}' $(docker compose ps -q api) | cut -d: -f2) docker compose up -d api`.
+  Los primeros correos de un dominio nuevo pueden caer en Spam.
+- **Entrar a la VM sin la IP de casa:** «Conexión de la instancia EC2» desde la consola entra desde
+  `3.16.146.0/29` (Ohio); hay que agregar esa regla SSH al grupo de seguridad y quitarla al terminar.
+- **Reenviar la verificación:** la app solo ofrece «Reenviar el correo» justo después de registrarse; después se
+  hace desde el panel (Usuarios → menú de la fila → «Reenviar verificación»).
 
 ## Reglas de migraciones (RNF-18)
 

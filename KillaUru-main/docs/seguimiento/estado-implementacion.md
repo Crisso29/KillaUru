@@ -155,6 +155,11 @@ La deuda técnica ya demostrada (procesamiento, pools, *healthcheck*, prueba int
   pero el contrato (`dashboard.openapi.yaml`) y el panel los esperan dentro de `indicadores` y como
   `eventosPeriodoAnterior`. El panel no los encontraba y solo mostraba «No se pudo cargar los indicadores». La
   respuesta ahora sigue el contrato (`ResumenDashboardDtoTests`); sin datos, el Resumen muestra «—» y sus avisos.
+  **Grafana sin datos de la API (2026-11-30):** en Grafana Cloud llegaban las métricas de la VM (Alloy), pero no
+  las trazas, métricas ni logs de la API. La API mandaba por gRPC a la dirección base, y Grafana Cloud solo recibe
+  OTLP por HTTP, con la ruta de cada señal. Ahora va por HTTP a `/v1/traces`, `/v1/metrics` y `/v1/logs`
+  (`DestinosOtlp`), con el mismo `.env`. Probado con la API real y un receptor local (`EnvioOtlpTests`); falta verlo
+  en Grafana Cloud tras desplegar.
 - **Panel:** E2E simulados completos; `e2e:pruebas` requiere `PANEL_URL` y el entorno desplegado; T087 (.size-limit, Lighthouse) pendiente.
 - **Android:** aún no existen `src/androidTest/` ni `src/test/resources/`; quedan pruebas
   instrumentadas, de campo, sesión y sincronización. No se ejecutó Gradle en este cambio.

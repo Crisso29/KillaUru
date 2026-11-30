@@ -8,6 +8,11 @@
 | Alloy | disco, CPU, memoria de la VM; logs de Docker; `killauru_tarea_ultima_ok{tarea="backup"}` | `deploy/alloy/config.alloy` |
 | UptimeRobot | `GET https://api.killauru.pe/health/ready` cada 5 min, página de estado pública | alerta por correo en ≤ 10 min |
 
+`KU_GRAFANA_OTLP_ENDPOINT` es la **base** que muestra Grafana Cloud (*OpenTelemetry → OTLP endpoint*), p. ej.
+`https://otlp-gateway-prod-us-east-2.grafana.net/otlp`, sin `/v1/...`: la API agrega `/v1/traces`, `/v1/metrics`
+y `/v1/logs` y envía por HTTP, el único protocolo que acepta Grafana Cloud (`DestinosOtlpTests`, `EnvioOtlpTests`).
+En Grafana: *Observability → Application* → servicio `killauru-api`; en *Explore*, logs con `service_name="killauru-api"`.
+
 ## Alertas que se configuran (T050)
 
 | Alerta | Condición | Nota |

@@ -2,6 +2,7 @@ using KillaUru.Api.Configuracion;
 using Serilog;
 using Serilog.Events;
 using Serilog.Formatting.Compact;
+using Serilog.Sinks.OpenTelemetry;
 
 namespace KillaUru.Api.Observabilidad;
 
@@ -29,10 +30,20 @@ internal static class LogsExtensions
                 .WriteTo.Console(new RenderedCompactJsonFormatter());
             if (telemetria.OtlpEndpoint is { } endpoint)
             {
-                configuracion.WriteTo.OpenTelemetry(opciones => opciones.Endpoint = endpoint.ToString());
+                var cabeceras = DestinosOtlp.Cabeceras(builder.Configuration[DestinosOtlp.VariableCabeceras]);
+                configuracion.WriteTo.OpenTelemetry(opciones => ConfigurarEnvio(opciones, endpoint, cabeceras));
             }
         });
         return builder;
+    }
+
+    /// <summary>Grafana Cloud solo recibe OTLP por HTTP, con la ruta completa de los logs (DestinosOtlp).</summary>
+    private static void ConfigurarEnvio(OpenTelemetrySinkOptions opciones, Uri endpoint, IReadOnlyDictionary<string, string> cabeceras)
+    {
+        opciones.Protocol = OtlpProtocol.HttpProtobuf;
+        opciones.LogsEndpoint = DestinosOtlp.Desde(endpoint).Logs.ToString();
+        opciones.Headers = cabeceras.ToDictionary(par => par.Key, par => par.Value);
+        opciones.ResourceAttributes = new Dictionary<string, object> { ["service.name"] = TelemetriaExtensions.NombreServicio };
     }
 
     internal static WebApplication UsarLogsDePeticiones(this WebApplication app)

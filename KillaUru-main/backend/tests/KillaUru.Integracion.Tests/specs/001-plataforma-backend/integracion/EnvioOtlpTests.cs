@@ -1,0 +1,67 @@
+using System.Collections.Concurrent;
+using System.Net;
+using System.Net.Sockets;
+using KillaUru.Integracion.Tests.Infraestructura;
+using Microsoft.AspNetCore.Hosting;
+
+namespace KillaUru.Integracion.Tests.Observabilidad;
+
+/// <summary>
+/// Spec 001 — RNF-21 (2026-11-30): la API real manda trazas, métricas y logs por HTTP, cada señal a su ruta y con
+/// el token de OTEL_EXPORTER_OTLP_HEADERS. Un receptor local hace de Grafana Cloud; al cerrar la API los
+/// exportadores vacían lo pendiente.
+/// </summary>
+public sealed class EnvioOtlpTests(BaseDatosPrueba bd)
+{
+    private static int PuertoLibre()
+    {
+        using var socket = new TcpListener(IPAddress.Loopback, 0);
+        socket.Start();
+        return ((IPEndPoint)socket.LocalEndpoint).Port;
+    }
+
+    /// <summary>Responde 200 a todo y anota «ruta · Authorization» de cada envío.</summary>
+    private static async Task Recibir(HttpListener receptor, ConcurrentBag<string> recibidos)
+    {
+        while (receptor.IsListening)
+        {
+            HttpListenerContext contexto;
+            try { contexto = await receptor.GetContextAsync(); }
+            catch (HttpListenerException) { return; }
+            catch (ObjectDisposedException) { return; }
+            recibidos.Add($"{contexto.Request.HttpMethod} {contexto.Request.Url!.AbsolutePath} · {contexto.Request.Headers["Authorization"]}");
+            contexto.Response.StatusCode = 200;
+            contexto.Response.Close();
+        }
+    }
+
+    [Fact]
+    public async Task Trazas_metricas_y_logs_llegan_por_HTTP_a_su_ruta_con_el_token()
+    {
+        // Arrange
+        var puerto = PuertoLibre();
+        using var receptor = new HttpListener();
+        receptor.Prefixes.Add($"http://localhost:{puerto}/");
+        receptor.Start();
+        var recibidos = new ConcurrentBag<string>();
+        var escucha = Recibir(receptor, recibidos);
+        var api = new FabricaApi(bd).WithWebHostBuilder(b => b
+            .UseSetting("Api:Telemetria:OtlpEndpoint", $"http://localhost:{puerto}/otlp")
+            .UseSetting("OTEL_EXPORTER_OTLP_HEADERS", "Authorization=Basic cHJ1ZWJhOnRva2Vu"));
+
+        // La traza llega marcada como muestreada: ParentBasedSampler respeta al padre, así no depende del 10 %
+        using var pedido = new HttpRequestMessage(HttpMethod.Get, new Uri("/api/v1/no-existe", UriKind.Relative));
+        pedido.Headers.Add("traceparent", "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01");
+
+        // Act
+        await api.CreateClient().SendAsync(pedido, TestContext.Current.CancellationToken);
+        await api.DisposeAsync();
+        receptor.Stop();
+        await escucha;
+
+        // Assert
+        Assert.Contains("POST /otlp/v1/traces · Basic cHJ1ZWJhOnRva2Vu", recibidos);
+        Assert.Contains("POST /otlp/v1/metrics · Basic cHJ1ZWJhOnRva2Vu", recibidos);
+        Assert.Contains("POST /otlp/v1/logs · Basic cHJ1ZWJhOnRva2Vu", recibidos);
+    }
+}

@@ -137,7 +137,10 @@ La deuda técnica ya demostrada (procesamiento, pools, *healthcheck*, prueba int
   **Mapa del panel vacío (2026-11-29):** el estilo del CDN pide las letras a `protomaps.github.io`, que la CSP del
   panel bloquea, y MapLibre descarta las teselas enteras si faltan letras. El panel ahora sirve las mismas letras que
   la app (`public/fuentes`, Noto Sans con su licencia OFL) y cambia `glyphs` al cargar el estilo (`glifos.ts`).
-  Comprobado en una página de prueba con el estilo y el mapa reales; falta verlo en `panel.killauru.app` tras publicar.
+  Publicado eso, el mapa seguía vacío: la CSP tenía `worker-src blob:`, pero el panel sirve el worker de MapLibre
+  como archivo propio (`setWorkerUrl`), así que el navegador no lo dejaba arrancar. La plantilla vuelve a
+  `worker-src 'self'`, como fijó research.md (prueba en `cabeceras.seguridad.test.ts`). Comprobado con una página que
+  aplica la misma CSP, el estilo y el mapa reales; falta verlo en `panel.killauru.app` tras publicar.
 - **Panel:** E2E simulados completos; `e2e:pruebas` requiere `PANEL_URL` y el entorno desplegado; T087 (.size-limit, Lighthouse) pendiente.
 - **Android:** aún no existen `src/androidTest/` ni `src/test/resources/`; quedan pruebas
   instrumentadas, de campo, sesión y sincronización. No se ejecutó Gradle en este cambio.

@@ -53,6 +53,19 @@ describe('Plantilla de cabeceras de seguridad', () => {
     expect(csp).toContain("frame-ancestors 'none'")
   })
 
+  // El mapa dibuja en un worker que el panel sirve como archivo propio (useMapaBase: setWorkerUrl). Con solo
+  // blob:, el navegador no lo deja arrancar y el mapa queda vacío (visto en la demo, 2026-11-29). research.md: 'self'.
+  it('CSP deja arrancar el worker del mapa servido por el panel', () => {
+    // Arrange
+    const csp = cabeceras.match(/Content-Security-Policy:\s*(.+)/)?.[1] ?? ''
+
+    // Act
+    const workers = csp.match(/worker-src ([^;]+)/)?.[1]?.trim().split(/\s+/) ?? []
+
+    // Assert
+    expect(workers).toEqual(["'self'"])
+  })
+
   it('API y CDN en connect-src', () => {
     expect(cabeceras).toContain('https://api.killauru.pe')
     expect(cabeceras).toContain('https://cdn.killauru.pe')

@@ -132,7 +132,12 @@ La deuda técnica ya demostrada (procesamiento, pools, *healthcheck*, prueba int
   que el CD no puede entrar antes); `https://api.killauru.app/health/ready` respondió 200 desde fuera. El panel se
   publicó en `panel.killauru.app` y sus 5 cabeceras pasan `verificar-cabeceras.mjs`; la verificación de Panel Deploy
   había fallado por revisar antes de que Cloudflare sirviera la versión nueva, y ahora reintenta hasta 1 min
-  (`esperar-cabeceras.seguridad.test.ts`). Falta probar el CD automático, subir el mapa y crear el primer administrador.
+  (`esperar-cabeceras.seguridad.test.ts`). Después, el CD automático pasó, se creó el primer administrador y se subió
+  el mapa v1 (`app-datos-r2`, compilación Protomaps `20261128`: las diarias se borran a los pocos días).
+  **Mapa del panel vacío (2026-11-29):** el estilo del CDN pide las letras a `protomaps.github.io`, que la CSP del
+  panel bloquea, y MapLibre descarta las teselas enteras si faltan letras. El panel ahora sirve las mismas letras que
+  la app (`public/fuentes`, Noto Sans con su licencia OFL) y cambia `glyphs` al cargar el estilo (`glifos.ts`).
+  Comprobado en una página de prueba con el estilo y el mapa reales; falta verlo en `panel.killauru.app` tras publicar.
 - **Panel:** E2E simulados completos; `e2e:pruebas` requiere `PANEL_URL` y el entorno desplegado; T087 (.size-limit, Lighthouse) pendiente.
 - **Android:** aún no existen `src/androidTest/` ni `src/test/resources/`; quedan pruebas
   instrumentadas, de campo, sesión y sincronización. No se ejecutó Gradle en este cambio.

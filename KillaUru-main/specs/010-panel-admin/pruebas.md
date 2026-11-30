@@ -109,6 +109,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 - [bloqueo.unitaria.test.ts](../../panel/src/funcionalidades/login/modelo/bloqueo.unitaria.test.ts)
 - [busqueda.unitaria.test.ts](../../panel/src/funcionalidades/mapa/modelo/busqueda.unitaria.test.ts)
 - [filtros.unitaria.test.ts](../../panel/src/funcionalidades/mapa/modelo/filtros.unitaria.test.ts)
+- [glifos.unitaria.test.ts](../../panel/src/funcionalidades/mapa/modelo/glifos.unitaria.test.ts): las letras del mapa se piden al panel, no a protomaps.github.io que la CSP bloquea (2026-11-29)
 - [peticion.unitaria.test.ts](../../panel/src/funcionalidades/mapa/modelo/peticion.unitaria.test.ts)
 - [simbolos.unitaria.test.ts](../../panel/src/funcionalidades/mapa/modelo/simbolos.unitaria.test.ts)
 - [tramoDemo.unitaria.test.ts](../../panel/src/funcionalidades/mapa/modelo/tramoDemo.unitaria.test.ts)

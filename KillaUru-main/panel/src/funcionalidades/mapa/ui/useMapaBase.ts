@@ -8,6 +8,7 @@ import { obtenerIconos, RELACION_PIXELES } from './iconos'
 import { repintarIconos } from './repintarIconos'
 import { FUENTE_ANOMALIAS, CAPA_ANOMALIAS, FUENTE_CON_GRUPOS, capaAnomalias, capaGrupos } from './capas'
 import { escucharGrupos, repintarGrupos } from './eventosGrupos'
+import { conGlifosPropios } from '../modelo/glifos'
 
 maplibregl.setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-csp-worker.js', import.meta.url).toString())
 
@@ -31,8 +32,7 @@ export function useMapaBase(onSeleccionar: (id: string) => void) {
   useEffect(() => {
     if (!contenedor.current) return
     maplibregl.addProtocol('pmtiles', new Protocol().tile)
-    const mapa = new maplibregl.Map({ container: contenedor.current, style: entorno.urlEstiloMapa, center: [-75.2, -13.4], zoom: 7,
-      attributionControl: { customAttribution: ATRIBUCION } })
+    const mapa = crearMapa(contenedor.current)
     vigilarCarga(mapa, () => setListo(true), () => setRespaldo(true))
     escucharClics(mapa, (id) => onSeleccionarRef.current(id))
     mapaRef.current = mapa
@@ -40,6 +40,17 @@ export function useMapaBase(onSeleccionar: (id: string) => void) {
   }, [])
   useEffect(() => suscribirTema(() => { repintarIconos(mapaRef.current, obtenerIconos()); repintarGrupos(mapaRef.current) }), [])
   return { contenedor, mapaRef, listo, respaldo }
+}
+
+/**
+ * El estilo del CDN se pide al crear el mapa (llega después, así que vigilarCarga alcanza a escucharlo). Sus letras
+ * vienen de un sitio que la CSP bloquea: se piden al propio panel (glifos.ts).
+ */
+function crearMapa(contenedor: HTMLDivElement) {
+  const mapa = new maplibregl.Map({ container: contenedor, center: [-75.2, -13.4], zoom: 7,
+    attributionControl: { customAttribution: ATRIBUCION } })
+  mapa.setStyle(entorno.urlEstiloMapa, { transformStyle: (_, siguiente) => conGlifosPropios(siguiente, location.origin) })
+  return mapa
 }
 
 /**

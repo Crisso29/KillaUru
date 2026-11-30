@@ -2,7 +2,8 @@
 
 ## Primer despliegue (una sola vez, en la VM)
 
-Procedimiento previsto; no es evidencia de un despliegue realizado. Antes de ejecutarlo,
+Se siguió para la demo en AWS (2026-11-29/30; ver «Demo en AWS» y «Lo aprendido al desplegar la demo»).
+En la producción de R-04 todavía no se ha ejecutado. Antes de ejecutarlo,
 completar las puertas de [preparación de la versión](../../../docs/guias/cierre-y-despliegue.md).
 Los comandos siguientes se ejecutan desde `/opt/killauru/KillaUru-main/backend/deploy`
 con un checkout del SHA que se va a desplegar.
@@ -49,6 +50,23 @@ El dominio no está fijo en el código: pasar de `killauru.app` a `killauru.pe` 
 
 Quedan con `killauru.pe` a propósito: los `type` de los errores (`https://api.killauru.pe/errores/...`), que son
 identificadores del contrato y no se visitan, y los correos de ejemplo de las pruebas.
+
+### Lo aprendido al desplegar la demo (2026-11-30)
+
+- **El primer despliegue va a mano** (paso 8 de arriba, en la VM). El túnel de Cloudflare corre dentro del
+  compose: mientras no se levanta, `cd.yml` no tiene por dónde entrar y falla con `websocket: bad handshake`.
+  Después del primer `./desplegar.sh <sha>` manual, volver a correr el CD y ya despliega solo.
+- **Panel Deploy solo publica si lo dispara un Panel CI que vino de un `push`.** Para volver a publicar sin
+  cambiar código, abrir en Actions una corrida de Panel CI hecha por *push* y pulsar *Re-run*; lanzar Panel CI a
+  mano (*Run workflow*) no publica. Tras publicar, la revisión de cabeceras reintenta hasta 1 minuto, porque
+  Cloudflare tarda en servir la versión nueva.
+- **Las compilaciones diarias de Protomaps se borran a los pocos días.** Al correr `app-datos-r2.yml` hay que
+  poner una fecha reciente en `compilacion` (`AAAAMMDD`); con una vieja falla con 404 (la demo usó `20261128`).
+- **Las llaves de R2 se copian enteras.** El ID de acceso tiene 32 caracteres; si rclone dice «length 31»,
+  faltó uno al pegar. La llave de respaldos de la VM solo escribe objetos, por eso `respaldar.sh` sube sin revisar
+  el bucket (`RCLONE_CONFIG_R2_NO_CHECK_BUCKET`).
+- **Secretos y variables de GitHub:** en la demo se pusieron a nivel de repositorio (12 secretos y 9 variables,
+  nombres en `secretos.md`), no en el entorno `produccion`.
 
 ## Reglas de migraciones (RNF-18)
 

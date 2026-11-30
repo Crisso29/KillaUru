@@ -40,4 +40,6 @@ Conservar las nuevas claves en la copia cifrada del inventario y validar entrega
 
 ## Nombres vigentes en GitHub Actions
 
+En la demo (`killauru.app`, 2026-11-30) estos secretos de GitHub se guardaron a nivel de repositorio, no en el entorno `produccion`; los workflows los leen igual.
+
 `cd.yml` lee `SSH_PRIVATE_KEY`, `VM_HOSTNAME`, `VM_USER`, `CF_ACCESS_CLIENT_ID` y `CF_ACCESS_CLIENT_SECRET`. Los nombres con prefijo `KU_CF_ACCESS_*` y `KU_DEPLOY_SSH_KEY` de la planificación inicial no son leídos por ese workflow. Conciliar esa diferencia en el cierre de 001; configurar solo los nombres antiguos no habilita el despliegue. No se cambiaron secretos externos.

@@ -51,6 +51,23 @@ El dominio no está fijo en el código: pasar de `killauru.app` a `killauru.pe` 
 Quedan con `killauru.pe` a propósito: los `type` de los errores (`https://api.killauru.pe/errores/...`), que son
 identificadores del contrato y no se visitan, y los correos de ejemplo de las pruebas.
 
+### APK de la demo (2026-11-30)
+
+`cd KillaUru-main/app && ./gradlew --no-watch-fs assembleDemo` → `app/build/outputs/apk/demo/KillaUru-demo.apk`
+(apunta solo a `api.killauru.app` y `cdn.killauru.app`). Se reparte por Google Drive, compartido solo con los
+correos invitados, junto a su huella; Play Store queda para cuando la app esté estable.
+
+| Versión | Archivo | SHA-256 del APK |
+|---|---|---|
+| 1.0.0 (versionCode 1) | `KillaUru-demo-1.0.0.apk` (84 MB) | `c6f58d37611ed2c7491b6e1e26e3e89da25fc9b9ab04cd5f2c8ce8c76adacedb` |
+
+- Comprobar antes de instalar (PowerShell): `(Get-FileHash .\KillaUru-demo-1.0.0.apk -Algorithm SHA256).Hash`; debe
+  coincidir con la tabla (sin importar mayúsculas).
+- Firma: llave de depuración de la PC del autor (certificado SHA-256
+  `3b18043cbd1ed8b5df8ef14ca84edae17a3846173d697dda0ec04c43391b8d9e`). Una versión nueva firmada desde otra PC no
+  se instala encima: hay que desinstalar la anterior. Para Play Store hará falta una llave de publicación propia.
+- Cada versión nueva sube `versionCode` y agrega su fila aquí.
+
 ### Lo aprendido al desplegar la demo (2026-11-30)
 
 - **El primer despliegue va a mano** (paso 8 de arriba, en la VM). El túnel de Cloudflare corre dentro del

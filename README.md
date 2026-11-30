@@ -32,7 +32,7 @@ Tu celular siente la vía. KillaUru la convierte en un mapa vivo para el siguien
 | 🖥️ Panel de administración | [panel.killauru.app](https://panel.killauru.app) | Cloudflare Pages |
 | ⚙️ API | [api.killauru.app/health/ready](https://api.killauru.app/health/ready) | AWS EC2 (Ohio) con Docker Compose, detrás de Cloudflare Tunnel |
 | 🗺️ Mapa base y corredor | [cdn.killauru.app/mapa/manifiesto.json](https://cdn.killauru.app/mapa/manifiesto.json) | Cloudflare R2 |
-| 📱 App Android | APK de la variante demo, con su hash SHA-256 para comprobar que no fue alterado | Google Drive con acceso solo para correos invitados; Play Store después |
+| 📱 App Android | `KillaUru-demo-1.0.0.apk`, SHA-256 `c6f58d37…76adacedb` ([huella completa y cómo comprobarla](KillaUru-main/backend/deploy/runbooks/desplegar.md#apk-de-la-demo-2026-11-30)) | Google Drive con acceso solo para correos invitados; Play Store después |
 
 Cada cambio en `main` pasa por GitHub Actions: pruebas, imagen Docker en GHCR y despliegue automático a la VM.
 Es una **demostración**: la producción queda prevista en Oracle Cloud con `killauru.pe` (cambiar de dominio es

@@ -23,9 +23,10 @@ pg_restore --list "$trabajo/killauru.dump" > /dev/null   # un volcado ilegible n
 
 tar -C "$trabajo" -cf - roles.sql killauru.dump | age -r "$KU_BACKUP_CLAVE_PUBLICA" > "$trabajo/respaldo.tar.age"
 
+# La llave solo escribe objetos de este bucket: sin NO_CHECK_BUCKET, rclone intenta crearlo y R2 responde 403
 export RCLONE_CONFIG_R2_TYPE=s3 RCLONE_CONFIG_R2_PROVIDER=Cloudflare \
        RCLONE_CONFIG_R2_ACCESS_KEY_ID="$KU_R2_ACCESS_KEY_ID" RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$KU_R2_SECRET_ACCESS_KEY" \
-       RCLONE_CONFIG_R2_ENDPOINT="$KU_R2_ENDPOINT"
+       RCLONE_CONFIG_R2_ENDPOINT="$KU_R2_ENDPOINT" RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true
 rclone copyto "$trabajo/respaldo.tar.age" "r2:$KU_R2_BUCKET_RESPALDOS/killauru-$marca.tar.age"
 
 if [[ "$motivo" == "diario" && -d /metricas ]]; then

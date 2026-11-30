@@ -129,6 +129,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 - [celular.test.mjs](../../backend/tests/carga/celular.test.mjs) — el celular simulado de k6: recorrido a velocidad plausible, lotes en orden y reintentos FR-035/FR-036 (Node, en CI; T088, 2026-11-28)
 - [RecursosVmProduccionTests.cs](../../backend/tests/KillaUru.Arquitectura.Tests/RecursosVmProduccionTests.cs) — el compose de producción cabe en la VM de 1 OCPU / 6 GB y local la imita (T086, 2026-11-28)
 - [DominioConfigurableTests.cs](../../backend/tests/KillaUru.Arquitectura.Tests/DominioConfigurableTests.cs) — emisor, CORS, enlaces y remitente salen de `KU_DOMINIO` (demo `killauru.app`, producción `killauru.pe`; 2026-11-29)
+- [RespaldoR2Tests.cs](../../backend/tests/KillaUru.Arquitectura.Tests/RespaldoR2Tests.cs) — el respaldo sube a R2 sin revisar el bucket, porque la llave de la VM solo escribe objetos (403 visto en la demo; 2026-11-29)
 - [PoolDeConexionesTests.cs](../../backend/tests/KillaUru.Arquitectura.Tests/PoolDeConexionesTests.cs) — tope de 30 conexiones en cada cadena (§3.7)
 - [ReglasAnomaliasTests.cs](../../backend/tests/KillaUru.Arquitectura.Tests/ReglasAnomaliasTests.cs)
 - [ReglasDeCapasTests.cs](../../backend/tests/KillaUru.Arquitectura.Tests/ReglasDeCapasTests.cs)

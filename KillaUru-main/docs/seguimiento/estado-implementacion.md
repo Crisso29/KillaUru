@@ -125,6 +125,9 @@ La deuda técnica ya demostrada (procesamiento, pools, *healthcheck*, prueba int
   **Dominio configurable (2026-11-29):** el backend toma el dominio de `KU_DOMINIO` (`DominioConfigurableTests`, 7
   pruebas), la app tiene la variante `demo` fija a `killauru.app` (`RedSeguraTest`) y la publicada sigue fija a
   `killauru.pe`; panel y CDN lo toman de variables de GitHub. Detalle en [desplegar.md](../../backend/deploy/runbooks/desplegar.md#un-dominio-que-se-cambia-con-configuración).
+  **Respaldo a R2 con llave mínima (2026-11-29):** en la VM de la demo, el respaldo previo a migrar falló con 403:
+  la llave solo escribe objetos del bucket y rclone intentaba revisar o crear el bucket. `respaldar.sh` ahora usa
+  `RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true` (`RespaldoR2Tests`); con esa opción, la misma llave subió un archivo de prueba.
 - **Panel:** E2E simulados completos; `e2e:pruebas` requiere `PANEL_URL` y el entorno desplegado; T087 (.size-limit, Lighthouse) pendiente.
 - **Android:** aún no existen `src/androidTest/` ni `src/test/resources/`; quedan pruebas
   instrumentadas, de campo, sesión y sincronización. No se ejecutó Gradle en este cambio.

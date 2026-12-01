@@ -249,6 +249,15 @@ implementar. Evidencia: [2026-11-28-panel-tema](../../docs/seguimiento/evidencia
 - [x] T109 Volar a la anomalía elegida: `modelo/camara.ts` (`coordenadasDe`, `camaraHacia`, `ZOOM_DETALLE` = 16), `ui/movimientos.ts` (`volarAAnomalia` con `essential: false`) y `useVueloAlElegir` en `LienzoMapa` (una vez por elección) — `camara.unitaria.test.ts` (4), `movimientos.unitaria.test.ts` (3) · (FR-055)
 - [x] T110 Grupos de anomalías: `FUENTE_CON_GRUPOS` (radio 48 px, hasta zoom 14, `severidadMax`), `capaGrupos` y filtro de sueltas en `capas.ts`; `modelo/grupos.ts` (nombre `grupo-<severidad>-<cantidad>` validado); `iconoGrupo.ts` (canvas, contraste AA); `eventosGrupos.ts` (`styleimagemissing`, tocar para abrir, repintar con el tema) — `grupos`, `capas`, `iconoGrupo`, `eventosGrupos` (18 pruebas); 5 mutaciones detectadas · (FR-056)
 
+## Phase 14: Fondo animado del acceso (2026-11-30, pedido del autor)
+
+Paisaje andino pintado en canvas, a partir de la versión que eligió el autor: de noche, auto visto desde atrás con
+luces blancas, luciérnagas, luna y Vía Láctea; de día, sol, cóndores y polen. El auto «detecta» baches con un anillo
+ocre. El SVG `FondoAndes` se ve de inmediato y el canvas entra con un fundido cuando termina de pintarse.
+
+- [x] T111 [P] `movimiento.unitaria.test.ts`, `escena.unitaria.test.ts` y `FondoVivo.componente.test.tsx` (decorativo, SVG visible y lienzo oculto hasta estar listo, tema → modo). Vistas en rojo antes de implementar — `C/ui/paisaje/` · (FR-053)
+- [x] T112 `vivo/` en piezas de menos de 200 líneas: cielo, montes (sombreado por punto), frente, suelo, formas, árboles, auto, ambiente, animados, cuadro, capas y motor; `FondoVivo` en `PaginaAcceso`. El código llega en un archivo aparte (`motor-*.js`, 14 kB gzip) y las capas se pintan por partes (`respirar`), así el formulario responde mientras tanto; capas guardadas por tema y tamaño; viento y grano se apagan si el equipo no llega a 40 cuadros/s; con «reducir movimiento», un solo cuadro quieto — `C/ui/paisaje/` · (FR-053)
+
 ---
 
 ## Dependencies & Execution Order

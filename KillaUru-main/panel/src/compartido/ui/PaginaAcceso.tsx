@@ -1,5 +1,5 @@
 import { BotonTema } from './BotonTema'
-import { FondoAndes } from './paisaje/FondoAndes'
+import { FondoVivo } from './paisaje/FondoVivo'
 import { LogoSenal } from './LogoSenal'
 
 interface Props {
@@ -19,7 +19,7 @@ const VERSION = import.meta.env.VITE_VERSION ?? '0'
 export function PaginaAcceso({ titulo, descripcion, children }: Props) {
   return (
     <main id="contenido" className="acceso">
-      <FondoAndes />
+      <FondoVivo />
       <div className="acceso-tema"><BotonTema /></div>
       <div className="acceso-tarjeta">
         <header className="acceso-marca">

@@ -9,6 +9,10 @@ import { reiniciarSimulador } from './msw/simulador/estado'
 import * as matchers from '@testing-library/jest-dom/matchers'
 expect.extend(matchers)
 
+// jsdom no dibuja: sin esto, cada pantalla de acceso llena la salida con «getContext not implemented». El fondo vivo
+// recibe null y se queda con el paisaje fijo, igual que un navegador sin canvas
+HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext
+
 // MSW: arrancar servidor antes de las pruebas
 beforeAll(() => server.listen({ onUnhandledRequest: 'warn' }))
 afterEach(() => {

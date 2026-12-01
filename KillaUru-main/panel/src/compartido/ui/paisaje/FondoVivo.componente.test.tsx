@@ -15,7 +15,7 @@ describe('FondoVivo', () => {
     expect(container.querySelector('.fondo-vivo')).toHaveAttribute('aria-hidden', 'true')
   })
 
-  it('muestra de inmediato la foto del mismo paisaje, no el dibujo anterior', () => {
+  it('de noche muestra de inmediato la foto de la noche', () => {
     // Arrange
     document.documentElement.dataset.theme = 'dark'
 
@@ -24,7 +24,6 @@ describe('FondoVivo', () => {
 
     // Assert
     expect(container.querySelector('img.fondo-vivo-foto')?.getAttribute('src')).toContain('noche')
-    expect(container.querySelector('svg.fondo-andes')).not.toBeInTheDocument()
   })
 
   it('de día la foto es la del día', () => {

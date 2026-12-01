@@ -1,59 +1,28 @@
 /*
  * Pantallas de acceso (login, recuperar, verificar correo, fijar contraseña). Rediseño 2026-11-28: tarjeta amplia
- * (480 px) con letra de 17 px y campos de 52 px, sobre el paisaje del corredor (`ui/paisaje/FondoAndes.tsx`).
+ * (480 px) con letra de 17 px y campos de 52 px, sobre el paisaje del corredor (`ui/paisaje/FondoVivo.tsx`).
  * Detalle y motivos: docs/seguimiento/evidencias/pruebas/2026-11-28-panel-acceso/README.md.
  */
 
-/* Colores del paisaje. Claro: mañana en la puna, el lejano azulado por la perspectiva aérea. */
+/* Colores alrededor del paisaje: el fondo mientras llega la foto y el pie de página sobre la carretera. */
 :root {
-  --paisaje-cielo-alto: #8FBCC6;
   --paisaje-cielo-bajo: #E3EEEA;
-  --paisaje-luna: #FBF4DC;
-  --paisaje-cerro-1: #A9C1C7;
-  --paisaje-cerro-2: #7E9CA1;
-  --paisaje-cerro-3: #587769;
-  --paisaje-cerro-4: #3A5244;
-  --paisaje-nieve: #F4F8F9;
-  --paisaje-sombra: #0F1E24;
-  --paisaje-neblina: #E3EEEA;
-  --paisaje-asfalto: #2D3337;
-  --paisaje-pie: #E8F0EC; /* 7,9:1 sobre --paisaje-cerro-4 */
+  --paisaje-pie: #E8F0EC; /* 5,9:1 como mínimo sobre la foto de día (medido 2026-11-30) */
 }
 
-/* Oscuro: la misma vía de noche, con la luna encendida. Dos bloques, igual que tokens.css (sistema y elección manual). */
+/* Oscuro (8,3:1 como mínimo sobre la foto de noche). Dos bloques, igual que tokens.css (sistema y elección manual). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paisaje-cielo-alto: #040C11;
     --paisaje-cielo-bajo: #143440;
-    --paisaje-luna: #F4E7BF;
-    --paisaje-cerro-1: #21404B;
-    --paisaje-cerro-2: #18323C;
-    --paisaje-cerro-3: #11262E;
-    --paisaje-cerro-4: #0A1A20;
-    --paisaje-nieve: #9AB4BD;
-    --paisaje-sombra: #000000;
-    --paisaje-neblina: #143440;
-    --paisaje-asfalto: #04090C;
     --paisaje-pie: #A6BAC0;
   }
 }
 :root[data-theme="dark"] {
-  --paisaje-cielo-alto: #040C11;
   --paisaje-cielo-bajo: #143440;
-  --paisaje-luna: #F4E7BF;
-  --paisaje-cerro-1: #21404B;
-  --paisaje-cerro-2: #18323C;
-  --paisaje-cerro-3: #11262E;
-  --paisaje-cerro-4: #0A1A20;
-  --paisaje-nieve: #9AB4BD;
-  --paisaje-sombra: #000000;
-  --paisaje-neblina: #143440;
-  --paisaje-asfalto: #04090C;
   --paisaje-pie: #A6BAC0;
 }
 
 .acceso{position:relative;min-height:100dvh;display:grid;place-items:center;padding:var(--s-34) var(--s-21) var(--s-55);overflow:hidden;background:var(--paisaje-cielo-bajo)}
-.fondo-andes{position:absolute;inset:0;width:100%;height:100%}
 /* Paisaje animado: foto quieta al instante y la animación entra encima con un fundido cuando termina de pintarse */
 .fondo-vivo{position:absolute;inset:0}
 .fondo-vivo-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

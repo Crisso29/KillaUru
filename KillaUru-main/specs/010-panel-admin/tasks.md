@@ -253,10 +253,10 @@ implementar. Evidencia: [2026-11-28-panel-tema](../../docs/seguimiento/evidencia
 
 Paisaje andino pintado en canvas, a partir de la versión que eligió el autor: de noche, auto visto desde atrás con
 luces blancas, luciérnagas, luna y Vía Láctea; de día, sol, cóndores y polen. El auto «detecta» baches con un anillo
-ocre. El SVG `FondoAndes` se ve de inmediato y el canvas entra con un fundido cuando termina de pintarse.
+ocre. Una foto quieta del mismo paisaje se ve de inmediato y el canvas entra encima con un fundido cuando termina de pintarse.
 
 - [x] T111 [P] `movimiento.unitaria.test.ts`, `escena.unitaria.test.ts` y `FondoVivo.componente.test.tsx` (decorativo, SVG visible y lienzo oculto hasta estar listo, tema → modo). Vistas en rojo antes de implementar — `C/ui/paisaje/` · (FR-053)
-- [x] T113 Foto quieta al instante (pedido del autor: antes se veía un momento el dibujo SVG anterior): `vivo/foto.ts` y `scripts/generar-fotos-fondo.mjs` generan `fotos/noche.webp` (60 kB) y `fotos/dia.webp` (82 kB) con el mismo código; foto y animación comparten el encuadre 16:9 (`marco`), así la animación cae justo encima; las nubes crecen con la pantalla. Pruebas en rojo primero: foto según el tema, sin el SVG, y encuadre 16:9 — `C/ui/paisaje/` · (FR-053)
+- [x] T113 Foto quieta al instante (pedido del autor: antes se veía un momento el dibujo SVG anterior): `vivo/foto.ts` y `scripts/generar-fotos-fondo.mjs` generan `fotos/noche.webp` (60 kB) y `fotos/dia.webp` (82 kB) con el mismo código; foto y animación comparten el encuadre 16:9 (`marco`), así la animación cae justo encima; las nubes crecen con la pantalla. Pruebas en rojo primero: foto según el tema y encuadre 16:9. Se borró el SVG `FondoAndes` de T100 con `escena`, `relieve`, `calzada`, sus pruebas de T096 y los colores `--paisaje-*` que solo usaba él; quedan `--paisaje-cielo-bajo` y `--paisaje-pie` (contraste medido sobre las fotos: 5,9:1 de día y 8,3:1 de noche) — `C/ui/paisaje/` · (FR-053)
 - [x] T112 `vivo/` en piezas de menos de 200 líneas: cielo, montes (sombreado por punto), frente, suelo, formas, árboles, auto, ambiente, animados, cuadro, capas y motor; `FondoVivo` en `PaginaAcceso`. El código llega en un archivo aparte (`motor-*.js`, 14 kB gzip) y las capas se pintan por partes (`respirar`), así el formulario responde mientras tanto; capas guardadas por tema y tamaño; viento y grano se apagan si el equipo no llega a 40 cuadros/s; con «reducir movimiento», un solo cuadro quieto — `C/ui/paisaje/` · (FR-053)
 
 ---

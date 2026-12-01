@@ -103,8 +103,6 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 - [contrasena.unitaria.test.ts](../../panel/src/funcionalidades/cuenta/modelo/contrasena.unitaria.test.ts)
 - [requisitos.unitaria.test.ts](../../panel/src/funcionalidades/cuenta/modelo/requisitos.unitaria.test.ts): checks de la nueva contraseña; obligatorios = servidor (D13), recomendaciones sin bloquear (FR-052)
 - [fuerza.unitaria.test.ts](../../panel/src/funcionalidades/cuenta/modelo/fuerza.unitaria.test.ts): niveles del medidor de fuerza (FR-052)
-- [relieve.unitaria.test.ts](../../panel/src/compartido/ui/paisaje/relieve.unitaria.test.ts): cordilleras del fondo de acceso, deterministas y dentro de su franja (FR-053)
-- [calzada.unitaria.test.ts](../../panel/src/compartido/ui/paisaje/calzada.unitaria.test.ts): carretera en perspectiva del fondo de acceso (FR-053)
 - [movimiento.unitaria.test.ts](../../panel/src/compartido/ui/paisaje/vivo/movimiento.unitaria.test.ts): fondo animado del acceso: el auto avanza, detecta cada bache una vez, espera y reaparece; las luciérnagas se alzan al pasar el auto (FR-053)
 - [escena.unitaria.test.ts](../../panel/src/compartido/ui/paisaje/vivo/escena.unitaria.test.ts): punto de fuga, encuadre 16:9 igual al de la foto, niebla entre 0 y 1, luna y sol fuera de la tarjeta, azar con semilla y niebla que se repite sin costura (FR-053)
 - [tokenDelFragmento.unitaria.test.ts](../../panel/src/funcionalidades/cuenta/modelo/tokenDelFragmento.unitaria.test.ts)

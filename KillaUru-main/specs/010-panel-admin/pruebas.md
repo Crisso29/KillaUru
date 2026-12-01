@@ -106,7 +106,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 - [relieve.unitaria.test.ts](../../panel/src/compartido/ui/paisaje/relieve.unitaria.test.ts): cordilleras del fondo de acceso, deterministas y dentro de su franja (FR-053)
 - [calzada.unitaria.test.ts](../../panel/src/compartido/ui/paisaje/calzada.unitaria.test.ts): carretera en perspectiva del fondo de acceso (FR-053)
 - [movimiento.unitaria.test.ts](../../panel/src/compartido/ui/paisaje/vivo/movimiento.unitaria.test.ts): fondo animado del acceso: el auto avanza, detecta cada bache una vez, espera y reaparece; las luciérnagas se alzan al pasar el auto (FR-053)
-- [escena.unitaria.test.ts](../../panel/src/compartido/ui/paisaje/vivo/escena.unitaria.test.ts): punto de fuga, niebla entre 0 y 1, luna y sol fuera de la tarjeta, azar con semilla y niebla que se repite sin costura (FR-053)
+- [escena.unitaria.test.ts](../../panel/src/compartido/ui/paisaje/vivo/escena.unitaria.test.ts): punto de fuga, encuadre 16:9 igual al de la foto, niebla entre 0 y 1, luna y sol fuera de la tarjeta, azar con semilla y niebla que se repite sin costura (FR-053)
 - [tokenDelFragmento.unitaria.test.ts](../../panel/src/funcionalidades/cuenta/modelo/tokenDelFragmento.unitaria.test.ts)
 - [descarga.unitaria.test.ts](../../panel/src/funcionalidades/exportacion/modelo/descarga.unitaria.test.ts)
 - [solicitud.unitaria.test.ts](../../panel/src/funcionalidades/exportacion/modelo/solicitud.unitaria.test.ts)
@@ -140,7 +140,7 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 
 - [preferencia.componente.test.ts](../../panel/src/compartido/tema/preferencia.componente.test.ts): aplica y guarda solo `ku-tema`; vale sin permiso para guardar (T104)
 - [BotonTema.componente.test.tsx](../../panel/src/compartido/ui/BotonTema.componente.test.tsx): interruptor «Modo oscuro» con `aria-pressed` (T105)
-- [FondoVivo.componente.test.tsx](../../panel/src/compartido/ui/paisaje/FondoVivo.componente.test.tsx): fondo decorativo; el paisaje fijo se ve de inmediato y el lienzo animado espera oculto hasta estar listo (T111)
+- [FondoVivo.componente.test.tsx](../../panel/src/compartido/ui/paisaje/FondoVivo.componente.test.tsx): fondo decorativo; la foto quieta del tema se ve de inmediato (no el SVG anterior) y el lienzo animado espera oculto hasta estar listo (T111, T113)
 - [BusquedaRapida.componente.test.tsx](../../panel/src/app/marco/BusquedaRapida.componente.test.tsx)
 - [Marco.componente.test.tsx](../../panel/src/app/marco/Marco.componente.test.tsx)
 - [armazon.componente.test.tsx](../../panel/src/app/marco/armazon.componente.test.tsx): menú con página actual, migas, contador y marca DEMO

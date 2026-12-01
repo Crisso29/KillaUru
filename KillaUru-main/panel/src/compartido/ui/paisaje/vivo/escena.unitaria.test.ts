@@ -1,7 +1,7 @@
 // Fondo vivo del acceso (2026-11-30): la cámara, la niebla y el azar deben ser estables; si cambian, la carretera se
 // corta, la luna queda detrás de la tarjeta o el paisaje sale distinto en cada visita
 import { describe, it, expect } from 'vitest'
-import { ajustarEscena, astro, conModo, esc, niebla, proy } from './estado'
+import { ajustarEscena, astro, conModo, esc, marco, niebla, proy } from './estado'
 import { azar, fbm2p, mezcla, ruido2 } from './utilidades'
 
 describe('cámara del fondo vivo', () => {
@@ -40,6 +40,17 @@ describe('cámara del fondo vivo', () => {
     // Assert
     expect(luna.x + luna.radio).toBeLessThan(1440 * 0.35)
     expect(sol.x + sol.radio).toBeLessThan(1440 * 0.35)
+  })
+
+  it('el encuadre es siempre 16:9 y cubre la pantalla, igual que la foto quieta', () => {
+    // Arrange
+    const pantallas: [number, number][] = [[1920, 1080], [1440, 900], [2560, 1080]]
+
+    // Act
+    const marcos = pantallas.map(([ancho, alto]) => marco(ancho, alto))
+
+    // Assert
+    expect(marcos).toEqual([{ ancho: 1920, alto: 1080 }, { ancho: 1600, alto: 900 }, { ancho: 2560, alto: 1440 }])
   })
 
   it('pintar con otro modo devuelve la escena a su modo al terminar', () => {

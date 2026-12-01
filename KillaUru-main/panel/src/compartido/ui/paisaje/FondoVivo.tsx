@@ -1,23 +1,28 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react'
 import { suscribirTema, temaActual } from '../../tema/preferencia'
 import type { Tema } from '../../tema/modelo/tema'
-import { FondoAndes } from './FondoAndes'
 import type { FondoEnMarcha } from './vivo/motor'
 import type { Modo } from './vivo/paletas'
+import fotoDia from './vivo/fotos/dia.webp'
+import fotoNoche from './vivo/fotos/noche.webp'
 
 export const modoDeTema = (tema: Tema): Modo => (tema === 'oscuro' ? 'noche' : 'dia')
 
+const FOTOS: Record<Modo, string> = { noche: fotoNoche, dia: fotoDia }
+
 /**
- * Fondo de las pantallas de acceso: el paisaje fijo (SVG) se ve de inmediato y, encima, el paisaje animado entra con
- * un fundido cuando termina de pintarse. Así el formulario nunca espera. Sigue al tema: oscuro es noche y claro es día.
- * Es decorativo (`aria-hidden`).
+ * Fondo de las pantallas de acceso: de inmediato se ve una foto quieta del mismo paisaje (ver `vivo/foto.ts`) y, encima,
+ * la animación entra con un fundido cuando termina de pintarse; como foto y animación usan el mismo encuadre 16:9, solo
+ * se nota que el auto y las luciérnagas aparecen. Así el formulario nunca espera. Sigue al tema: oscuro es noche y
+ * claro es día. Es decorativo (`aria-hidden`).
  */
 export function FondoVivo() {
   const lienzo = useRef<HTMLCanvasElement>(null)
-  const listo = usePaisajeAnimado(lienzo, modoDeTema(useSyncExternalStore(suscribirTema, temaActual)))
+  const modo = modoDeTema(useSyncExternalStore(suscribirTema, temaActual))
+  const listo = usePaisajeAnimado(lienzo, modo)
   return (
     <div className="fondo-vivo" aria-hidden="true">
-      <FondoAndes />
+      <img className="fondo-vivo-foto" src={FOTOS[modo]} alt="" decoding="async" />
       <canvas ref={lienzo} className="fondo-vivo-lienzo" data-listo={listo ? 'true' : 'false'} />
     </div>
   )

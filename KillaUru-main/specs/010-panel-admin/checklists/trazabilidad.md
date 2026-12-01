@@ -73,7 +73,7 @@
 - [x] CHK055 Pedido del autor 2026-11-28 · modo claro y oscuro con botón, sigue al sistema y se recuerda → FR-054, FR-006 → T103–T108
 - [x] CHK056 Pedido del autor 2026-11-28 · el mapa vuela a la anomalía elegida y junta las cercanas en grupos con la cantidad → FR-055, FR-056, FR-024 → T109, T110
 - [x] CHK054 Hallazgo 2026-11-28 · Turnstile al montaje vigente y E2E sin salir a Cloudflare → FR-005, FR-050 → T101, T102
-- [x] CHK053 Mejora de acceso 2026-11-28 · tarjeta amplia y paisaje sin imágenes externas → FR-053, FR-050 → T096, T100
+- [x] CHK053 Mejora de acceso 2026-11-28 · tarjeta amplia y paisaje sin imágenes externas → FR-053, FR-050 → T096, T100; fondo animado con foto quieta propia (2026-11-30) → T111–T113
 
 ## Constitución (adaptada, propuesta en `research.md`)
 

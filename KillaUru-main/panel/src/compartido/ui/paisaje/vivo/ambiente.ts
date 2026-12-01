@@ -60,10 +60,11 @@ function densidadNube(an: number, al: number, rd: ReturnType<typeof ruido2>, dia
 }
 
 export function crearNubes(): Nube[] {
-  const dia = esDia(), az = azar(dia ? 61 : 62)
+  // Las nubes crecen con la pantalla (medidas pensadas para 1440 px): así la foto quieta y la animación coinciden
+  const dia = esDia(), az = azar(dia ? 61 : 62), escala = esc.ancho / 1440
   return Array.from({ length: dia ? 6 : 5 }, (_, i) => {
-    const ancho = (dia ? 280 : 360) + az() * 240
-    return { img: nube(ancho, 100 + i), x: az() * esc.ancho, y: esc.alto * (dia ? 0.05 + az() * 0.25 : 0.1 + az() * 0.22), ancho, vel: (dia ? 5 : 3) + az() * 6 }
+    const ancho = ((dia ? 280 : 360) + az() * 240) * escala
+    return { img: nube(ancho, 100 + i), x: az() * esc.ancho, y: esc.alto * (dia ? 0.05 + az() * 0.25 : 0.1 + az() * 0.22), ancho, vel: ((dia ? 5 : 3) + az() * 6) * escala }
   })
 }
 

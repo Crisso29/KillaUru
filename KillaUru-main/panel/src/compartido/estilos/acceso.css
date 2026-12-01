@@ -54,9 +54,11 @@
 
 .acceso{position:relative;min-height:100dvh;display:grid;place-items:center;padding:var(--s-34) var(--s-21) var(--s-55);overflow:hidden;background:var(--paisaje-cielo-bajo)}
 .fondo-andes{position:absolute;inset:0;width:100%;height:100%}
-/* Paisaje animado: entra con un fundido encima del paisaje fijo cuando termina de pintarse */
+/* Paisaje animado: foto quieta al instante y la animación entra encima con un fundido cuando termina de pintarse */
 .fondo-vivo{position:absolute;inset:0}
-.fondo-vivo-lienzo{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s ease}
+.fondo-vivo-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* Mismo encuadre que la foto: 16:9 centrado y recortado a los lados (el tamaño lo pone el motor) */
+.fondo-vivo-lienzo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block;opacity:0;transition:opacity .9s ease}
 .fondo-vivo-lienzo[data-listo="true"]{opacity:1}
 .acceso-tema{position:absolute;top:var(--s-21);right:var(--s-21)}
 .acceso-tema .boton-tema{box-shadow:var(--shadow)}

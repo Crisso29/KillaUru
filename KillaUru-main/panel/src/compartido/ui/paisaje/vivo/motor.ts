@@ -1,7 +1,7 @@
 import type { Animacion } from './animados'
 import { construirCapas, type Capas } from './capas'
 import { pintarCuadro } from './cuadro'
-import { ajustarEscena, esc } from './estado'
+import { ajustarEscena, marco } from './estado'
 import { nuevoEstadoAuto } from './movimiento'
 import type { Modo } from './paletas'
 import { contexto, lienzoNuevo } from './utilidades'
@@ -65,9 +65,11 @@ class Motor implements FondoEnMarcha {
     const dpr = Math.min(2, devicePixelRatio || 1), generacion = ++this.generacion
     if (cambioDeTamano) this.cache.clear()
     const copia = cambioDeTamano ? null : this.copiaDelLienzo()
-    ajustarEscena(innerWidth, innerHeight, dpr, this.modo)
-    this.lienzo.width = Math.round(esc.ancho * dpr); this.lienzo.height = Math.round(esc.alto * dpr)
-    const clave = `${this.modo}|${esc.ancho}|${esc.alto}|${dpr}`, guardadas = this.cache.get(clave)
+    const { ancho, alto } = marco(innerWidth, innerHeight)
+    ajustarEscena(ancho, alto, dpr, this.modo)
+    this.lienzo.width = Math.round(ancho * dpr); this.lienzo.height = Math.round(alto * dpr)
+    this.lienzo.style.width = `${ancho}px`; this.lienzo.style.height = `${alto}px`
+    const clave = `${this.modo}|${ancho}|${alto}|${dpr}`, guardadas = this.cache.get(clave)
     if (guardadas) { this.usarCapas(guardadas, copia); return }
     void construirCapas(this.ctx, () => generacion === this.generacion).then((capas) => {
       if (!capas || generacion !== this.generacion) return

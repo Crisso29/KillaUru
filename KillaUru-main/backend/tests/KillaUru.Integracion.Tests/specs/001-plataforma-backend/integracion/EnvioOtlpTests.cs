@@ -21,8 +21,8 @@ public sealed class EnvioOtlpTests(BaseDatosPrueba bd)
         return ((IPEndPoint)socket.LocalEndpoint).Port;
     }
 
-    /// <summary>Responde 200 a todo y anota «ruta · Authorization» de cada envío.</summary>
-    private static async Task Recibir(HttpListener receptor, ConcurrentBag<string> recibidos)
+    /// <summary>Responde 200 a todo y anota «ruta · Authorization» de cada envío y, en <c>cuerpos</c>, su contenido.</summary>
+    private static async Task Recibir(HttpListener receptor, ConcurrentBag<string> recibidos, ConcurrentBag<string>? cuerpos = null)
     {
         while (receptor.IsListening)
         {
@@ -31,6 +31,11 @@ public sealed class EnvioOtlpTests(BaseDatosPrueba bd)
             catch (HttpListenerException) { return; }
             catch (ObjectDisposedException) { return; }
             recibidos.Add($"{contexto.Request.HttpMethod} {contexto.Request.Url!.AbsolutePath} · {contexto.Request.Headers["Authorization"]}");
+            if (cuerpos is not null)
+            {
+                using var lector = new StreamReader(contexto.Request.InputStream, System.Text.Encoding.Latin1);
+                cuerpos.Add(await lector.ReadToEndAsync());
+            }
             contexto.Response.StatusCode = 200;
             contexto.Response.Close();
         }
@@ -87,5 +92,37 @@ public sealed class EnvioOtlpTests(BaseDatosPrueba bd)
         Assert.Contains("POST /otlp/v1/traces · Basic cHJ1ZWJhOnRva2Vu", recibidos);
         Assert.Contains("POST /otlp/v1/metrics · Basic cHJ1ZWJhOnRva2Vu", recibidos);
         Assert.Contains("POST /otlp/v1/logs · Basic cHJ1ZWJhOnRva2Vu", recibidos);
+    }
+
+    /// <summary>
+    /// Falló en CI (2026-11-30): Serilog dejaba su registro en el estático <c>Log.Logger</c>, así la última API
+    /// arrancada en el proceso se quedaba con los logs de las demás y la primera en cerrarse los vaciaba.
+    /// </summary>
+    [Fact]
+    public async Task Con_otra_API_en_el_mismo_proceso_los_logs_salen_por_el_envio_propio()
+    {
+        // Arrange
+        var puerto = PuertoLibre();
+        using var receptor = new HttpListener();
+        receptor.Prefixes.Add($"http://localhost:{puerto}/");
+        receptor.Start();
+        var recibidos = new ConcurrentBag<string>();
+        var cuerpos = new ConcurrentBag<string>();
+        var escucha = Recibir(receptor, recibidos, cuerpos);
+        var api = new FabricaApi(bd).WithWebHostBuilder(b => b
+            .UseSetting("Api:Telemetria:OtlpEndpoint", $"http://localhost:{puerto}/otlp")
+            .UseSetting("OTEL_EXPORTER_OTLP_HEADERS", "Authorization=Basic cHJ1ZWJhOnRva2Vu"));
+        var cliente = api.CreateClient();
+        await using var otra = new FabricaApi(bd);
+        otra.CreateClient().Dispose();
+
+        // Act
+        await cliente.GetAsync(new Uri("/api/v1/pedido-propio", UriKind.Relative), TestContext.Current.CancellationToken);
+        await api.DisposeAsync();
+        receptor.Stop();
+        await escucha;
+
+        // Assert: el log de esta petición (no solo los del arranque) sale por el envío de esta API
+        Assert.Contains(cuerpos, cuerpo => cuerpo.Contains("/api/v1/pedido-propio", StringComparison.Ordinal));
     }
 }

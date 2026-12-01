@@ -11,6 +11,9 @@ namespace KillaUru.Api.Observabilidad;
 /// /health se emite como Verbose y queda filtrado. Envía por OTLP si hay endpoint configurado.
 /// </summary>
 /// <remarks>
+/// Cada API tiene su propio registro (<c>preserveStaticLogger</c>), no el estático <c>Log.Logger</c>: si varias
+/// conviven en un proceso (pruebas en paralelo), la última arrancada se quedaba con los logs de las demás (CI,
+/// 2026-11-30). Por eso los logs de peticiones usan el registro de esta API.
 /// FromLogContext incorpora propiedades aportadas por otros componentes; aquí no se agrega
 /// HttpContext.TraceIdentifier como CorrelacionId a cada petición. El manejador de errores sí lo registra.
 /// </remarks>
@@ -33,7 +36,7 @@ internal static class LogsExtensions
                 var cabeceras = DestinosOtlp.Cabeceras(builder.Configuration[DestinosOtlp.VariableCabeceras]);
                 configuracion.WriteTo.OpenTelemetry(opciones => ConfigurarEnvio(opciones, endpoint, cabeceras));
             }
-        });
+        }, preserveStaticLogger: true);
         return builder;
     }
 
@@ -48,10 +51,15 @@ internal static class LogsExtensions
 
     internal static WebApplication UsarLogsDePeticiones(this WebApplication app)
     {
-        app.UseSerilogRequestLogging(opciones => opciones.GetLevel = (contexto, _, error) =>
-            contexto.Request.Path.StartsWithSegments("/health") ? LogEventLevel.Verbose
-            : error is not null || contexto.Response.StatusCode >= 500 ? LogEventLevel.Error
-            : LogEventLevel.Information);
+        var registro = app.Services.GetRequiredService<Serilog.ILogger>();
+        app.UseSerilogRequestLogging(opciones =>
+        {
+            opciones.Logger = registro;
+            opciones.GetLevel = (contexto, _, error) =>
+                contexto.Request.Path.StartsWithSegments("/health") ? LogEventLevel.Verbose
+                : error is not null || contexto.Response.StatusCode >= 500 ? LogEventLevel.Error
+                : LogEventLevel.Information;
+        });
         return app;
     }
 }

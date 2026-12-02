@@ -67,8 +67,11 @@ test('conductor recibe «Esta cuenta no tiene acceso al panel.»', async ({ page
 })
 
 test('el desafío anti-bot es el simulado: el login no sale a internet hacia Cloudflare', async ({ page }) => {
-  // Arrange — se recargan las rutas y se anota toda petición a Cloudflare desde ahora
+  // Arrange — se recargan las rutas y se anota toda petición a Cloudflare de la página nueva. La lista vuelve a cero
+  // cuando la página nueva toma el control: la carga del `beforeEach` a veces pide su script un instante tarde, ya
+  // con la lista abierta, y se contaba como un segundo pedido (falló en CI el 2026-12-02).
   const aCloudflare: string[] = []
+  page.on('framenavigated', (marco) => { if (marco === page.mainFrame()) aCloudflare.length = 0 })
   page.on('request', (peticion) => { if (peticion.url().includes('challenges.cloudflare.com')) aCloudflare.push(peticion.url()) })
 
   // Act

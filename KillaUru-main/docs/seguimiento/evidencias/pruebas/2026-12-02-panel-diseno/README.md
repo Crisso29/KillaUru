@@ -96,7 +96,43 @@ El autor revisó el panel con el zoom al 100 % y pidió dos cosas:
 Resultado: **695 Vitest en 107 archivos y 136 E2E** (Chromium y Edge, axe sin violaciones), ESLint, `tsc`,
 dependency-cruiser y presupuesto de tamaño en verde.
 
-## 7. Vacíos para la v2
+## 7. Fondo del acceso más fluido (T124–T125)
+
+El autor notó que el paisaje animado del acceso se trababa al abrir, al cambiar de tema y al hacer zoom. La causa:
+pintar las capas (montes, bosque, carretera) ocupa al navegador entre 0,1 y 1,4 s de una vez, y eso se repetía con cada
+zoom y con el primer cambio de tema.
+
+Cómo se arregló, con las técnicas de los videojuegos y de los mapas:
+
+- **Estirar en vez de repintar.** Con el zoom, el ancho en píxeles CSS baja y la densidad sube: los píxeles reales casi no
+  cambian. Ahora se estira lo ya pintado y solo se repinta si faltan más de un 25 % de píxeles.
+- **Preparar antes.** Los dos temas se pintan mientras se ve la foto quieta (que es igual al paisaje), así el cambio de
+  tema es inmediato.
+- **Un error que ya existía:** con zoom alto la página baja y el fondo es más alto que la ventana. La animación se medía
+  con la ventana, quedaba más chica que la foto y se veían dos lunas. Ahora se mide el fondo real (`ResizeObserver`).
+
+Medición (tareas de más de 50 ms; navegador de pruebas a 1366 × 768 y, para el tema, la PC del autor con la versión de
+producción):
+
+| Momento | Antes | Ahora |
+|---|---|---|
+| Zoom al 125 %, 150 % y vuelta al 100 % | 1,0 a 2,4 s de trabones en cada uno | ninguno |
+| Primer cambio de tema (PC del autor) | un cuadro congelado de 1,6 s | el peor cuadro, 34 ms |
+| Animación visible desde que abre la página (PC del autor) | 3,3 s | 5,1 s, con la foto quieta mientras tanto |
+
+**El precio:** la animación aparece unos 2 s más tarde porque pinta los dos temas. La foto ya es el mismo paisaje, así
+que lo único que llega después es el movimiento (el auto y las luciérnagas). El arranque sigue teniendo pausas de hasta
+0,3 s mientras se pinta; quitarlas del todo pide pintar en un hilo aparte (Web Worker con `OffscreenCanvas`), anotado
+para la v2.
+
+Pruebas: `vivo/repintado.unitaria.test.ts` (8 casos) y `e2e/funcionales/fondo.spec.ts` (no repinta al achicar la
+ventana; la animación cubre todo el fondo con zoom alto). Ambas se vieron en rojo con el motor anterior.
+**703 Vitest y 140 E2E en verde.** La prueba «link vencido» de `cuenta.spec.ts` falla de vez en cuando (1 de 32) con el
+motor anterior y con el nuevo: no es de este cambio.
+
+## 8. Vacíos para la v2
+
+- **Pintar el paisaje en un hilo aparte** (Web Worker con `OffscreenCanvas`): quitaría las pausas del arranque.
 
 - **Bloqueos de hoy en Auditoría:** se cuentan en la página cargada (50 registros). Un día con más de 50 acciones podría
   quedarse corto. Arreglo posible: un dato de resumen en el contrato 006.

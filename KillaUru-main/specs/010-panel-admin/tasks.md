@@ -274,6 +274,8 @@ KISS y Clean Code, sin tocar el backend ni los contratos. Es la v1 para presenta
 - [x] T121 E2E ajustados al diseño (tema, mapa, teclado, moderación, auditoría) y dos fallas de axe corregidas (contraste del pie y de la búsqueda de Usuarios, enlace subrayado en «Últimos cambios»); 682 Vitest, 136 E2E, ESLint, `tsc`, dependency-cruiser en verde · (FR-057, RNF-16)
 - [x] T122 Perfil del corredor en el Resumen (pedido del autor tras revisar el panel: «el mapita azul por kilómetro»): `scripts/generar-perfil.mjs` lee la vía del GeoJSON y la altitud SRTM 90 m (OpenTopoData) cada 2 km y escribe `config/perfilCorredor.ts`; `modelo/perfil.ts` (`altitudEnKm`, `puntoMasAlto`, `escalaPerfil`) y `PerfilCorredor` reemplazan a `FranjaCorredor`. Pruebas en rojo primero — `F/resumen/`, `config/` · (FR-019, FR-057)
 - [x] T123 Usuarios: con pantallas de unos 1 366 px los botones ⋮ de la tabla se montaban sobre «Revisión de privilegios»; ahora la tarjeta baja debajo de la tabla cuando no caben juntas — `C/estilos/paginas.css` · (FR-031, FR-057)
+- [x] T124 Fondo del acceso sin trabones con el zoom: `vivo/repintado.ts` (`hayQueRepintar` compara píxeles reales, CSS × densidad; `otroModo`, `claveCapas`) y el motor estira lo pintado; mide el fondo con `ResizeObserver` y no la ventana, así con zoom alto la animación cubre lo mismo que la foto (antes se veían dos lunas). Pruebas en rojo primero: `repintado.unitaria.test.ts` y `e2e/funcionales/fondo.spec.ts` — `C/ui/paisaje/` · (FR-053)
+- [x] T125 Los dos temas se pintan antes de mostrar la animación (mientras se ve la foto quieta): el primer cambio de tema ya no congela la animación (medido en la PC del autor: el peor cuadro pasó de 1,6 s a 34 ms) — `vivo/motor.ts` · (FR-053)
 
 ---
 

@@ -4,12 +4,20 @@ import { pintarCuadro } from './cuadro'
 import { ajustarEscena, marco } from './estado'
 import { nuevoEstadoAuto } from './movimiento'
 import type { Modo } from './paletas'
+import { claveCapas, hayQueRepintar, otroModo, type Medida } from './repintado'
 import { contexto, lienzoNuevo } from './utilidades'
 
 /** Lo que el componente necesita del fondo: cambiar de tema y apagarlo al salir de la página. */
 export interface FondoEnMarcha { cambiarModo(modo: Modo): void; detener(): void }
 
 const prefiereQuieto = (): boolean => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * La medida que pide el fondo ahora: el encuadre 16:9 que lo cubre (como la foto, con `object-fit: cover`) y la
+ * densidad (hasta 2×, más no se nota). Se mide el fondo y no la ventana: con zoom alto la página baja y el fondo es
+ * más alto que la ventana; medido con la ventana, la animación quedaba más chica que la foto y se veían dos lunas.
+ */
+const medidaDe = (fondo: HTMLElement): Medida => ({ ...marco(fondo.clientWidth, fondo.clientHeight), dpr: Math.min(2, devicePixelRatio || 1) })
 
 /**
  * Arranca el paisaje animado en el lienzo. Devuelve null si el navegador no puede dibujar en 2D (se queda el paisaje
@@ -29,24 +37,32 @@ interface Rendimiento { cuadros: number; segundos: number; medido: boolean }
 class Motor implements FondoEnMarcha {
   private readonly cache = new Map<string, Capas>()
   private an: Animacion | null = null
+  private medida: Medida = { ancho: 0, alto: 0, dpr: 1 }
   private generacion = 0
   private cuadroPedido = 0
   private ultimo = 0
   private reloj = 0
   private esperaTamano: ReturnType<typeof setTimeout> | undefined
+  private vigia: ResizeObserver | null = null
   private readonly quieto = prefiereQuieto()
   private readonly rend: Rendimiento = { cuadros: 0, segundos: 0, medido: false }
-  private readonly alCambiarTamano = (): void => { clearTimeout(this.esperaTamano); this.esperaTamano = setTimeout(() => this.reconstruir(true), 150) }
+  private readonly alCambiarTamano = (): void => { clearTimeout(this.esperaTamano); this.esperaTamano = setTimeout(this.ajustarTamano, 150) }
 
   constructor(private readonly lienzo: HTMLCanvasElement, private readonly ctx: CanvasRenderingContext2D, private modo: Modo,
     private alListo: (() => void) | null) {}
 
+  /** El fondo es el contenedor del lienzo: el mismo que cubre la foto. */
+  private get fondo(): HTMLElement { return this.lienzo.parentElement ?? document.documentElement }
+
+  /** Vigila el tamaño del fondo: cambia con la ventana, con el zoom y cuando la tarjeta crece (un aviso de error). */
   arrancar(): void {
-    addEventListener('resize', this.alCambiarTamano)
+    this.medida = medidaDe(this.fondo)
+    if (typeof ResizeObserver === 'function') { this.vigia = new ResizeObserver(this.alCambiarTamano); this.vigia.observe(this.fondo) }
     this.reconstruir(false)
     if (!this.quieto) this.cuadroPedido = requestAnimationFrame(this.bucle)
   }
 
+  /** Con las capas de los dos temas ya pintadas (ver `pintarAmbosTemas`), cambiar de tema es inmediato. */
   cambiarModo(modo: Modo): void {
     if (modo === this.modo) return
     this.modo = modo
@@ -56,25 +72,53 @@ class Motor implements FondoEnMarcha {
   detener(): void {
     this.generacion++
     cancelAnimationFrame(this.cuadroPedido); clearTimeout(this.esperaTamano)
-    removeEventListener('resize', this.alCambiarTamano)
+    this.vigia?.disconnect()
     this.cache.clear()
   }
 
-  /** Ajusta el tamaño y prepara las capas del modo actual sin detener la animación de las capas anteriores. */
+  /** Zoom o ventana nueva: casi siempre basta estirar lo pintado; se repinta solo si faltan píxeles (`hayQueRepintar`). */
+  private readonly ajustarTamano = (): void => {
+    const nueva = medidaDe(this.fondo)
+    if (!hayQueRepintar(this.medida, nueva)) { this.estirar(); return }
+    this.cache.clear(); this.medida = nueva
+    this.reconstruir(true)
+  }
+
+  /** El lienzo conserva sus píxeles y el navegador lo muestra al tamaño de la pantalla, como una foto ampliada. */
+  private estirar(): void {
+    const { ancho, alto } = marco(this.fondo.clientWidth, this.fondo.clientHeight)
+    this.lienzo.style.width = `${ancho}px`; this.lienzo.style.height = `${alto}px`
+  }
+
+  /** Prepara las capas del modo actual, a la medida pintada, sin detener la animación de las capas anteriores. */
   private reconstruir(cambioDeTamano: boolean): void {
-    const dpr = Math.min(2, devicePixelRatio || 1), generacion = ++this.generacion
-    if (cambioDeTamano) this.cache.clear()
+    const { ancho, alto, dpr } = this.medida, generacion = ++this.generacion
     const copia = cambioDeTamano ? null : this.copiaDelLienzo()
-    const { ancho, alto } = marco(innerWidth, innerHeight)
     ajustarEscena(ancho, alto, dpr, this.modo)
     this.lienzo.width = Math.round(ancho * dpr); this.lienzo.height = Math.round(alto * dpr)
-    this.lienzo.style.width = `${ancho}px`; this.lienzo.style.height = `${alto}px`
-    const clave = `${this.modo}|${ancho}|${alto}|${dpr}`, guardadas = this.cache.get(clave)
+    this.estirar()
+    const guardadas = this.cache.get(claveCapas(this.modo, this.medida))
     if (guardadas) { this.usarCapas(guardadas, copia); return }
-    void construirCapas(this.ctx, () => generacion === this.generacion).then((capas) => {
-      if (!capas || generacion !== this.generacion) return
-      this.cache.set(clave, capas); this.usarCapas(capas, copia)
-    })
+    void this.pintarAmbosTemas(generacion).then((capas) => { if (capas) this.usarCapas(capas, copia) })
+  }
+
+  /**
+   * Pinta las capas del tema actual y, enseguida, las del otro, antes de mostrarlas: mientras tanto se ve la foto quieta
+   * (o el paisaje anterior), así la pausa no se nota y el primer cambio de tema ya no traba la animación.
+   */
+  private async pintarAmbosTemas(generacion: number): Promise<Capas | null> {
+    const seguir = (): boolean => generacion === this.generacion, { ancho, alto, dpr } = this.medida
+    const capas = await construirCapas(this.ctx, seguir)
+    if (!capas || !seguir()) return null
+    this.cache.set(claveCapas(this.modo, this.medida), capas)
+    const otro = otroModo(this.modo)
+    if (this.cache.has(claveCapas(otro, this.medida))) return capas
+    ajustarEscena(ancho, alto, dpr, otro)
+    const otras = await construirCapas(this.ctx, seguir)
+    if (!seguir()) return null // otro `reconstruir` ya tomó la escena: no tocarla
+    ajustarEscena(ancho, alto, dpr, this.modo)
+    if (otras) this.cache.set(claveCapas(otro, this.medida), otras)
+    return capas
   }
 
   private copiaDelLienzo(): HTMLCanvasElement | null {

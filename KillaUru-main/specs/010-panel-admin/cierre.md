@@ -1,7 +1,7 @@
 # Cierre de spec 010 — Panel administrativo
 
 **Revisado:** 2026-11-28. **Estado:** E2E local completado; cierre de producción no acreditado.
-**Seguimiento:** 118/125 tareas marcadas; 7 pendientes en tasks.md (T087–T091, T093 y T094).
+**Seguimiento:** 120/127 tareas marcadas; 7 pendientes en tasks.md (T087–T091, T093 y T094).
 [Requisitos](spec.md) · [Tareas](tasks.md) · [Pruebas](pruebas.md) · [Plan de cierre global](../../docs/guias/cierre-y-despliegue.md)
 
 ## Dependencias
@@ -93,3 +93,5 @@ Después, T122–T123: el Resumen muestra el perfil de altitud real de la vía (
 Usuarios la tarjeta de revisión baja cuando la pantalla es angosta. **695 Vitest y 136 E2E en verde.**
 Luego T124–T125: el fondo del acceso no se repinta con el zoom (se estira) y deja listos los dos temas; zoom y cambio de
 tema pasaron de 1 a 2,4 s de tareas largas a ninguna. **703 Vitest y 140 E2E.**
+Por último, T126–T127: un ayudante (Web Worker) pinta el paisaje en otro hilo y la animación entra después de unos
+cuadros invisibles; la tarea más larga de la página al abrir bajó de 471 ms a menos de 250. **719 Vitest y 142 E2E.**

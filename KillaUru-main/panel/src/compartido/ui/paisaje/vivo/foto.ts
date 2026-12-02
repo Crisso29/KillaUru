@@ -1,5 +1,5 @@
 import type { Animacion } from './animados'
-import { construirCapas } from './capas'
+import { armarCapas, pintarCapas } from './capas'
 import { pintarCuadro } from './cuadro'
 import { ajustarEscena } from './estado'
 import { nuevoEstadoAuto } from './movimiento'
@@ -13,8 +13,9 @@ import { contexto, lienzoNuevo } from './utilidades'
  */
 export async function pintarFoto(modo: Modo, ancho: number, alto: number): Promise<HTMLCanvasElement> {
   ajustarEscena(ancho, alto, 1, modo)
-  const lienzo = lienzoNuevo(ancho, alto), ctx = contexto(lienzo), capas = await construirCapas(ctx, () => true)
-  if (!capas) throw new Error('No se pudieron pintar las capas del fondo')
+  const lienzo = lienzoNuevo(ancho, alto), ctx = contexto(lienzo), pintadas = await pintarCapas(() => true)
+  if (!pintadas) throw new Error('No se pudieron pintar las capas del fondo')
+  const capas = armarCapas(pintadas, ctx)
   const auto = { ...nuevoEstadoAuto(), espera: 1 }
   const an: Animacion = { capas: { ...capas, luciernagas: [] }, auto, ligero: true, fugaz: null, proxFugaz: 6, grano: 0, previo: null, fundido: 0 }
   pintarCuadro(ctx, an, 0, 0, true)

@@ -130,9 +130,36 @@ ventana; la animación cubre todo el fondo con zoom alto). Ambas se vieron en ro
 **703 Vitest y 140 E2E en verde.** La prueba «link vencido» de `cuenta.spec.ts` falla de vez en cuando (1 de 32) con el
 motor anterior y con el nuevo: no es de este cambio.
 
+### 7.1 El ayudante (T126–T127)
+
+El autor aprobó el paso siguiente: pintar en otro hilo. Funciona como un ayudante en otra cocina:
+
+1. Al abrir, la página le pide al ayudante (Web Worker) «pinta la noche a 1366 × 768».
+2. El ayudante pinta en un lienzo propio (`OffscreenCanvas`) y entrega cada capa como `ImageBitmap`, que viaja sin
+   copiarse. La página solo las pega en pantalla.
+3. El tema actual se muestra apenas llega; el otro se pinta por detrás.
+4. La primera vez que se dibujan, la tarjeta gráfica tarda hasta 1,5 s en cargarlas. Por eso los primeros 3 cuadros se
+   dibujan invisibles, detrás de la foto, y recién después entra la animación con su fundido.
+
+**No cambia la arquitectura:** ni contenedores (C4), ni API, ni contratos, ni la CSP (el ayudante es un archivo del
+mismo panel). Es un cambio dentro de `paisaje/vivo/`, anotado en el *Complexity Tracking* de `plan.md`. Un solo ayudante
+bastó: el segundo tema se pinta por detrás y nadie lo espera.
+
+| Medición | Antes | Con el ayudante |
+|---|---|---|
+| Tarea más larga de la página al abrir (E2E, navegador de pruebas) | 471 ms | menos de 250 ms (prueba en verde) |
+| Tareas largas al abrir y al cambiar de tema (PC del autor, producción) | 6 al abrir, 5 al cambiar (hasta 0,2 s) | ninguna |
+| Animación visible desde que abre (PC del autor) | 3,3 s; 5,1 s con los dos temas | 1,6 s |
+| Pausa de carga de la tarjeta gráfica (navegador de pruebas con GPU) | 2,1 s, ya con la animación visible | 1,2 a 1,7 s, detrás de la foto |
+
+La medición de la tercera fila se tomó con el panel del navegador visible; con el panel oculto el navegador dibuja un
+cuadro por segundo y esos números no sirven. En navegadores sin `OffscreenCanvas` (Safari anterior a la 17) se pinta en
+la página como antes. **719 Vitest y 142 E2E en verde.**
+
 ## 8. Vacíos para la v2
 
-- **Pintar el paisaje en un hilo aparte** (Web Worker con `OffscreenCanvas`): quitaría las pausas del arranque.
+- **Dibujar también la animación en el ayudante** (`transferControlToOffscreen`): la página no tocaría la tarjeta gráfica
+  ni siquiera al cargar las capas.
 
 - **Bloqueos de hoy en Auditoría:** se cuentan en la página cargada (50 registros). Un día con más de 50 acciones podría
   quedarse corto. Arreglo posible: un dato de resumen en el contrato 006.

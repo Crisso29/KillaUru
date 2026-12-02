@@ -26,8 +26,8 @@ Conteos de casillas en `tasks.md`, recontados el 2026-11-28; no son cobertura ni
 | 007 | Dashboard | 24/26 | 2 |
 | 008 | Android | 123/134 | 11 |
 | 009 | Dataset/modelo | 45/74 | 29 |
-| 010 | Panel | 118/125 | 7 |
-| **Total** | | **616/685** | **69** |
+| 010 | Panel | 120/127 | 7 |
+| **Total** | | **618/687** | **69** |
 
 Panel tenía 88 tareas marcadas. Se reabrieron 11 por E2E vacíos u omitidos:
 T032, T033, T034, T050, T058, T062, T068, T081, T085, T086 y T087.
@@ -117,7 +117,7 @@ La deuda técnica ya demostrada (procesamiento, pools, *healthcheck*, prueba int
 - **Panel — pantallas de acceso (2026-11-28):** [tarjeta de 480 px, ojo para ver la contraseña, requisitos con check y medidor, paisaje del corredor](evidencias/pruebas/2026-11-28-panel-acceso/README.md). FR-051…FR-053, T095–T102 con TDD; 548 Vitest (85,2 % de líneas), 126 E2E sin reintentos, ESLint, `tsc -b`, dependency-cruiser y build en verde.
 - **Panel — modo claro y oscuro (2026-11-28):** [interruptor en la barra y en el acceso; sin elección sigue al sistema y la elección se recuerda](evidencias/pruebas/2026-11-28-panel-tema/README.md). FR-054, T103–T108 con TDD. 575 Vitest (85,3 % de líneas), 134 E2E sin reintentos, ESLint, `tsc -b`, dependency-cruiser y build en verde.
 - **Panel — fondo animado del acceso (2026-11-30):** paisaje andino en canvas (noche: auto con luces blancas, luciérnagas, luna; día: sol, cóndores, polen) sobre una foto quieta del mismo paisaje (WebP propia, 60 kB de noche y 82 kB de día) que se ve primero, con el mismo encuadre 16:9, así no salta a otro dibujo. Medido en desarrollo: al cambiar de tema el pintado va en partes de 220 ms como máximo (antes un solo bloque de ~0,5 s). 631 Vitest aprobadas (se borraron las 13 del SVG anterior, que ya no se usa), ESLint y TypeScript sin errores, presupuesto `index-` 108,5 kB / 120 kB. FR-053
-- **Panel — diseño 2026-12 de las cinco pantallas (2026-12-02):** [menú lateral oscuro, titulares calculados, mapa con tarjetas flotantes, Moderación con cola y detalle, Usuarios y Auditoría nuevos](evidencias/pruebas/2026-12-02-panel-diseno/README.md). FR-057, T114–T121 con TDD; backend y contratos sin cambios. 682 Vitest, 136 E2E sin violaciones de axe, ESLint, `tsc` y dependency-cruiser en verde. Local, API simulada. Luego T122–T123: perfil de altitud del Resumen y Usuarios sin botones encimados (695 Vitest, 136 E2E). T124–T125: fondo del acceso sin trabones con zoom ni cambio de tema (703 Vitest, 140 E2E).
+- **Panel — diseño 2026-12 de las cinco pantallas (2026-12-02):** [menú lateral oscuro, titulares calculados, mapa con tarjetas flotantes, Moderación con cola y detalle, Usuarios y Auditoría nuevos](evidencias/pruebas/2026-12-02-panel-diseno/README.md). FR-057, T114–T121 con TDD; backend y contratos sin cambios. 682 Vitest, 136 E2E sin violaciones de axe, ESLint, `tsc` y dependency-cruiser en verde. Local, API simulada. Luego T122–T123: perfil de altitud del Resumen y Usuarios sin botones encimados (695 Vitest, 136 E2E). T124–T125: fondo del acceso sin trabones con zoom ni cambio de tema (703 Vitest, 140 E2E). T126–T127: el paisaje se pinta en un ayudante (Web Worker) y entra sin tirón (719 Vitest, 142 E2E).
 - **Despliegue preparado para AWS (2026-11-29, sin desplegar aún):** `cd.yml` publica la imagen de la API para
   amd64 y arm64 (antes solo arm64), para la demo del sprint 3 en una EC2 x86 de AWS (`killauru.app`); Oracle A1
   sigue siendo la producción de R-04. Se corrigió la ruta SSH del túnel (`ssh://172.30.0.1:22`, antes `localhost`,

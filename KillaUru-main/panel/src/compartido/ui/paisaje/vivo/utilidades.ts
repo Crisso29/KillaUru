@@ -109,8 +109,20 @@ export function crestas2(rd: Ruido2, x: number, y: number, octavas: number): num
   return suma / total
 }
 
+/**
+ * Una imagen ya pintada, lista para `drawImage`: un lienzo si se pintó en la página, o un `ImageBitmap` si la pintó el
+ * ayudante (Web Worker) y la entregó sin copiarla.
+ */
+export type Imagen = HTMLCanvasElement | ImageBitmap
+
+/**
+ * Lienzo nuevo para pintar. En el ayudante no hay `document`: se usa `OffscreenCanvas`, que tiene la misma API de
+ * dibujo 2D; por eso se presenta con el mismo tipo y el resto del código pinta igual en los dos lugares.
+ */
 export function lienzoNuevo(ancho: number, alto: number): HTMLCanvasElement {
-  const lienzo = document.createElement('canvas')
+  const lienzo = typeof document === 'undefined'
+    ? (new OffscreenCanvas(1, 1) as unknown as HTMLCanvasElement)
+    : document.createElement('canvas')
   lienzo.width = Math.max(1, Math.ceil(ancho)); lienzo.height = Math.max(1, Math.ceil(alto))
   return lienzo
 }

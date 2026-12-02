@@ -1,12 +1,12 @@
 import { astro, esDia, esc } from './estado'
 import { LUCIERNAGAS } from './paletas'
-import { azar, contexto, en, fbm2, fbm2p, lienzoNuevo, mezcla, pixeles, rgb, rgba, ruido2, sat } from './utilidades'
+import { azar, contexto, en, fbm2, fbm2p, lienzoNuevo, mezcla, pixeles, rgb, rgba, ruido2, sat, type Imagen } from './utilidades'
 
 /** Luciérnaga (de noche) o mota de polen (de día) a un costado de la vía. `alza` sube cuando pasa el auto. */
 export interface Luciernaga { z: number; lado: number; dist: number; y0: number; fase: number; frec: number; deriva: number; alza: number }
 export interface Estrella { x: number; y: number; brillo: number; fase: number; vel: number; tam: number }
-export interface Nube { img: HTMLCanvasElement; x: number; y: number; ancho: number; vel: number }
-export interface BandaNiebla { img: HTMLCanvasElement; y: number; alto: number; escala: number; vel: number; alfa: number }
+export interface Nube { img: Imagen; x: number; y: number; ancho: number; vel: number }
+export interface BandaNiebla { img: Imagen; y: number; alto: number; escala: number; vel: number; alfa: number }
 
 export function crearLuciernagas(cantidad: number, dia: boolean): Luciernaga[] {
   const az = azar(dia ? 404 : 303)

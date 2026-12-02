@@ -37,7 +37,7 @@ function usePaisajeAnimado(lienzo: RefObject<HTMLCanvasElement | null>, modo: Mo
     // El código del paisaje animado llega en un archivo aparte, después de que el formulario ya se ve
     void import('./vivo/motor').then(({ iniciarFondo }) => {
       if (!activo || !lienzo.current) return
-      fondo.current = iniciarFondo(lienzo.current, modoDeTema(temaActual()), () => setListo(true))
+      fondo.current = iniciarFondo(lienzo.current, modoDeTema(temaActual()), setListo)
     })
     return () => { activo = false; fondo.current?.detener(); fondo.current = null }
   }, [lienzo])

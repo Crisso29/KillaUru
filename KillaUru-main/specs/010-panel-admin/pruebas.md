@@ -105,6 +105,8 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 - [fuerza.unitaria.test.ts](../../panel/src/funcionalidades/cuenta/modelo/fuerza.unitaria.test.ts): niveles del medidor de fuerza (FR-052)
 - [movimiento.unitaria.test.ts](../../panel/src/compartido/ui/paisaje/vivo/movimiento.unitaria.test.ts): fondo animado del acceso: el auto avanza, detecta cada bache una vez, espera y reaparece; las luciérnagas se alzan al pasar el auto (FR-053)
 - [escena.unitaria.test.ts](../../panel/src/compartido/ui/paisaje/vivo/escena.unitaria.test.ts): punto de fuga, encuadre 16:9 igual al de la foto, niebla entre 0 y 1, luna y sol fuera de la tarjeta, azar con semilla y niebla que se repite sin costura (FR-053)
+- [repintado.unitaria.test.ts](../../panel/src/compartido/ui/paisaje/vivo/repintado.unitaria.test.ts): con el zoom se estira lo pintado; solo se repinta si faltan más de un 25 % de píxeles (FR-053)
+- [arranque.unitaria.test.ts](../../panel/src/compartido/ui/paisaje/vivo/arranque.unitaria.test.ts): la medición de equipo lento ignora la pausa de carga del primer segundo (FR-053)
 - [tokenDelFragmento.unitaria.test.ts](../../panel/src/funcionalidades/cuenta/modelo/tokenDelFragmento.unitaria.test.ts)
 - [descarga.unitaria.test.ts](../../panel/src/funcionalidades/exportacion/modelo/descarga.unitaria.test.ts)
 - [solicitud.unitaria.test.ts](../../panel/src/funcionalidades/exportacion/modelo/solicitud.unitaria.test.ts)

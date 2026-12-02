@@ -124,6 +124,11 @@ producción):
 que lo único que llega después es el movimiento (el auto y las luciérnagas). El arranque sigue teniendo pausas de hasta
 0,3 s mientras se pinta; un hilo aparte (Web Worker) se probó y no las quita (ver 7.1).
 
+**Corrección (T126), tras la revisión del autor:** esos 2 s se notaban: «ahora demora más en fluir». Ahora se pinta solo
+el tema actual y la animación aparece como antes (1,8 a 2,2 s). Al cambiar a un tema que aún no está pintado, la
+animación se oculta, se ve al instante la foto del tema nuevo y la animación vuelve con su fundido: ya no hay un cuadro
+congelado a la vista. El estirado con el zoom se queda.
+
 Pruebas: `vivo/repintado.unitaria.test.ts` (8 casos) y `e2e/funcionales/fondo.spec.ts` (no repinta al achicar la
 ventana; la animación cubre todo el fondo con zoom alto). Ambas se vieron en rojo con el motor anterior.
 **703 Vitest y 140 E2E en verde.** La prueba «link vencido» de `cuenta.spec.ts` falla de vez en cuando (1 de 32) con el
@@ -135,11 +140,16 @@ Se probaron dos formas de pintar el paisaje en otro hilo y se midieron contra es
 
 | Versión | La animación aparece | Pausa al aparecer | Fluida desde |
 |---|---|---|---|
-| Esta (sin ayudante) | 1,7 a 2,1 s | ~2 s | ~4,2 s |
+| Sin ayudante, solo el tema actual (la elegida) | 1,7 a 2,1 s | ~2 s | ~4,2 s |
 | El ayudante pinta y la página dibuja (`ImageBitmap`) | 2,7 a 3 s | 0 a 1 cuadro/s durante 5–6 s | 8 a 9 s |
 | El ayudante pinta y dibuja (`transferControlToOffscreen`) | 4,7 a 5 s | ~4,5 s | ~9,5 s |
 
-El autor comparó las dos en su Chrome y eligió esta. La pausa no viene de quién pinta, sino de la primera vez que la
+El autor comparó las versiones en su Chrome y eligió la primera.
+
+**De dónde viene la pausa de ~2 s:** con Long Animation Frames se vio que nuestro código usa 6 ms de ese cuadro y la
+página está libre; tampoco es Cloudflare (sin su widget, igual). Es la tarjeta gráfica recibiendo las imágenes la primera
+vez. Se probó dibujar invisible hasta que fuera suave (10 cuadros seguidos): nunca se ve el tirón, pero la animación
+aparece a los ~5 s. El autor comparó las dos y prefirió que aparezca antes. La pausa no viene de quién pinta, sino de la primera vez que la
 tarjeta gráfica recibe las capas grandes; llevarla a otro hilo no la acorta. La versión con ayudante se publicó en
 `e0432a4` y se revirtió.
 

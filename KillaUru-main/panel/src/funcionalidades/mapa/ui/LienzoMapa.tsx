@@ -8,6 +8,7 @@ import { ControlesMapa } from './ControlesMapa'
 import { TEXTOS_MAPA } from '../textos'
 import { useMapaBase } from './useMapaBase'
 import { volarAAnomalia } from './movimientos'
+import { useMargenesDeTarjetas } from './useMargenesDeTarjetas'
 
 interface Props {
   datos: ColeccionAnomalias | null | undefined
@@ -21,11 +22,12 @@ function encuadrar(mapa: maplibregl.Map, datos: ColeccionAnomalias) {
   const puntos = datos.features.map((feature) => feature.geometry.coordinates as [number, number])
   if (puntos.length === 0) return
   const limites = puntos.reduce((caja, punto) => caja.extend(punto), new maplibregl.LngLatBounds(puntos[0], puntos[0]))
-  mapa.fitBounds(limites, { padding: 80, maxZoom: 13, duration: 0 })
+  mapa.fitBounds(limites, { padding: 40, maxZoom: 13, duration: 0 }) // más lo que tapan las tarjetas (setPadding)
 }
 
 export function LienzoMapa({ datos, anomaliaId, onSeleccionar }: Props) {
   const { contenedor, mapaRef, listo, respaldo } = useMapaBase(onSeleccionar)
+  useMargenesDeTarjetas(mapaRef, contenedor)
   useDatosEnMapa(mapaRef, listo, datos)
   useResaltado(mapaRef, listo, anomaliaId)
   useVueloAlElegir(mapaRef, listo, datos, anomaliaId)

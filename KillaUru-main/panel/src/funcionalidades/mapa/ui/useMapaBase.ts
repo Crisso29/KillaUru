@@ -9,7 +9,7 @@ import { repintarIconos } from './repintarIconos'
 import { FUENTE_ANOMALIAS, CAPA_ANOMALIAS, FUENTE_CON_GRUPOS, capaAnomalias, capaGrupos } from './capas'
 import { escucharGrupos, repintarGrupos } from './eventosGrupos'
 import { conGlifosPropios } from '../modelo/glifos'
-import { limitesDelMapa } from '../modelo/limites'
+import { conHolgura, limitesDelMapa } from '../modelo/limites'
 import { prepararVia } from './viaEnMapa'
 
 maplibregl.setWorkerUrl(new URL('maplibre-gl/dist/maplibre-gl-csp-worker.js', import.meta.url).toString())
@@ -58,15 +58,15 @@ function crearMapa(contenedor: HTMLDivElement) {
 }
 
 /**
- * Fuera del recorte del corredor solo hay fondo vacío: no se deja mover ni alejar más allá de los límites del archivo
- * del mapa, y se abre mostrando el corredor entero. Si no se pueden leer, el mapa queda libre (no se cae).
+ * Fuera del recorte del corredor solo hay fondo vacío: no se deja mover ni alejar mucho más allá de los límites del
+ * archivo del mapa (ver `conHolgura`), y se abre mostrando el corredor entero en la parte que no tapan las tarjetas. Si no se pueden leer, el mapa queda libre (no se cae).
  */
 function limitarAlCorredor(mapa: maplibregl.Map) {
   new PMTiles(entorno.urlPmtiles).getHeader()
     .then((cabecera) => {
       const limites = limitesDelMapa(cabecera)
       if (!limites) return
-      mapa.setMaxBounds(limites)
+      mapa.setMaxBounds(conHolgura(limites)) // con holgura: la vía se puede sacar de debajo de las tarjetas
       mapa.fitBounds(limites, { animate: false })
     })
     .catch(() => undefined)

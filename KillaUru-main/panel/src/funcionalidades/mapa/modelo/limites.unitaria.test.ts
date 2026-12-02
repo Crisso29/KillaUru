@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { limitesDelMapa } from './limites'
+import { conHolgura, limitesDelMapa } from './limites'
 
 // FR-021 · El mapa base es un recorte del corredor (Pisco–Ayacucho). Fuera del recorte solo se ve el fondo vacío:
 // el panel no deja mover ni alejar más allá de los límites que trae el propio archivo del mapa (2026-11-30).
@@ -24,5 +24,19 @@ describe('Límites del mapa del corredor', () => {
 
     // Assert
     expect(limites).toBeNull()
+  })
+})
+
+describe('Holgura en los bordes del corredor', () => {
+  it('deja mover medio corredor más allá de cada extremo, para sacar la vía de debajo de las tarjetas', () => {
+    // Arrange
+    const limites = limitesDelMapa({ minLon: -76, minLat: -14, maxLon: -74, maxLat: -13 })!
+
+    // Act
+    const [[oeste, sur], [este, norte]] = conHolgura(limites)
+
+    // Assert — 2° de ancho: 1° más a cada lado; 1° de alto: 0,25° más arriba y abajo
+    expect([oeste, este]).toEqual([-77, -73])
+    expect([sur, norte]).toEqual([-14.25, -12.75])
   })
 })

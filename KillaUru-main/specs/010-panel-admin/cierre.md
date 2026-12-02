@@ -1,7 +1,7 @@
 # Cierre de spec 010 — Panel administrativo
 
 **Revisado:** 2026-11-28. **Estado:** E2E local completado; cierre de producción no acreditado.
-**Seguimiento:** 114/121 tareas marcadas; 7 pendientes en tasks.md (T087–T091, T093 y T094).
+**Seguimiento:** 116/123 tareas marcadas; 7 pendientes en tasks.md (T087–T091, T093 y T094).
 [Requisitos](spec.md) · [Tareas](tasks.md) · [Pruebas](pruebas.md) · [Plan de cierre global](../../docs/guias/cierre-y-despliegue.md)
 
 ## Dependencias
@@ -89,3 +89,5 @@ calculado de los contratos, mapa con tarjetas flotantes, Moderación con cola y 
 privilegios» y Auditoría con tarjeta «Inmutable» (FR-057). T114–T121 con TDD. Backend y contratos sin cambios.
 **682 Vitest, 136 E2E (Chromium y Edge) incluida axe sin violaciones, ESLint, `tsc`, dependency-cruiser en verde.**
 Local con la API simulada; [evidencia](../../docs/seguimiento/evidencias/pruebas/2026-12-02-panel-diseno/README.md).
+Después, T122–T123: el Resumen muestra el perfil de altitud real de la vía (SRTM 90 m) con las anomalías encima, y en
+Usuarios la tarjeta de revisión baja cuando la pantalla es angosta. **695 Vitest y 136 E2E en verde.**

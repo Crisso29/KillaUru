@@ -206,8 +206,6 @@ kbd{font-family:var(--f-body);font-size:11px;font-weight:500;border:1px solid va
 .modal-f small{font-size:11px;color:var(--ink-3);display:flex;gap:4px;align-items:center}
 .modal-f div{display:flex;gap:var(--s-8)}
 .otoast{position:absolute;right:var(--s-21);bottom:var(--s-21);background:var(--ink);color:var(--surface);padding:var(--s-8) var(--s-13);border-radius:6px;font-size:13px;z-index:70;box-shadow:var(--shadow-lg);display:flex;gap:var(--s-8);align-items:center}
-.strip text{fill:var(--ink-3);font-family:var(--f-data);font-size:10.5px}
-.strip .town{fill:var(--ink-2);font-family:var(--f-body);font-weight:600;font-size:11.5px}
 
 /* Adaptado: «Saltar al contenido» visible solo al recibir el foco (WCAG 2.4.1). */
 .saltar{position:absolute;left:-9999px;top:var(--s-8);z-index:100;background:var(--surface);padding:var(--s-8) var(--s-13);border-radius:6px;box-shadow:var(--shadow-lg)}
@@ -268,5 +266,3 @@ fieldset.seg{padding:0;min-inline-size:0}
 fieldset.seg{border:0;margin:0}
 .k .d span{white-space:nowrap}
 .chart text{font-size:13px}
-.strip text{font-size:13px}
-.strip .town{font-size:14px}

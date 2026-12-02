@@ -1,4 +1,4 @@
-import { PaginaResumen, RequiereAtencion, FranjaCorredor } from '@/funcionalidades/resumen'
+import { PaginaResumen, RequiereAtencion, PerfilCorredor } from '@/funcionalidades/resumen'
 import { usePorRevisar, usePendientes } from '@/funcionalidades/moderacion'
 import { useRevision } from '@/funcionalidades/usuarios'
 import { useMapaAdminFranja } from '@/funcionalidades/mapa'
@@ -13,7 +13,7 @@ export function ResumenConectado() {
     <PaginaResumen
       activas={activas?.features}
       requiereAtencionSlot={<RequiereAtencion porRevisar={porRevisar} pendientes={pendientes} revision={revision} />}
-      franjaSlot={<FranjaCorredor anomalias={activas?.features ?? []} />}
+      franjaSlot={<PerfilCorredor anomalias={activas?.features ?? []} />}
     />
   )
 }

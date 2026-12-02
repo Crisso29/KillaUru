@@ -46,6 +46,10 @@ export const TEXTOS_RESUMEN = {
     sistema: 'sistema',
   },
   franjaCorredor: 'Anomalías activas a lo largo del corredor',
+  perfil: {
+    subtitulo: 'Altitud en metros y anomalías activas por kilómetro.',
+    fuente: 'Fuente: reportes de la app KillaUru. Altitud: SRTM 90 m (NASA) cada 2 km. Cada franja de abajo es un tramo de 10 km.',
+  },
   descripcion: (dia: string) => `Corredor PE-28A, de Pisco a Ayacucho. ${dia}, hora de Lima.`,
   selector: {
     dias7: '7 d',

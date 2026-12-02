@@ -272,6 +272,8 @@ KISS y Clean Code, sin tocar el backend ni los contratos. Es la v1 para presenta
 - [x] T119 Moderación con cola y detalle (`ColaCasos`, `CabeceraCaso`, `DetallePorRevisar`, `DetallePendiente`; borradas las tablas); el caso elegido vive en `?caso=` — `F/moderacion/` · (FR-028, FR-029, FR-057)
 - [x] T120 Usuarios (`titularUsuarios`, `TarjetaRevision` con RNF-10, reemplaza `AvisoRevision`) y Auditoría (`titularAuditoria`, tarjeta «Inmutable», categorías con botones); pruebas en rojo primero — `F/usuarios/`, `F/auditoria/` · (FR-031, FR-034, FR-035, FR-057)
 - [x] T121 E2E ajustados al diseño (tema, mapa, teclado, moderación, auditoría) y dos fallas de axe corregidas (contraste del pie y de la búsqueda de Usuarios, enlace subrayado en «Últimos cambios»); 682 Vitest, 136 E2E, ESLint, `tsc`, dependency-cruiser en verde · (FR-057, RNF-16)
+- [x] T122 Perfil del corredor en el Resumen (pedido del autor tras revisar el panel: «el mapita azul por kilómetro»): `scripts/generar-perfil.mjs` lee la vía del GeoJSON y la altitud SRTM 90 m (OpenTopoData) cada 2 km y escribe `config/perfilCorredor.ts`; `modelo/perfil.ts` (`altitudEnKm`, `puntoMasAlto`, `escalaPerfil`) y `PerfilCorredor` reemplazan a `FranjaCorredor`. Pruebas en rojo primero — `F/resumen/`, `config/` · (FR-019, FR-057)
+- [x] T123 Usuarios: con pantallas de unos 1 366 px los botones ⋮ de la tabla se montaban sobre «Revisión de privilegios»; ahora la tarjeta baja debajo de la tabla cuando no caben juntas — `C/estilos/paginas.css` · (FR-031, FR-057)
 
 ---
 

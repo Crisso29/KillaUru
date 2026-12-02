@@ -38,7 +38,10 @@
 
 /* Usuarios (diseño 2026-12): tabla a la izquierda y «Revisión de privilegios» a la derecha */
 .usuarios{display:flex;flex-direction:column;gap:18px}
-.usuarios-cuerpo{display:grid;grid-template-columns:minmax(0,1fr) 352px;gap:16px;align-items:start}
+/* La tabla necesita unos 760 px: si junto a la revisión no caben, la revisión baja (antes los ⋮ se le montaban). */
+.usuarios-cuerpo{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.usuarios-cuerpo>.card:first-child{flex:999 1 760px;min-width:0}
+.usuarios-cuerpo>.tarjeta-revision{flex:1 1 320px}
 .usuarios-cuerpo>.card>.toolbar{padding:14px 16px}
 .tarjeta-revision{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 .tarjeta-revision h2{font-size:15px;font-weight:600;margin:0}
@@ -66,3 +69,23 @@
 .integridad .integridad-total span{font-size:12px}
 .filtros-auditoria{display:flex;flex-direction:column;gap:10px}
 .filtros-auditoria>.seg{margin-left:0;align-self:flex-start;flex-wrap:wrap}
+
+/* Perfil del corredor en el Resumen: la vía en azul, sus anomalías y las placas km debajo. */
+.perfil-corredor svg{display:block;width:100%;height:auto;overflow:visible;margin-top:8px}
+.perfil-corredor text{font-family:var(--f-data);font-size:17px;fill:var(--ink-3)}
+.perfil-guia{stroke:var(--grid)}
+.perfil-degradado-alto{stop-color:var(--dato);stop-opacity:.34}
+.perfil-degradado-bajo{stop-color:var(--dato);stop-opacity:.04}
+.perfil-area{fill:url(#perfil-degradado)}
+.perfil-linea{fill:none;stroke:var(--dato);stroke-width:2;stroke-linejoin:round}
+.perfil-cima line{stroke:var(--eje)}
+.perfil-corredor .perfil-cima text{font-family:var(--f-body);font-size:19px;fill:var(--ink-2)}
+.perfil-punto circle{stroke:var(--surface);stroke-width:2.5}
+.perfil-corredor .perfil-punto text{fill:var(--ink);font-size:19px;font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:4px}
+.perfil-eje{position:relative;height:54px;margin-top:8px}
+.perfil-placa{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px}
+.perfil-placa:first-child{transform:none;align-items:flex-start}
+.perfil-placa:last-child{transform:translateX(-100%);align-items:flex-end}
+.perfil-placa .placa{height:30px;min-width:36px}
+.perfil-placa>b{font-size:12px;font-weight:500;color:var(--ink-2)}
+.perfil-fuente{font-size:12px;color:var(--ink-3);margin-top:6px}

@@ -75,7 +75,28 @@ tema (volver a claro con «Modo claro»), mapa y teclado (interruptores), modera
 En las capturas del mapa el fondo sale vacío: el navegador de captura no carga el mapa base. Con el panel abierto
 normalmente, el mapa se ve.
 
-## 6. Vacíos para la v2
+## 6. Ajustes tras la revisión del autor (T122–T123)
+
+El autor revisó el panel con el zoom al 100 % y pidió dos cosas:
+
+1. **Resumen: «el mapita azul por kilómetro» del prototipo.** Ahora la tarjeta muestra la subida de la vía de Pisco
+   (74 m) hasta el punto más alto (4 729 m, km 234) y la bajada a Ayacucho. Cada anomalía activa es un punto en su km,
+   del color de su severidad. Abajo hay una franja por cada 10 km y las placas km.
+   **La altitud no se inventó:** sale del modelo SRTM de 90 m (NASA), leído cada 2 km sobre la vía del GeoJSON con
+   `scripts/generar-perfil.mjs`. El panel la guarda en un archivo fijo, así no depende de otro servicio en vivo.
+2. **Usuarios: los botones ⋮ se montaban sobre «Revisión de privilegios».** Pasaba en pantallas de unos 1 366 px:
+   la tabla no cabía junto a la tarjeta. Ahora, si no caben, la tarjeta baja debajo de la tabla.
+
+| Captura (1366 × 900) | Archivo |
+|---|---|
+| Resumen con el perfil, claro | [11](11-resumen-perfil-claro.png) |
+| Resumen con el perfil, oscuro | [12](12-resumen-perfil-oscuro.png) |
+| Usuarios con la revisión debajo | [13](13-usuarios-1366-oscuro.png) |
+
+Resultado: **695 Vitest en 107 archivos y 136 E2E** (Chromium y Edge, axe sin violaciones), ESLint, `tsc`,
+dependency-cruiser y presupuesto de tamaño en verde.
+
+## 7. Vacíos para la v2
 
 - **Bloqueos de hoy en Auditoría:** se cuentan en la página cargada (50 registros). Un día con más de 50 acciones podría
   quedarse corto. Arreglo posible: un dato de resumen en el contrato 006.

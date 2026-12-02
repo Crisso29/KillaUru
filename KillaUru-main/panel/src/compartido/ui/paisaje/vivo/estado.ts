@@ -22,14 +22,6 @@ export function ajustarEscena(ancho: number, alto: number, dpr: number, modo: Mo
   esc.cam.focal = alto * 1.05; esc.cam.horizonte = alto * 0.6; esc.cam.fuga = ancho * 0.79
 }
 
-/**
- * Encuadre 16:9 que cubre la pantalla, recortando lo que sobra por igual a cada lado (como `object-fit: cover`). La
- * foto quieta usa el mismo, así la animación cae justo encima de la foto, sin saltos.
- */
-export function marco(ancho: number, alto: number): { ancho: number; alto: number } {
-  return ancho / alto > 16 / 9 ? { ancho, alto: Math.round((ancho * 9) / 16) } : { ancho: Math.round((alto * 16) / 9), alto }
-}
-
 /** Cambia de modo un momento (para pintar las capas del otro tema) y lo devuelve al terminar. */
 export function conModo<T>(modo: Modo, pintar: () => T): T {
   const antes = esc.modo

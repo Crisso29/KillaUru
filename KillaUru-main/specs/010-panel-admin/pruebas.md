@@ -145,7 +145,8 @@ helpers ni resultados de ejecución. Los comandos anteriores indican cómo ejecu
 - [armazon.componente.test.tsx](../../panel/src/app/marco/armazon.componente.test.tsx): menú con página actual, migas, contador y marca DEMO
 - [rutasPublicas.componente.test.tsx](../../panel/src/app/rutasPublicas.componente.test.tsx): los enlaces `/cuenta/verificar|restablecer|invitacion` abren su página y su mensaje
 - [Avisos.componente.test.tsx](../../panel/src/compartido/ui/Avisos.componente.test.tsx)
-- [Turnstile.componente.test.tsx](../../panel/src/funcionalidades/login/ui/Turnstile.componente.test.tsx): el token llega al montaje vigente aunque el login se monte dos veces mientras carga el script (T101)
+- [Turnstile.componente.test.tsx](../../panel/src/funcionalidades/login/ui/Turnstile.componente.test.tsx): el token llega al montaje vigente aunque el login se monte dos veces mientras carga el script (T101); pide prioridad sobre el paisaje y la suelta con el token o al desmontarse (T128)
+- [turno.unitaria.test.ts](../../panel/src/compartido/ui/paisaje/turno.unitaria.test.ts): el paisaje espera a que termine el desafío anti-bot, o como máximo 5 s (FR-053)
 - [CampoContrasena.componente.test.tsx](../../panel/src/compartido/ui/CampoContrasena.componente.test.tsx): botón «Mostrar contraseña» con `aria-pressed` (FR-051)
 - [Dialogo.componente.test.tsx](../../panel/src/compartido/ui/Dialogo.componente.test.tsx)
 - [PaginaAuditoria.componente.test.tsx](../../panel/src/funcionalidades/auditoria/ui/PaginaAuditoria.componente.test.tsx)

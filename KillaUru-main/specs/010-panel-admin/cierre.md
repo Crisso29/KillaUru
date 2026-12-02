@@ -1,7 +1,7 @@
 # Cierre de spec 010 — Panel administrativo
 
 **Revisado:** 2026-11-28. **Estado:** E2E local completado; cierre de producción no acreditado.
-**Seguimiento:** 120/127 tareas marcadas; 7 pendientes en tasks.md (T087–T091, T093 y T094).
+**Seguimiento:** 121/128 tareas marcadas; 7 pendientes en tasks.md (T087–T091, T093 y T094).
 [Requisitos](spec.md) · [Tareas](tasks.md) · [Pruebas](pruebas.md) · [Plan de cierre global](../../docs/guias/cierre-y-despliegue.md)
 
 ## Dependencias
@@ -96,3 +96,5 @@ tema pasaron de 1 a 2,4 s de tareas largas a ninguna. **703 Vitest y 140 E2E.**
 T124–T126 se revirtieron a pedido del autor: el login volvió a la versión original (**700 Vitest y 136 E2E**).
 T127: el mapa encuadra en la parte que no tapan las tarjetas flotantes y deja arrastrar el inicio y el final de la vía
 fuera de ellas. **712 Vitest y 140 E2E.**
+T128: en el acceso, Cloudflare arranca a los 0,7 s (antes 3 a 3,7 s): el paisaje espera a que termine y se pinta una
+sola vez a 1280 × 720. **705 Vitest y 136 E2E.**

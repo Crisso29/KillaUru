@@ -3,6 +3,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render } from '@testing-library/react'
 import { Turnstile } from './Turnstile'
+import * as turno from '@/compartido/ui/paisaje/turno'
 
 /** Turnstile de prueba: al dibujar el widget entrega un token al instante. */
 function cargarTurnstileFalso() {
@@ -14,6 +15,7 @@ function cargarTurnstileFalso() {
 }
 
 afterEach(() => {
+  vi.restoreAllMocks()
   document.getElementById('turnstile-script')?.remove()
   delete window.turnstile
   delete window.onTurnstileLoad
@@ -53,5 +55,36 @@ describe('Turnstile', () => {
 
     // Assert
     expect(document.querySelectorAll('#turnstile-script')).toHaveLength(1)
+  })
+})
+
+describe('Turnstile con prioridad sobre el paisaje', () => {
+  it('al montarse pide prioridad, y la suelta apenas entrega el token', () => {
+    // Arrange
+    const soltar = vi.fn()
+    vi.spyOn(turno, 'pedirPrioridad').mockReturnValue(soltar)
+    render(<Turnstile onToken={vi.fn()} resetRef={{ current: null }} />)
+    const antes = soltar.mock.calls.length
+
+    // Act
+    cargarTurnstileFalso()
+
+    // Assert
+    expect(turno.pedirPrioridad).toHaveBeenCalledTimes(1)
+    expect(antes).toBe(0)
+    expect(soltar).toHaveBeenCalled()
+  })
+
+  it('si se desmonta antes de terminar, suelta la prioridad (el paisaje no queda esperando)', () => {
+    // Arrange
+    const soltar = vi.fn()
+    vi.spyOn(turno, 'pedirPrioridad').mockReturnValue(soltar)
+    const montado = render(<Turnstile onToken={vi.fn()} resetRef={{ current: null }} />)
+
+    // Act
+    montado.unmount()
+
+    // Assert
+    expect(soltar).toHaveBeenCalled()
   })
 })

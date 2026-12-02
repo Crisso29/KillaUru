@@ -1,7 +1,7 @@
 import type { Animacion } from './animados'
 import { construirCapas, type Capas } from './capas'
 import { pintarCuadro } from './cuadro'
-import { ajustarEscena, marco } from './estado'
+import { ajustarEscena } from './estado'
 import { nuevoEstadoAuto } from './movimiento'
 import type { Modo } from './paletas'
 import { contexto, lienzoNuevo } from './utilidades'
@@ -23,6 +23,13 @@ export function iniciarFondo(lienzo: HTMLCanvasElement, modo: Modo, alListo: () 
   return motor
 }
 
+/**
+ * El paisaje se pinta una sola vez, a un tamaño fijo de pantalla, y el navegador lo estira como la foto (`object-fit:
+ * cover`). Así es más chico de pintar y con el zoom o una ventana nueva no se vuelve a pintar. *(Pedido del autor
+ * 2026-12-02)*
+ */
+const MEDIDA = { ancho: 1280, alto: 720, dpr: 1 }
+
 /** Medición de los primeros segundos: si el equipo no llega a 40 cuadros por segundo, se apagan el viento y el grano. */
 interface Rendimiento { cuadros: number; segundos: number; medido: boolean }
 
@@ -33,43 +40,36 @@ class Motor implements FondoEnMarcha {
   private cuadroPedido = 0
   private ultimo = 0
   private reloj = 0
-  private esperaTamano: ReturnType<typeof setTimeout> | undefined
   private readonly quieto = prefiereQuieto()
   private readonly rend: Rendimiento = { cuadros: 0, segundos: 0, medido: false }
-  private readonly alCambiarTamano = (): void => { clearTimeout(this.esperaTamano); this.esperaTamano = setTimeout(() => this.reconstruir(true), 150) }
 
   constructor(private readonly lienzo: HTMLCanvasElement, private readonly ctx: CanvasRenderingContext2D, private modo: Modo,
     private alListo: (() => void) | null) {}
 
   arrancar(): void {
-    addEventListener('resize', this.alCambiarTamano)
-    this.reconstruir(false)
+    this.reconstruir()
     if (!this.quieto) this.cuadroPedido = requestAnimationFrame(this.bucle)
   }
 
   cambiarModo(modo: Modo): void {
     if (modo === this.modo) return
     this.modo = modo
-    this.reconstruir(false)
+    this.reconstruir()
   }
 
   detener(): void {
     this.generacion++
-    cancelAnimationFrame(this.cuadroPedido); clearTimeout(this.esperaTamano)
-    removeEventListener('resize', this.alCambiarTamano)
+    cancelAnimationFrame(this.cuadroPedido)
     this.cache.clear()
   }
 
-  /** Ajusta el tamaño y prepara las capas del modo actual sin detener la animación de las capas anteriores. */
-  private reconstruir(cambioDeTamano: boolean): void {
-    const dpr = Math.min(2, devicePixelRatio || 1), generacion = ++this.generacion
-    if (cambioDeTamano) this.cache.clear()
-    const copia = cambioDeTamano ? null : this.copiaDelLienzo()
-    const { ancho, alto } = marco(innerWidth, innerHeight)
+  /** Prepara las capas del modo actual sin detener la animación de las capas anteriores. */
+  private reconstruir(): void {
+    const { ancho, alto, dpr } = MEDIDA, generacion = ++this.generacion
+    const copia = this.copiaDelLienzo()
     ajustarEscena(ancho, alto, dpr, this.modo)
-    this.lienzo.width = Math.round(ancho * dpr); this.lienzo.height = Math.round(alto * dpr)
-    this.lienzo.style.width = `${ancho}px`; this.lienzo.style.height = `${alto}px`
-    const clave = `${this.modo}|${ancho}|${alto}|${dpr}`, guardadas = this.cache.get(clave)
+    this.lienzo.width = ancho; this.lienzo.height = alto
+    const clave = this.modo, guardadas = this.cache.get(clave)
     if (guardadas) { this.usarCapas(guardadas, copia); return }
     void construirCapas(this.ctx, () => generacion === this.generacion).then((capas) => {
       if (!capas || generacion !== this.generacion) return

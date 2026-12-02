@@ -1,6 +1,7 @@
 // T031 — widget Cloudflare Turnstile (R-009): script cargado solo aquí, render=explicit
 import { useEffect, useRef } from 'react'
 import { entorno } from '@/config/entorno'
+import { pedirPrioridad } from '@/compartido/ui/paisaje/turno'
 
 declare global {
   interface Window {
@@ -30,11 +31,14 @@ const URL_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render
 export function Turnstile({ onToken, resetRef }: Props) {
   const contenedor = useRef<HTMLDivElement>(null)
   const widgetId = useRef<string | null>(null)
+  // El desafío va primero: el paisaje del fondo (adorno) espera a que entregue el token o falle (ver `turno.ts`)
   useEffect(() => {
-    const montar = () => { widgetId.current = montarWidget(contenedor.current, onToken, () => { widgetId.current = null }) }
+    const soltar = pedirPrioridad()
+    const alToken = (token: string) => { soltar(); onToken(token) }
+    const montar = () => { widgetId.current = montarWidget(contenedor.current, alToken, () => { widgetId.current = null; soltar() }) }
     if (window.turnstile) montar()
     else esperarScript(montar)
-    return () => { widgetId.current = null }
+    return () => { widgetId.current = null; soltar() }
   }, [onToken])
   // Reiniciar el MISMO widget pide un desafío nuevo. Antes se olvidaba su id y el segundo intento fallido ya no
   // reiniciaba: se reenviaba un token usado y el servidor lo rechazaba siempre.

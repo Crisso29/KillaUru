@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } fro
 import { suscribirTema, temaActual } from '../../tema/preferencia'
 import type { Tema } from '../../tema/modelo/tema'
 import type { FondoEnMarcha } from './vivo/motor'
+import { esperarTurno } from './turno'
 import type { Modo } from './vivo/paletas'
 import fotoDia from './vivo/fotos/dia.webp'
 import fotoNoche from './vivo/fotos/noche.webp'
@@ -34,8 +35,9 @@ function usePaisajeAnimado(lienzo: RefObject<HTMLCanvasElement | null>, modo: Mo
   const [listo, setListo] = useState(false)
   useEffect(() => {
     let activo = true
-    // El código del paisaje animado llega en un archivo aparte, después de que el formulario ya se ve
-    void import('./vivo/motor').then(({ iniciarFondo }) => {
+    // El paisaje es adorno: espera su turno (primero el desafío anti-bot, ver `turno.ts`) y su código llega en un
+    // archivo aparte, después de que el formulario ya se ve
+    void esperarTurno().then(() => import('./vivo/motor')).then(({ iniciarFondo }) => {
       if (!activo || !lienzo.current) return
       fondo.current = iniciarFondo(lienzo.current, modoDeTema(temaActual()), () => setListo(true))
     })

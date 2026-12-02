@@ -107,6 +107,7 @@ Las suites de arquitectura, carga y E2E compartidas se detallan en [pruebas de p
 - [RespuestasComunesApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/003-modulo-identidad-accesos/integracion/RespuestasComunesApiTests.cs)
 - [SesionApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/003-modulo-identidad-accesos/integracion/SesionApiTests.cs)
 - [UsuariosApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/003-modulo-identidad-accesos/integracion/UsuariosApiTests.cs)
+- [RevisionPrivilegiosApiTests.cs](../../backend/tests/KillaUru.Integracion.Tests/specs/003-modulo-identidad-accesos/integracion/RevisionPrivilegiosApiTests.cs): corre sola (colección `RevisionPrivilegios`), porque otra prueba que cree un administrador a la vez dejaría vieja la lista y el servidor respondería 400 con razón (2026-12-02)
 
 </details>
 

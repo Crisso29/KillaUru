@@ -50,7 +50,7 @@ Rutas de pruebas relativas a `backend/tests/`; Id = `KillaUru.Identidad.Tests`; 
 | T028–T036 | Id/Domain/UsuarioBloqueoTests y SesionRenovacionTests; Int/SesionApiTests, UsuariosApiTests, RespuestasComunesApiTests, DesactivacionRestauracionTests |
 | T037–T042 | Int/CuentaApiTests (incluido canje concurrente); Id/Application/SeguridadTests y AdaptadoresExternosTests; runbook de correo |
 | T043–T046 | Int/CuentaApiTests y ConsultasYPrivacidadTests; casos de uso Titular y log estructurado CuentaEliminada tras commit |
-| T047–T050 | Id/Application/GestionUsuariosTests y RevisionTests; Int/UsuariosApiTests y RespuestasComunesApiTests |
+| T047–T050 | Id/Application/GestionUsuariosTests y RevisionTests; Int/UsuariosApiTests, RevisionPrivilegiosApiTests y RespuestasComunesApiTests |
 | T051 | Id/Application/ConsolaYProgramaTests; Int/ConsolaPrivacidadTests con sink JSON; runbook y override Compose |
 | T052 | Int/ConsultasYPrivacidadTests: cuenta distinta, exclusión de administradores y ventana temporal |
 | T053–T057 | README; Contratos/ContratoIdentidadTests y ContratoOpenApiTests; k6; matriz de trazabilidad |

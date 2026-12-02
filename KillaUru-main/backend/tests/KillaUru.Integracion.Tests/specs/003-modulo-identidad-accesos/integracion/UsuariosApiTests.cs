@@ -7,7 +7,7 @@ namespace KillaUru.Integracion.Tests.Identidad;
 
 /// <summary>
 /// Gestión de usuarios desde el panel y sesión del panel con cookies.
-/// Spec 003 · FR-020, FR-030, FR-033, FR-034, FR-035.
+/// Spec 003 · FR-020, FR-030, FR-033, FR-035. La revisión (FR-034) está en <see cref="RevisionPrivilegiosApiTests"/>.
 /// </summary>
 public sealed class UsuariosApiTests(BaseDatosPrueba bd)
 {
@@ -49,24 +49,6 @@ public sealed class UsuariosApiTests(BaseDatosPrueba bd)
 
         // Assert
         Assert.Equal(HttpStatusCode.Conflict, respuesta.StatusCode);
-    }
-
-    /// <summary>Confirmar a todos los administradores activos guarda la revisión mensual: 201 (FR-034).</summary>
-    [Fact]
-    public async Task Revision_que_confirma_a_todos_se_guarda()
-    {
-        // Arrange
-        using var escenario = new EscenarioIdentidad(bd);
-        await AdministradoresPrueba.CrearYAutenticarAsync(escenario);
-        var estado = await escenario.Cliente.GetFromJsonAsync<JsonElement>("/api/v1/usuarios/revision-privilegios", EscenarioIdentidad.Ct);
-        var confirmados = estado.GetProperty("administradores").EnumerateArray().Select(x => x.GetProperty("id").GetGuid()).ToArray();
-
-        // Act
-        var guardar = await escenario.Cliente.PostAsJsonAsync("/api/v1/usuarios/revision-privilegios",
-            new { confirmados, retirados = Array.Empty<Guid>() }, EscenarioIdentidad.Ct);
-
-        // Assert
-        Assert.Equal(HttpStatusCode.Created, guardar.StatusCode);
     }
 
     /// <summary>

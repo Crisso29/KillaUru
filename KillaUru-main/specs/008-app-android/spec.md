@@ -173,6 +173,7 @@ Como conductor, quiero crear mi cuenta, entrar, verificar mi correo, ver mis dat
 8. **Given** «Mi perfil», **When** lo abro, **Then** veo correo, tipo de cuenta, fecha de alta, versiones aceptadas con fecha y si el correo está verificado (HU-24, RF-31).
 9. **Given** una sesión cuyo permiso local vence a mitad de un viaje, **When** sigo manejando, **Then** el corredor y las alertas siguen hasta detenerme más de 30 min (RN-21 b).
 10. **Given** que el servidor responde `cuenta_desactivada` al renovar, **When** ocurre, **Then** el permiso local se borra al instante y la copia se recorta al tramo demo (RN-21 c, RNF-26).
+11. **Given** «Cambiar contraseña» en «Mi perfil», **When** escribo la actual correcta y una nueva de 10 o más caracteres, **Then** veo «Listo. Cerramos tu sesión en los demás celulares» y en este sigo con el corredor y el historial; con la actual incorrecta veo el error y no cambia nada; sin red, no se ofrece (HU-29, RF-39). *Primer mantenimiento.*
 
 ---
 
@@ -355,6 +356,7 @@ Como conductor registrado, quiero ver los tramos que recorrí y cuántos baches 
 - **FR-066**: Cerrar sesión MUST mostrar antes lo que pasará y luego: llamar a `POST /api/v1/auth/cerrar-sesion` (sin red, la revocación queda pendiente), borrar tokens y permiso local, recortar la copia al demo, borrar el historial y dejar los pendientes para enviarse sin cuenta. *(RF-38, RN-21 d; R-023)*
 - **FR-067**: Eliminar la cuenta MUST pedir la contraseña y una casilla de confirmación, llamar a `DELETE /api/v1/me` y, ante 204, hacer la misma limpieza local que al cerrar sesión; ante 403 `confirmacion_invalida`, no borrar nada; sin red, no se ofrece. *(HU-23, RF-30, D13)*
 - **FR-068**: «Mi perfil» MUST mostrar todo lo que devuelve `GET /api/v1/me` y explicar que los viajes no están unidos a la cuenta. *(HU-24, RF-31)*
+- **FR-082** *(primer mantenimiento)*: «Mi perfil» MUST ofrecer «Cambiar contraseña» (actual, nueva y repetir la nueva; la nueva con mínimo 10 caracteres, como en el registro), llamar a `POST /api/v1/me/contrasena` y, ante 200, guardar la sesión nueva y renovar el permiso local **sin** la limpieza de cerrar sesión; ante 403 `confirmacion_invalida`, mostrar el error sin cambiar nada; sin red, no se ofrece. *(HU-29, RF-39; RN-21)*
 
 **I. Historial (HU-10, *Could*)**
 

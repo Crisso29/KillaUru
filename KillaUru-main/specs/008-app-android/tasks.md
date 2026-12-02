@@ -257,6 +257,14 @@ description: "Tareas de la app Android KillaUru"
 - [ ] T127 Correr `app-datos-r2.yml` con `ensayo: true` y luego real; anotar versión y huellas publicadas · (FR-073)
 - [x] T128 Marcar `checklists/trazabilidad.md` y llevar a `research.md` las respuestas del autor a los pendientes · (FR-001…FR-078; constitución I)
 
+## Primer mantenimiento — Cambiar mi contraseña (HU-29)
+
+- [ ] T135 [P] [US6] `CambiarContrasenaUseCaseTest` (dobles): 200 → guarda la sesión nueva y renueva el permiso local sin borrar historial ni copia; 403 → error sin cambios; nueva de 9 caracteres → no llama al servidor — `KT/sesion/dominio/` · (FR-082)
+- [ ] T136 [US6] `CambiarContrasenaUseCase` y la llamada `POST /api/v1/me/contrasena` en la API de identidad — `K/sesion/dominio/`, `K/sesion/datos/` · (FR-082)
+- [ ] T137 [US6] `CambiarContrasenaPantalla` + `CambiarContrasenaViewModel` y la fila en `PerfilPantalla`; `CuentaUiTest` con el mensaje de éxito y el de error — `K/sesion/ui/` · (FR-082)
+
+---
+
 ## Dependencies & Execution Order
 
 Phase 1 → Phase 2 → US1 → US7 → US2 → US3 → US8 → US4 → US5 → US6 → (US10, US9) → Polish. US6 puede avanzar en paralelo con US4/US5 usando una sesión falsa; US4 necesita los archivos de US8 (o los *fixtures*); US2 se cierra con el modelo de 009 (mientras tanto, un modelo de prueba de la misma forma). Recorte: US10 (HU-10) y luego US9 (RF-33), en el orden de `02-historias-de-usuario.md`.

@@ -138,6 +138,14 @@ description: "Tareas del módulo Identidad y Accesos"
 - [x] T056 Ejecutar la consulta de auditoría del esquema de `quickstart.md` §4 · (SC-003)
 - [x] T057 Marcar `checklists/trazabilidad.md` (los pendientes de `research.md` ya fueron confirmados por el autor el 2026-10-21)
 
+## Phase 12: Primer mantenimiento — Cambiar mi contraseña (HU-29)
+
+- [ ] T066 [P] [US5] Pruebas de `CambiarMiContrasenaUseCase` (actual incorrecta → `confirmacion_invalida` sin cambios; nueva de 9 caracteres → `datos_invalidos`; correcta → hash nuevo, todas las sesiones revocadas, sesión nueva y auditoría `ContrasenaCambiada` con `via = perfil`) — `tests/KillaUru.Integracion.Tests/specs/003-modulo-identidad-accesos/integracion/CuentaApiTests.cs` · (FR-044, FR-019)
+- [ ] T067 [US5] `CambiarMiContrasenaUseCase` — `Id/Application/Titular/` · (FR-044)
+- [ ] T068 [US5] Primero agregar `POST /api/v1/me/contrasena` (`operationId: cambiarMiContrasena`; cuerpo `contrasenaActual` y `nuevaContrasena` de 10 a 128; respuestas 200 `SesionApp`, 400 `datos_invalidos`, 401, 403 `confirmacion_invalida`, 429) a `contracts/identidad.openapi.yaml`; luego `MeController.CambiarContrasena` y su fila en el `README.md` del módulo; `ContratoIdentidadTests` en verde — `Id/Adapters/MeController.cs` · (FR-044, FR-042)
+
+---
+
 ## Dependencies & Execution Order
 
 Phase 1 → Phase 2 → US1 → US2 → US3 → US4 → US5 → US6 → US7 → US8 → Polish. US4, US5 y US6 pueden avanzar en paralelo una vez terminada US3; US8 necesita US3 (sesiones) y US6 (T051).

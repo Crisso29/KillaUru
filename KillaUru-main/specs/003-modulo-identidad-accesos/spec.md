@@ -119,7 +119,7 @@ Como conductor o administrador, quiero verificar mi correo y poder recuperar mi 
 
 ### User Story 5 - Ejercer mis derechos como titular de datos (Priority: P1)
 
-Como conductor registrado, quiero ver los datos personales que el sistema tiene sobre mí, aceptar una nueva versión de la política o los términos, y eliminar mi cuenta, para ejercer mis derechos de la Ley 29733 (HU-23, HU-24, RF-30, RF-31, RF-37).
+Como conductor registrado, quiero ver los datos personales que el sistema tiene sobre mí, aceptar una nueva versión de la política o los términos, y eliminar mi cuenta, para ejercer mis derechos de la Ley 29733 (HU-23, HU-24, RF-30, RF-31, RF-37). Desde el primer mantenimiento también puedo cambiar mi contraseña con la sesión iniciada (HU-29, RF-39).
 
 **Why this priority**: HU-23 es obligación legal (no se recorta); HU-24 es *Should* no recortable.
 
@@ -130,6 +130,7 @@ Como conductor registrado, quiero ver los datos personales que el sistema tiene 
 1. **Given** una sesión de conductor, **When** consulto mis datos, **Then** veo **todos** los datos personales guardados: correo, rol, fecha de alta, si el correo está verificado y la versión aceptada de la política y de los términos (HU-24, RF-31).
 2. **Given** que cambió la versión vigente de los términos o de la política, **When** la app me lo pide y acepto, **Then** se guarda la nueva fecha y versión (RF-37).
 3. **Given** que confirmo la eliminación con mi contraseña, **When** se procesa, **Then** se borran mi correo, mis credenciales, mis consentimientos y mis tokens de correo, se revocan mis sesiones, y la auditoría guarda solo mi id interno (HU-23, RF-30). Los eventos que envié no se tocan, porque nunca estuvieron unidos a la cuenta (HU-21).
+4. **Given** una sesión de conductor, **When** cambio mi contraseña escribiendo la actual correcta y una nueva de 10 o más caracteres, **Then** se revocan todas mis sesiones, recibo una sesión nueva en este celular y la acción se audita como `ContrasenaCambiada` con `via = perfil`; con la actual incorrecta responde 403 `confirmacion_invalida` y no cambia nada (HU-29, RF-39). *Primer mantenimiento.*
 
 ---
 
@@ -222,7 +223,7 @@ Como responsable de privacidad, quiero que las horas de las sesiones no permitan
 - **FR-016**: Si un token ya usado se reutiliza dentro de `GraciaRotacionSegundos`, MUST devolverse el mismo par; después, MUST revocarse toda la familia. *(ADR-009)*
 - **FR-017**: Cada renovación MUST verificar que la cuenta sigue activa y responder `cuenta_desactivada` si no. *(ADR-009, RN-21 c)*
 - **FR-018**: El cierre de sesión MUST revocar la familia de la sesión. *(RF-38)*
-- **FR-019**: La desactivación, la eliminación, el cambio de rol y el cambio de contraseña MUST revocar todas las sesiones de la cuenta. *(RNF-26, HU-25)*
+- **FR-019**: La desactivación, la eliminación, el cambio de rol y el cambio de contraseña MUST revocar todas las sesiones de la cuenta; al cambiarla desde el perfil se entrega una sesión nueva al dispositivo que la cambió (FR-044). *(RNF-26, HU-25, HU-29)*
 - **FR-020**: En el panel, los tokens MUST viajar en cookies `HttpOnly; Secure; SameSite=Strict` (`ku_acceso` y `ku_renovacion`, esta última solo en la ruta de renovación); en la app, en el cuerpo de la respuesta. *(ADR-009 punto 5)*
 
 **D. Correo**
@@ -238,6 +239,7 @@ Como responsable de privacidad, quiero que las horas de las sesiones no permitan
 - **FR-026**: El conductor MUST poder ver todos sus datos personales: correo, rol, fecha de alta, correo verificado, versión y fecha aceptadas de la política y de los términos. *(RF-31, HU-24)*
 - **FR-027**: El conductor MUST poder eliminar su cuenta confirmando con su contraseña; se borran correo, credenciales, consentimientos y tokens de correo, se revocan las sesiones y se audita **sin correo**. *(RF-30, HU-23)*
 - **FR-028**: Al eliminar una cuenta, MUST escribirse un log estructurado `CuentaEliminada` con el id interno (sin correo) para poder repetir la eliminación tras restaurar un respaldo. *(RN-10; `002/research.md` R-009)*
+- **FR-044** *(primer mantenimiento)*: El conductor MUST poder cambiar su contraseña con la sesión iniciada (`POST /api/v1/me/contrasena`) confirmando la actual; la nueva cumple FR-005; se revocan todas sus sesiones, la respuesta trae una sesión nueva igual a la del inicio de sesión por `canal = app` y se audita `ContrasenaCambiada` con `via = perfil`. Contraseña actual incorrecta → 403 `confirmacion_invalida`, sin cambios. *(RF-39, HU-29)*
 - **FR-029**: Ninguna tabla del módulo MUST guardar seudónimos, eventos, ubicaciones ni trayectorias. *(RNF-10, ADR-007 punto 4)*
 
 **F. Gestión de usuarios (administrador)**

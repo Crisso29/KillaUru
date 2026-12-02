@@ -70,7 +70,7 @@ No hay métodos que cambien un registro creado (R-011).
 | `InicioSesionFallido` | id de la cuenta (o `null` si no existe) | `{ "intento": 3, "maximo": 3, "canal": "app" }` |
 | `CuentaBloqueada` | id de la cuenta | `{ "duracionMinutos": 5, "nivel": 1 }` |
 | `InicioSesionAdministrador` | id de la cuenta | `{ "canal": "panel", "ip": "190.xxx.xxx.21", "venceUtc": "…" }` |
-| `ContrasenaCambiada` | id de la cuenta | `{ "via": "enlace de recuperación", "sesionesCerradas": true }` |
+| `ContrasenaCambiada` | id de la cuenta | `{ "via": "enlace de recuperación", "sesionesCerradas": true }`; desde «Mi perfil» (HU-29): `{ "via": "perfil", "sesionesCerradas": true }` |
 | `RevisionPrivilegios` | `null` | `{ "confirmados": ["…"], "retirados": [] }` |
 | `AnomaliaModerada` | id de la anomalía | `{ "accion": "MarcarReparada", "desde": "Activa", "hacia": "Reparada" }` |
 | `DatasetExportado` | id de la exportación | `{ "formato": "CSV", "desde": "…", "hasta": "…", "tipo": null, "estado": "Activa", "filas": 312 }` |

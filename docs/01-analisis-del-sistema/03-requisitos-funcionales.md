@@ -1,7 +1,7 @@
 # Requisitos Funcionales
 
 > **Proyecto:** KillaUru · **Versión:** 1.2 · **Revisión:** 2026-10-21
-> **Regla de trazabilidad:** cada RF tiene **una historia principal** y puede **apoyar** a otras. La tabla inversa se deriva de las filas de RF (fuente de verdad) y debe coincidir con ellas. Cada HU debe tener al menos un RF (o RNF, en el caso de HU-16). Los IDs RF-01…RF-28 se conservan; RF-29…RF-33 se agregaron el 2026-10-13 y RF-34…RF-38 el 2026-10-14.
+> **Regla de trazabilidad:** cada RF tiene **una historia principal** y puede **apoyar** a otras. La tabla inversa se deriva de las filas de RF (fuente de verdad) y debe coincidir con ellas. Cada HU debe tener al menos un RF (o RNF, en el caso de HU-16). Los IDs RF-01…RF-28 se conservan; RF-29…RF-33 se agregaron el 2026-10-13 y RF-34…RF-38 el 2026-10-14; RF-39 se agregó el 2026-12-01 para el primer mantenimiento.
 > **Relacionados:** `02-historias-de-usuario.md`, `Nivel3-diagrama-de-componentes.md`, `Nivel4-diagrama-de-codigo.md`
 
 ## RF-01 a RF-10 — App Android (Detección, Sincronización y Mapa)
@@ -60,6 +60,7 @@
 | RF-30 | El sistema debe permitir al conductor registrado eliminar su cuenta: borrar correo y credenciales, revocar sus sesiones de *refresh*, borrar su historial local y auditar la acción usando solo el identificador interno (sin correo). | HU-23 | HU-21 | App · Sesión · Identidad y Accesos · Auditoría |
 | RF-31 | El sistema debe exponer al conductor registrado todos sus datos personales almacenados (`GET /api/v1/me`): correo, rol, fecha de alta y versión de la política aceptada. | HU-24 | — | Identidad y Accesos |
 | RF-32 | El sistema debe permitir recuperar la contraseña con un enlace de un solo uso enviado al correo verificado, que vence en 30 min; responder igual exista o no la cuenta; limitar las solicitudes por correo e IP; cerrar todas las sesiones al cambiarla y auditar la acción. | HU-25 | — | Identidad y Accesos (adaptador de correo) |
+| RF-39 | El sistema debe permitir al conductor registrado cambiar su contraseña con la sesión iniciada, confirmando la contraseña actual; la nueva cumple el mínimo de 10 caracteres; se revocan todas sus sesiones, el celular recibe una sesión nueva (sin perder el corredor ni el historial, RN-21) y la acción se audita. | HU-29 | HU-25 | App · Sesión · Identidad y Accesos · Auditoría |
 | RF-33 | El sistema debe permitir actualizar el modelo TFLite sin reinstalar la app: con Wi-Fi, la app consulta un manifiesto versionado, descarga el modelo nuevo, verifica su huella SHA-256 antes de activarlo y conserva el anterior si la verificación falla. El manifiesto indica la **versión mínima de la app** que puede usar ese modelo; un modelo nuevo se activa solo cuando la detección está detenida, nunca a mitad de un viaje. **Prioridad *Should*:** es lo primero que se recorta dentro de HU-02 si falta tiempo; la v1.0 puede salir con el modelo incluido en el APK. | HU-02 | HU-01 | App · Actualizador de modelo |
 
 ## RF-34 — Tipo de vehículo
@@ -110,6 +111,7 @@
 | HU-23 Eliminar mi cuenta | RF-30 | RF-15 |
 | HU-24 Ver mis datos | RF-31 | — |
 | HU-25 Recuperar contraseña | RF-32 | RF-15, RF-22 |
+| HU-29 Cambiar mi contraseña | RF-39 | RF-15, RF-32 |
 
 ## Contrato de respuesta del lote (RF-06 / RF-11)
 

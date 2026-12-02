@@ -178,7 +178,7 @@ flowchart LR
 | Consulta de Mapa | RF-14, RF-17, RF-26 | HU-07, HU-08, HU-12 | EP-04, EP-05 |
 | Dashboard | RF-18 | HU-13 | EP-05 |
 | Auditoría | RF-15 | HU-15 | EP-05 |
-| App (todos sus componentes) | RF-01…RF-10, RF-25, RF-26, RF-33…RF-38 | HU-01…HU-04, HU-07…HU-10, HU-26, HU-27 | EP-01, EP-02, EP-04, EP-07 |
+| App (todos sus componentes) | RF-01…RF-10, RF-25, RF-26, RF-33…RF-39 | HU-01…HU-04, HU-07…HU-10, HU-26, HU-27 | EP-01, EP-02, EP-04, EP-07 |
 
 - **Jira:** `KU-xx` — Diagrama y documentación C3 (Componentes) *(completar con el ID real)*
 - **Épica:** `[EPIC-04] Documentación: Modelo C4`

@@ -54,6 +54,7 @@ Ambos requerirán nuevos roles RBAC y una API comercial (ver patrón *Facade* en
 | Aceptar los términos de uso (RF-37) | ✅ | ✅ | — |
 | Ver mis datos personales (RF-31) | — | ✅ | — |
 | Eliminar mi cuenta (RF-30) | — | ✅ | — |
+| Cambiar mi contraseña con la sesión iniciada (RF-39) | — | ✅ | — |
 | Mapa con filtros, incluidas anomalías sin confirmar | ❌ | ❌ | ✅ |
 | Dashboard de estadísticas | ❌ | ❌ | ✅ |
 | Gestionar usuarios e identidad (Identidad y Accesos) | ❌ | ❌ | ✅ |
@@ -79,7 +80,7 @@ Detalle normativo: R-06 (`05-restricciones.md`), RNF-10 y RNF-25 (`04-atributos-
 | Actor | Historias de usuario |
 |---|---|
 | Conductor No Registrado | HU-01, HU-02, HU-03, HU-04, HU-07, HU-21, HU-22 (aviso), HU-26, HU-27 |
-| Conductor Registrado | HU-01…HU-04, HU-08, HU-09, HU-10, HU-18, HU-18b, HU-21, HU-22, HU-23, HU-24, HU-25, HU-26, HU-27 |
+| Conductor Registrado | HU-01…HU-04, HU-08, HU-09, HU-10, HU-18, HU-18b, HU-21, HU-22, HU-23, HU-24, HU-25, HU-26, HU-27, HU-29 |
 | Administrador | HU-06, HU-11, HU-12, HU-13, HU-14, HU-15, HU-19, HU-20, HU-25 |
 | Sistema (historia técnica) | HU-05 |
 | Equipo KillaUru | HU-16, HU-17, HU-28 |

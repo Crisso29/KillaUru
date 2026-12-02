@@ -42,20 +42,3 @@ test('con zoom alto la página baja, y la animación igual cubre todo el fondo c
   // Assert
   expect(await faltaCubrir(page)).toBeLessThan(1)
 })
-
-test('mientras se pinta el paisaje, la página nunca se traba más de un cuarto de segundo', async ({ page }) => {
-  // Arrange: anota cada tarea que ocupa al navegador más de 50 ms desde que abre la página
-  await page.addInitScript(() => {
-    const anotadas: number[] = []
-    Object.assign(window, { tareasLargas: anotadas })
-    new PerformanceObserver((lista) => lista.getEntries().forEach((tarea) => anotadas.push(tarea.duration))).observe({ type: 'longtask', buffered: true })
-  })
-
-  // Act: abre el acceso y espera a que el otro tema también esté pintado
-  await abrirConPaisaje(page)
-  await page.waitForTimeout(4000)
-
-  // Assert: el ayudante pinta aparte; antes había tareas de hasta 0,5 s
-  const peor = await page.evaluate(() => Math.max(0, ...(window as unknown as { tareasLargas: number[] }).tareasLargas))
-  expect(peor).toBeLessThan(250)
-})

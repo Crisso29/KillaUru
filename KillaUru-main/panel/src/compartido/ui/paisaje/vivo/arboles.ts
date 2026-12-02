@@ -1,11 +1,11 @@
 import { astro, centro, esDia, esc, niebla, proy } from './estado'
 import { formaFrondoso, formaPino, type Forma } from './formas'
-import { azar, contexto, lienzoNuevo, mezcla, rgba, type Azar, type Imagen } from './utilidades'
+import { azar, contexto, lienzoNuevo, mezcla, rgba, type Azar } from './utilidades'
 
 export type TipoArbol = 'pino' | 'frondoso'
 
 /** Árbol ya pintado en su propio lienzo, listo para dibujarse cada cuadro (y mecerse con el viento). */
-export interface ArbolListo { z: number; img: Imagen; x: number; y: number; ancho: number; alto: number; base: number; fase: number; vaiven: number }
+export interface ArbolListo { z: number; img: HTMLCanvasElement; x: number; y: number; ancho: number; alto: number; base: number; fase: number; vaiven: number }
 
 interface Pintura { x: number; y: number; alto: number; ancho: number; bruma: number; luz: string; sombra: string; az: Azar }
 

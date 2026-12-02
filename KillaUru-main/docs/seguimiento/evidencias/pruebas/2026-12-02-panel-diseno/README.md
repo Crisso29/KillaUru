@@ -122,44 +122,31 @@ producción):
 
 **El precio:** la animación aparece unos 2 s más tarde porque pinta los dos temas. La foto ya es el mismo paisaje, así
 que lo único que llega después es el movimiento (el auto y las luciérnagas). El arranque sigue teniendo pausas de hasta
-0,3 s mientras se pinta; quitarlas del todo pide pintar en un hilo aparte (Web Worker con `OffscreenCanvas`), anotado
-para la v2.
+0,3 s mientras se pinta; un hilo aparte (Web Worker) se probó y no las quita (ver 7.1).
 
 Pruebas: `vivo/repintado.unitaria.test.ts` (8 casos) y `e2e/funcionales/fondo.spec.ts` (no repinta al achicar la
 ventana; la animación cubre todo el fondo con zoom alto). Ambas se vieron en rojo con el motor anterior.
 **703 Vitest y 140 E2E en verde.** La prueba «link vencido» de `cuenta.spec.ts` falla de vez en cuando (1 de 32) con el
 motor anterior y con el nuevo: no es de este cambio.
 
-### 7.1 El ayudante (T126–T127)
+### 7.1 Se probó un ayudante (Web Worker) y se descartó
 
-El autor aprobó el paso siguiente: pintar en otro hilo. Funciona como un ayudante en otra cocina:
+Se probaron dos formas de pintar el paisaje en otro hilo y se midieron contra esta versión (mismo equipo, 1366 × 768):
 
-1. Al abrir, la página le pide al ayudante (Web Worker) «pinta la noche a 1366 × 768».
-2. El ayudante pinta en un lienzo propio (`OffscreenCanvas`) y entrega cada capa como `ImageBitmap`, que viaja sin
-   copiarse. La página solo las pega en pantalla.
-3. El tema actual se muestra apenas llega; el otro se pinta por detrás.
-4. La primera vez que se dibujan, la tarjeta gráfica tarda hasta 1,5 s en cargarlas. Por eso los primeros 3 cuadros se
-   dibujan invisibles, detrás de la foto, y recién después entra la animación con su fundido.
+| Versión | La animación aparece | Pausa al aparecer | Fluida desde |
+|---|---|---|---|
+| Esta (sin ayudante) | 1,7 a 2,1 s | ~2 s | ~4,2 s |
+| El ayudante pinta y la página dibuja (`ImageBitmap`) | 2,7 a 3 s | 0 a 1 cuadro/s durante 5–6 s | 8 a 9 s |
+| El ayudante pinta y dibuja (`transferControlToOffscreen`) | 4,7 a 5 s | ~4,5 s | ~9,5 s |
 
-**No cambia la arquitectura:** ni contenedores (C4), ni API, ni contratos, ni la CSP (el ayudante es un archivo del
-mismo panel). Es un cambio dentro de `paisaje/vivo/`, anotado en el *Complexity Tracking* de `plan.md`. Un solo ayudante
-bastó: el segundo tema se pinta por detrás y nadie lo espera.
-
-| Medición | Antes | Con el ayudante |
-|---|---|---|
-| Tarea más larga de la página al abrir (E2E, navegador de pruebas) | 471 ms | menos de 250 ms (prueba en verde) |
-| Tareas largas al abrir y al cambiar de tema (PC del autor, producción) | 6 al abrir, 5 al cambiar (hasta 0,2 s) | ninguna |
-| Animación visible desde que abre (PC del autor) | 3,3 s; 5,1 s con los dos temas | 1,6 s |
-| Pausa de carga de la tarjeta gráfica (navegador de pruebas con GPU) | 2,1 s, ya con la animación visible | 1,2 a 1,7 s, detrás de la foto |
-
-La medición de la tercera fila se tomó con el panel del navegador visible; con el panel oculto el navegador dibuja un
-cuadro por segundo y esos números no sirven. En navegadores sin `OffscreenCanvas` (Safari anterior a la 17) se pinta en
-la página como antes. **719 Vitest y 142 E2E en verde.**
+El autor comparó las dos en su Chrome y eligió esta. La pausa no viene de quién pinta, sino de la primera vez que la
+tarjeta gráfica recibe las capas grandes; llevarla a otro hilo no la acorta. La versión con ayudante se publicó en
+`e0432a4` y se revirtió.
 
 ## 8. Vacíos para la v2
 
-- **Dibujar también la animación en el ayudante** (`transferControlToOffscreen`): la página no tocaría la tarjeta gráfica
-  ni siquiera al cargar las capas.
+- **La pausa de ~2 s al aparecer la animación:** viene de subir las capas grandes a la tarjeta gráfica (ver 7.1). Hay
+  que achicar lo que se sube: capas más pequeñas o menos capas.
 
 - **Bloqueos de hoy en Auditoría:** se cuentan en la página cargada (50 registros). Un día con más de 50 acciones podría
   quedarse corto. Arreglo posible: un dato de resumen en el contrato 006.

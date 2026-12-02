@@ -1,13 +1,10 @@
 import type { Animacion } from './animados'
-import { AlmacenCapas } from './almacen'
-import { Estreno, Medidor } from './arranque'
-import type { Capas } from './capas'
+import { construirCapas, type Capas } from './capas'
 import { pintarCuadro } from './cuadro'
 import { ajustarEscena, marco } from './estado'
 import { nuevoEstadoAuto } from './movimiento'
 import type { Modo } from './paletas'
-import { crearPintor } from './pintor'
-import { hayQueRepintar, otroModo, type Medida } from './repintado'
+import { claveCapas, hayQueRepintar, otroModo, type Medida } from './repintado'
 import { contexto, lienzoNuevo } from './utilidades'
 
 /** Lo que el componente necesita del fondo: cambiar de tema y apagarlo al salir de la página. */
@@ -24,7 +21,7 @@ const medidaDe = (fondo: HTMLElement): Medida => ({ ...marco(fondo.clientWidth, 
 
 /**
  * Arranca el paisaje animado en el lienzo. Devuelve null si el navegador no puede dibujar en 2D (se queda el paisaje
- * fijo). `alListo` avisa cuando la animación ya puede verse (ver `Estreno`), para mostrarla con un fundido.
+ * fijo). `alListo` avisa cuando el primer paisaje terminó de pintarse, para mostrarlo con un fundido.
  */
 export function iniciarFondo(lienzo: HTMLCanvasElement, modo: Modo, alListo: () => void): FondoEnMarcha | null {
   const ctx = lienzo.getContext('2d')
@@ -34,12 +31,11 @@ export function iniciarFondo(lienzo: HTMLCanvasElement, modo: Modo, alListo: () 
   return motor
 }
 
-/** Cuadros que se dibujan invisibles antes de mostrar la animación: en ellos la tarjeta gráfica carga las capas. */
-const CUADROS_DE_CALENTAMIENTO = 3
+/** Medición de los primeros segundos: si el equipo no llega a 40 cuadros por segundo, se apagan el viento y el grano. */
+interface Rendimiento { cuadros: number; segundos: number; medido: boolean }
 
 class Motor implements FondoEnMarcha {
-  /** Las capas las pinta el ayudante (otro hilo) si el navegador lo permite; si no, la página. */
-  private readonly almacen: AlmacenCapas
+  private readonly cache = new Map<string, Capas>()
   private an: Animacion | null = null
   private medida: Medida = { ancho: 0, alto: 0, dpr: 1 }
   private generacion = 0
@@ -49,15 +45,11 @@ class Motor implements FondoEnMarcha {
   private esperaTamano: ReturnType<typeof setTimeout> | undefined
   private vigia: ResizeObserver | null = null
   private readonly quieto = prefiereQuieto()
-  private readonly medidor = new Medidor()
-  private readonly estreno: Estreno
+  private readonly rend: Rendimiento = { cuadros: 0, segundos: 0, medido: false }
   private readonly alCambiarTamano = (): void => { clearTimeout(this.esperaTamano); this.esperaTamano = setTimeout(this.ajustarTamano, 150) }
 
   constructor(private readonly lienzo: HTMLCanvasElement, private readonly ctx: CanvasRenderingContext2D, private modo: Modo,
-    alListo: () => void) {
-    this.almacen = new AlmacenCapas(crearPintor(), ctx)
-    this.estreno = new Estreno(this.quieto ? 1 : CUADROS_DE_CALENTAMIENTO, alListo)
-  }
+    private alListo: (() => void) | null) {}
 
   /** El fondo es el contenedor del lienzo: el mismo que cubre la foto. */
   private get fondo(): HTMLElement { return this.lienzo.parentElement ?? document.documentElement }
@@ -70,7 +62,7 @@ class Motor implements FondoEnMarcha {
     if (!this.quieto) this.cuadroPedido = requestAnimationFrame(this.bucle)
   }
 
-  /** Con las capas del otro tema ya pintadas (ver `pintarTemas`), cambiar de tema es inmediato. */
+  /** Con las capas de los dos temas ya pintadas (ver `pintarAmbosTemas`), cambiar de tema es inmediato. */
   cambiarModo(modo: Modo): void {
     if (modo === this.modo) return
     this.modo = modo
@@ -81,14 +73,14 @@ class Motor implements FondoEnMarcha {
     this.generacion++
     cancelAnimationFrame(this.cuadroPedido); clearTimeout(this.esperaTamano)
     this.vigia?.disconnect()
-    this.almacen.cerrar()
+    this.cache.clear()
   }
 
   /** Zoom o ventana nueva: casi siempre basta estirar lo pintado; se repinta solo si faltan píxeles (`hayQueRepintar`). */
   private readonly ajustarTamano = (): void => {
     const nueva = medidaDe(this.fondo)
     if (!hayQueRepintar(this.medida, nueva)) { this.estirar(); return }
-    this.almacen.vaciar(); this.medida = nueva
+    this.cache.clear(); this.medida = nueva
     this.reconstruir(true)
   }
 
@@ -105,23 +97,28 @@ class Motor implements FondoEnMarcha {
     ajustarEscena(ancho, alto, dpr, this.modo)
     this.lienzo.width = Math.round(ancho * dpr); this.lienzo.height = Math.round(alto * dpr)
     this.estirar()
-    const guardadas = this.almacen.guardadas(this.modo, this.medida)
+    const guardadas = this.cache.get(claveCapas(this.modo, this.medida))
     if (guardadas) { this.usarCapas(guardadas, copia); return }
-    void this.pintarTemas(generacion).then((capas) => { if (capas) this.usarCapas(capas, copia) })
+    void this.pintarAmbosTemas(generacion).then((capas) => { if (capas) this.usarCapas(capas, copia) })
   }
 
   /**
-   * Pide las capas del tema actual y, para que cambiar de tema sea inmediato, las del otro. Con el ayudante, el tema
-   * actual se muestra apenas llega y el otro se pinta por detrás, sin trabar la animación. Sin ayudante, los dos se
-   * pintan antes de mostrarse, mientras se ve la foto quieta (que es el mismo paisaje), así la pausa no se nota.
+   * Pinta las capas del tema actual y, enseguida, las del otro, antes de mostrarlas: mientras tanto se ve la foto quieta
+   * (o el paisaje anterior), así la pausa no se nota y el primer cambio de tema ya no traba la animación.
    */
-  private async pintarTemas(generacion: number): Promise<Capas | null> {
-    const seguir = (): boolean => generacion === this.generacion, medida = this.medida
-    const capas = await this.almacen.obtener(this.modo, medida, seguir)
+  private async pintarAmbosTemas(generacion: number): Promise<Capas | null> {
+    const seguir = (): boolean => generacion === this.generacion, { ancho, alto, dpr } = this.medida
+    const capas = await construirCapas(this.ctx, seguir)
     if (!capas || !seguir()) return null
-    const otro = this.almacen.obtener(otroModo(this.modo), medida, seguir)
-    if (!this.almacen.aparte) await otro
-    return seguir() ? capas : null
+    this.cache.set(claveCapas(this.modo, this.medida), capas)
+    const otro = otroModo(this.modo)
+    if (this.cache.has(claveCapas(otro, this.medida))) return capas
+    ajustarEscena(ancho, alto, dpr, otro)
+    const otras = await construirCapas(this.ctx, seguir)
+    if (!seguir()) return null // otro `reconstruir` ya tomó la escena: no tocarla
+    ajustarEscena(ancho, alto, dpr, this.modo)
+    if (otras) this.cache.set(claveCapas(otro, this.medida), otras)
+    return capas
   }
 
   private copiaDelLienzo(): HTMLCanvasElement | null {
@@ -137,20 +134,22 @@ class Motor implements FondoEnMarcha {
       capas, auto: previa?.auto ?? nuevoEstadoAuto(), ligero: previa?.ligero ?? false, fugaz: null, proxFugaz: previa?.proxFugaz ?? 6,
       grano: 0, previo: this.quieto ? null : copia, fundido: copia && !this.quieto ? 1 : 0,
     }
-    if (this.quieto) { this.an.auto.z = 12; pintarCuadro(this.ctx, this.an, 0, 0, true); this.estreno.cuadroDibujado() }
+    if (this.quieto) { this.an.auto.z = 12; pintarCuadro(this.ctx, this.an, 0, 0, true) }
+    this.alListo?.(); this.alListo = null
   }
 
   private readonly bucle = (ms: number): void => {
     const real = (ms - this.ultimo) / 1000 || 0, dt = Math.min(0.05, real)
     this.ultimo = ms; this.reloj += dt
-    if (this.an) { this.medir(real); pintarCuadro(this.ctx, this.an, this.reloj, dt); this.estreno.cuadroDibujado() }
+    this.medir(real)
+    if (this.an) pintarCuadro(this.ctx, this.an, this.reloj, dt)
     this.cuadroPedido = requestAnimationFrame(this.bucle)
   }
 
-  /** Mide solo lo que ya se ve: los cuadros de calentamiento (y su pausa de carga) no dicen nada del equipo. */
   private medir(real: number): void {
-    if (!this.an || !this.estreno.visible) return
-    const ligero = this.medidor.anotar(real)
-    if (ligero !== null) this.an.ligero = ligero
+    const { rend } = this
+    if (rend.medido || this.reloj <= 1 || !this.an) return
+    rend.cuadros++; rend.segundos += real
+    if (this.reloj > 4) { rend.medido = true; this.an.ligero = rend.cuadros / rend.segundos < 40 }
   }
 }

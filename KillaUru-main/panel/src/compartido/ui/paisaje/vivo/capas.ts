@@ -7,22 +7,17 @@ import { pintarFrente } from './frente'
 import { ampliar, definirMontes, pintarMontes } from './montes'
 import type { Modo } from './paletas'
 import { texturaGrano } from './suelo'
-import { contexto, lienzoNuevo, type Imagen } from './utilidades'
+import { contexto, lienzoNuevo } from './utilidades'
 
-/**
- * Todo lo que se pinta una sola vez por tema y tamaño, tal como sale del pintor (el ayudante o la página). Es pesado:
- * por eso se pinta aparte y cada cuadro solo dibuja estas imágenes y lo que se mueve.
- */
-export interface CapasPintadas {
-  modo: Modo; cielo: Imagen; lejanos: Imagen; medios: Imagen; altoMontes: number
-  frente: Imagen; arboles: ArbolListo[]; estrellas: Estrella[]; nubes: Nube[]; bandas: BandaNiebla[]
-  luciernagas: Luciernaga[]; brillos: Imagen[]; polen: Imagen; marca: Imagen; vineta: Imagen; texturasGrano: Imagen[]
+/** Todo lo que se pinta una sola vez por tema y tamaño; cada cuadro solo dibuja estas capas y lo que se mueve. */
+export interface Capas {
+  modo: Modo; cielo: HTMLCanvasElement; lejanos: HTMLCanvasElement; medios: HTMLCanvasElement; altoMontes: number
+  frente: HTMLCanvasElement; arboles: ArbolListo[]; estrellas: Estrella[]; nubes: Nube[]; bandas: BandaNiebla[]
+  luciernagas: Luciernaga[]; brillos: HTMLCanvasElement[]; polen: HTMLCanvasElement; marca: HTMLCanvasElement
+  vineta: HTMLCanvasElement; granos: CanvasPattern[]
 }
 
-/** Las capas listas para animar: el grano ya es un patrón del lienzo de la página (un patrón no viaja entre hilos). */
-export interface Capas extends Omit<CapasPintadas, 'texturasGrano'> { granos: CanvasPattern[] }
-
-/** Deja respirar entre pasos pesados: en la página, el formulario sigue respondiendo; en el ayudante, llega un aviso. */
+/** Deja respirar al navegador entre pasos pesados: el formulario de acceso sigue respondiendo mientras se pinta. */
 async function respirar(seguir: () => boolean): Promise<boolean> {
   await new Promise((listo) => setTimeout(listo, 0))
   return seguir()
@@ -30,9 +25,9 @@ async function respirar(seguir: () => boolean): Promise<boolean> {
 
 /**
  * Pinta las capas del modo que tiene la escena (ver `ajustarEscena`), por partes. Devuelve null si mientras tanto
- * cambió el tema o el tamaño (`seguir` da false): ese trabajo ya no sirve. No usa la página: corre igual en el ayudante.
+ * cambió el tema o el tamaño (`seguir` da false): ese trabajo ya no sirve.
  */
-export async function pintarCapas(seguir: () => boolean): Promise<CapasPintadas | null> {
+export async function construirCapas(ctx: CanvasRenderingContext2D, seguir: () => boolean): Promise<Capas | null> {
   const defs = definirMontes(), cielo = pintarCielo()
   if (!(await respirar(seguir))) return null
   const lejanos = pintarMontes([defs.lejana])
@@ -46,23 +41,17 @@ export async function pintarCapas(seguir: () => boolean): Promise<CapasPintadas 
   const nubes = crearNubes(), bandas = crearBandas()
   if (!(await respirar(seguir))) return null
   const fijas = { cielo, lejanos: ampliar(lejanos), medios: ampliar(medios), altoMontes: lejanos.alto, frente, arboles, nubes, bandas }
-  return { ...fijas, ...animables() }
+  return { ...fijas, ...animables(ctx) }
 }
 
-/** Convierte las texturas de grano en patrones del lienzo donde se va a animar. */
-export function armarCapas({ texturasGrano, ...resto }: CapasPintadas, ctx: CanvasRenderingContext2D): Capas {
-  const granos = texturasGrano.map((textura) => ctx.createPattern(textura, 'repeat')).filter((patron): patron is CanvasPattern => patron !== null)
-  return { ...resto, granos }
-}
+type Animables = Omit<Capas, 'cielo' | 'lejanos' | 'medios' | 'altoMontes' | 'frente' | 'arboles' | 'nubes' | 'bandas'>
 
-type Animables = Pick<CapasPintadas, 'modo' | 'estrellas' | 'luciernagas' | 'brillos' | 'polen' | 'marca' | 'vineta' | 'texturasGrano'>
-
-function animables(): Animables {
+function animables(ctx: CanvasRenderingContext2D): Animables {
   const dia = esDia()
   return {
     modo: esc.modo, estrellas: dia ? [] : crearEstrellas(),
     luciernagas: crearLuciernagas(dia ? 70 : 190, dia), brillos: brillosLuciernaga(), polen: brillo('#FFF6D8'), marca: brillo(esc.paleta.linea),
-    vineta: vineta(), texturasGrano: [1, 2, 3].map((numero) => texturaGrano(900 + numero)),
+    vineta: vineta(), granos: [1, 2, 3].map((numero) => ctx.createPattern(texturaGrano(900 + numero), 'repeat')).filter((pa): pa is CanvasPattern => pa !== null),
   }
 }
 

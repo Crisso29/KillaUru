@@ -93,5 +93,6 @@ Después, T122–T123: el Resumen muestra el perfil de altitud real de la vía (
 Usuarios la tarjeta de revisión baja cuando la pantalla es angosta. **695 Vitest y 136 E2E en verde.**
 Luego T124–T126: el fondo del acceso no se repinta con el zoom (se estira) y pinta solo el tema actual (T126 corrige la espera de T125); zoom y cambio de
 tema pasaron de 1 a 2,4 s de tareas largas a ninguna. **703 Vitest y 140 E2E.**
+T124–T126 se revirtieron a pedido del autor: el login volvió a la versión original (**700 Vitest y 136 E2E**).
 T127: el mapa encuadra en la parte que no tapan las tarjetas flotantes y deja arrastrar el inicio y el final de la vía
 fuera de ellas. **712 Vitest y 140 E2E.**

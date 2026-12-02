@@ -134,6 +134,10 @@ ventana; la animación cubre todo el fondo con zoom alto). Ambas se vieron en ro
 **703 Vitest y 140 E2E en verde.** La prueba «link vencido» de `cuenta.spec.ts` falla de vez en cuando (1 de 32) con el
 motor anterior y con el nuevo: no es de este cambio.
 
+> **Revertido (2026-12-02):** tras probarlo, el autor prefirió el login original («se demora mucho, devuélvelo al
+> original»). El fondo del acceso volvió a la versión del 2026-11-30 (`e961025`); lo de esta sección queda como
+> registro de lo que se probó y se midió.
+
 ### 7.1 Se probó un ayudante (Web Worker) y se descartó
 
 Se probaron dos formas de pintar el paisaje en otro hilo y se midieron contra esta versión (mismo equipo, 1366 × 768):

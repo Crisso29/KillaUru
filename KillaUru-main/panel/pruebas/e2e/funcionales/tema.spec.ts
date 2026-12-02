@@ -31,13 +31,13 @@ test('elegir modo oscuro en el login se mantiene al entrar y al recargar', async
   await expect(page.getByRole('button', { name: 'Modo oscuro' })).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('desde la barra superior se vuelve a modo claro', async ({ page }) => {
+test('desde el menú lateral se vuelve a modo claro', async ({ page }) => {
   // Arrange
   await page.emulateMedia({ colorScheme: 'dark' })
   await iniciarSesion(page)
 
-  // Act
-  await page.getByRole('button', { name: 'Modo oscuro' }).click()
+  // Act — diseño 2026-12: el selector «Claro | Oscuro» del menú lateral (ya no hay barra superior)
+  await page.getByRole('button', { name: 'Modo claro' }).click()
 
   // Assert
   expect(await atributoTema(page)).toBe('light')

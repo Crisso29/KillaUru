@@ -1,5 +1,9 @@
 export const TEXTOS_AUDITORIA = {
   titulo: 'Auditoría',
+  // Diseño 2026-12
+  descripcion: 'Registro de acciones sensibles',
+  integridadTitulo: 'Inmutable: nadie puede editarlo ni borrarlo',
+  integridadTexto: 'Cada acción sensible guarda quién la hizo, cuándo y sobre qué. La retención es permanente.',
   insignia: 'Solo lectura',
   contadorRetención: (numero: number, _total: number) =>
     `${numero} registros · retención permanente`,
@@ -18,6 +22,7 @@ export const TEXTOS_AUDITORIA = {
     accion: 'Acción',
     actorId: 'Actor (correo o UUID)',
     todasCategorias: 'Todas las categorías',
+    todas: 'Todas',
     todasAcciones: 'Todas las acciones',
     buscar: 'Buscar',
     hora: 'Hora en UTC',

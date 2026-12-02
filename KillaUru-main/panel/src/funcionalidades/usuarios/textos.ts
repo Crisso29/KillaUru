@@ -38,7 +38,10 @@ export const TEXTOS_USUARIOS = {
   revisionVencida: 'La revisión de privilegios ha vencido.',
   revisionConfirmar: 'Confirma que cada administrador sigue necesitando su acceso.',
   subtitulo: 'Cuentas de administradores y conductores registrados.',
-  pieTabla: 'Ninguna cuenta está unida a viajes ni detecciones (RNF-10)',
+  // Diseño 2026-12
+  descripcion: 'Cuentas de administradores y conductores',
+  privacidadTitulo: 'Ninguna cuenta está unida a viajes ni detecciones',
+  privacidadTexto: 'Los reportes llegan con un seudónimo, nunca con el correo de la persona (RNF-10).',
   rolLabel: 'Nuevo rol',
   correoLabel: 'Correo electrónico',
   decisionConfirmar: 'Confirmar',

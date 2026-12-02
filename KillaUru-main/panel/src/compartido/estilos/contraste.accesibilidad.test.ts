@@ -66,6 +66,11 @@ describe('Contraste WCAG — tokens.css', () => {
         ['--s1', '--surface', 3],
         ['--s2', '--surface', 3],
         ['--s3', '--surface', 3],
+        // Diseño 2026-12: el menú lateral es oscuro en los dos temas (--frame) y los gráficos usan --dato
+        ['--lado-texto', '--frame', 4.5],
+        ['--lado-tenue', '--frame', 4.5],
+        ['--tinte-texto', '--tinte', 4.5], // botones secundarios con tinte
+        ['--dato', '--surface', 3],
       ])('%s sobre %s ≥ %s:1', (primerPlano, fondo, minimo) => {
         // Arrange
         const colores = [tema[primerPlano], tema[fondo]]

@@ -18,14 +18,13 @@ test('primera petición sin filtros lleva estado=Activa,PendienteConfirmacion (S
 test('cambiar filtros actualiza la dirección', async ({ page }) => {
   // Arrange
   await abrir(page, '/mapa')
-  await page.getByRole('button', { name: /^Estado:/ }).click()
 
-  // Act
-  await page.getByRole('checkbox', { name: 'Pendiente de confirmar' }).uncheck()
+  // Act — diseño 2026-12: cada estado es un interruptor en la tarjeta de filtros
+  await page.getByRole('switch', { name: /^Pendiente de confirmar/ }).uncheck()
 
   // Assert — la dirección guarda el filtro y la consulta lo usa
   await expect(page).toHaveURL(/[?&]estado=Activa(&|$)/)
-  await expect(page.getByRole('button', { name: 'Estado: Activa' })).toBeVisible()
+  await expect(page.getByRole('switch', { name: /^Pendiente de confirmar/ })).not.toBeChecked()
 })
 
 test('la dirección copiada abre la misma vista', async ({ page }) => {
@@ -36,7 +35,8 @@ test('la dirección copiada abre la misma vista', async ({ page }) => {
   await abrir(page, enlace)
 
   // Assert — mismos filtros y el detalle de esa anomalía abierto
-  await expect(page.getByRole('button', { name: 'Estado: Expirada' })).toBeVisible()
+  await expect(page.getByRole('switch', { name: /^Expirada/ })).toBeChecked()
+  await expect(page.getByRole('switch', { name: /^Activa/ })).not.toBeChecked()
   const detalle = page.getByTestId('detalle-anomalia')
   await expect(detalle.getByRole('heading', { name: /Bache · leve/i })).toBeVisible()
   await expect(detalle.getByText('Expirada', { exact: true })).toBeVisible()

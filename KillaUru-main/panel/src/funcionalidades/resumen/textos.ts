@@ -34,15 +34,19 @@ export const TEXTOS_RESUMEN = {
   },
   grafico: {
     titulo: 'Eventos válidos por día',
+    subtitulo: 'La línea punteada es el periodo anterior.',
     periodoActual: 'Período actual',
     periodoAnterior: 'Período anterior',
   },
   panelesTecnicos: 'Paneles técnicos',
   ultimosCambios: {
     titulo: 'Últimos cambios de estado',
+    subtitulo: 'Qué le pasó a cada anomalía y quién lo hizo. Hora de Lima.',
+    pie: 'Lo hecho por personas también queda en la auditoría.',
     sistema: 'sistema',
   },
   franjaCorredor: 'Anomalías activas a lo largo del corredor',
+  descripcion: (dia: string) => `Corredor PE-28A, de Pisco a Ayacucho. ${dia}, hora de Lima.`,
   selector: {
     dias7: '7 d',
     dias14: '14 d',

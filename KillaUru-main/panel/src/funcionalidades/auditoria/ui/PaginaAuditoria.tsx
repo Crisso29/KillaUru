@@ -1,8 +1,10 @@
 // T080 — Auditoría (US6): filtros, tabla y páginas. Solo compone: el actor lo resuelve `useActorFiltrado`, los
 // correos de la página `useActores` (una sola petición `?ids=`, compartida con Exportación y el Historial del mapa).
+// Diseño 2026-12: titular, tarjeta de integridad, categorías con botones y la tabla.
 import { useState } from 'react'
 import { TEXTOS_AUDITORIA } from '../textos'
-import { Esqueleto, Icono } from '@/compartido/ui'
+import { CabeceraPagina, Esqueleto, Icono } from '@/compartido/ui'
+import { titularAuditoria } from '../modelo/titular'
 import { useActores } from '@/funcionalidades/usuarios'
 import { FiltrosAuditoria, type ValoresFiltros } from './FiltrosAuditoria'
 import { TablaAuditoria } from './TablaAuditoria'
@@ -14,30 +16,45 @@ const FILTROS_INICIALES: ValoresFiltros = { desde: '', hasta: '', categoria: '',
 const TAMANO_PAGINA = 50
 
 export function PaginaAuditoria() {
-  const [filtros, setFiltros] = useState<ValoresFiltros>(FILTROS_INICIALES)
-  const [pagina, setPagina] = useState(1)
-  const actor = useActorFiltrado(filtros.actor)
-  const { data, isLoading, isError } = useAuditoria({ ...soloConValor(filtros), actorId: actor.actorId, pagina })
+  const { filtros, cambiarFiltros, pagina, setPagina, actor, consulta: { data, isLoading, isError } } = useConsultaAuditoria()
   const correos = useActores(data?.elementos.map((registro) => registro.actorId) ?? [])
-  const cambiarFiltros = (valores: ValoresFiltros) => { setFiltros(valores); setPagina(1) }
+  const titular = data && titularAuditoria({ registros: data.elementos, total: data.total, filtrado: Object.values(filtros).some(Boolean), ahora: new Date() })
   return (
-    <>
-      <Encabezado />
+    <section className="auditoria" aria-label={TEXTOS_AUDITORIA.titulo}>
+      <CabeceraPagina nombre={TEXTOS_AUDITORIA.titulo} descripcion={TEXTOS_AUDITORIA.descripcion} titular={titular}
+        acciones={<SoloLectura />} />
+      <Integridad total={data?.total} />
       <FiltrosAuditoria valores={filtros} onChange={cambiarFiltros} />
       <Estados sinCuenta={actor.sinCuenta} cargando={isLoading} fallo={isError} />
       {data && <div className="card">
         <TablaAuditoria registros={data.elementos} correosActores={correos} />
         <PaginacionAuditoria pagina={pagina} total={data.total} tamano={data.tamano || TAMANO_PAGINA} onCambiar={setPagina} />
       </div>}
-    </>
+    </section>
   )
 }
 
-function Encabezado() {
+/** Filtros y página en estado local; cambiar un filtro vuelve a la página 1. */
+function useConsultaAuditoria() {
+  const [filtros, setFiltros] = useState<ValoresFiltros>(FILTROS_INICIALES)
+  const [pagina, setPagina] = useState(1)
+  const actor = useActorFiltrado(filtros.actor)
+  const consulta = useAuditoria({ ...soloConValor(filtros), actorId: actor.actorId, pagina })
+  const cambiarFiltros = (valores: ValoresFiltros) => { setFiltros(valores); setPagina(1) }
+  return { filtros, cambiarFiltros, pagina, setPagina, actor, consulta }
+}
+
+function SoloLectura() {
+  return <span className="insignia-lectura"><Icono nombre="lock" tamano={14} />{TEXTOS_AUDITORIA.insignia}</span>
+}
+
+/** Tarjeta `.integridad`: por qué se puede confiar en el registro, cuántos hay y en qué hora se leen. */
+function Integridad({ total }: { total?: number }) {
   return (
-    <div className="pg-h">
-      <div><h2>{TEXTOS_AUDITORIA.titulo}</h2><p>Registro de acciones sensibles. Inmutable: nadie puede editarlo ni borrarlo.</p></div>
-      <span className="badge expirada"><Icono nombre="lock" tamano={12} />{TEXTOS_AUDITORIA.insignia}</span>
+    <div className="card integridad">
+      <span className="integridad-ico"><Icono nombre="lock" /></span>
+      <p><b>{TEXTOS_AUDITORIA.integridadTitulo}</b><span>{TEXTOS_AUDITORIA.integridadTexto}</span></p>
+      <p className="integridad-total">{total !== undefined && <b>{total.toLocaleString('es-PE')} registros</b>}<span>{TEXTOS_AUDITORIA.filtros.hora}</span></p>
     </div>
   )
 }

@@ -16,6 +16,15 @@ export const TEXTOS_MODERACION = {
   vacioPorRevisar: 'No hay anomalías descartadas que requieran revisión.',
   vacioPendientes: 'No hay anomalías pendientes de confirmación.',
   verEnMapa: 'Ver en el mapa',
+  // Diseño 2026-12: cola de casos y detalle
+  descripcion: 'Decisiones que necesitan a una persona',
+  reglaPorRevisar: '3 o más vehículos en 7 días',
+  reglaPendientes: 'Esperan un 2.º vehículo',
+  absorbeTitulo: 'Un punto descartado absorbe sus reportes',
+  absorbeTexto: 'Así un rompemuelle no vuelve al mapa. Si muchos lo siguen reportando, puede haber un bache real al lado.',
+  decisionPorRevisar: 'lo publica ya para los conductores. ',
+  decisionMantener: 'reinicia el contador. Queda en la auditoría con tu usuario.',
+  decisionPendiente: 'Se confirma sola si otro vehículo la reporta antes de vencer; si no, expira (RN-08). No necesita una decisión.',
   confirmar: 'Confirmar',
   cancelar: 'Cancelar',
 } as const

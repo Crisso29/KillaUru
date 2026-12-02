@@ -259,6 +259,20 @@ ocre. Una foto quieta del mismo paisaje se ve de inmediato y el canvas entra enc
 - [x] T113 Foto quieta al instante (pedido del autor: antes se veía un momento el dibujo SVG anterior): `vivo/foto.ts` y `scripts/generar-fotos-fondo.mjs` generan `fotos/noche.webp` (60 kB) y `fotos/dia.webp` (82 kB) con el mismo código; foto y animación comparten el encuadre 16:9 (`marco`), así la animación cae justo encima; las nubes crecen con la pantalla. Pruebas en rojo primero: foto según el tema y encuadre 16:9. Se borró el SVG `FondoAndes` de T100 con `escena`, `relieve`, `calzada`, sus pruebas de T096 y los colores `--paisaje-*` que solo usaba él; quedan `--paisaje-cielo-bajo` y `--paisaje-pie` (contraste medido sobre las fotos: 5,9:1 de día y 8,3:1 de noche) — `C/ui/paisaje/` · (FR-053)
 - [x] T112 `vivo/` en piezas de menos de 200 líneas: cielo, montes (sombreado por punto), frente, suelo, formas, árboles, auto, ambiente, animados, cuadro, capas y motor; `FondoVivo` en `PaginaAcceso`. El código llega en un archivo aparte (`motor-*.js`, 14 kB gzip) y las capas se pintan por partes (`respirar`), así el formulario responde mientras tanto; capas guardadas por tema y tamaño; viento y grano se apagan si el equipo no llega a 40 cuadros/s; con «reducir movimiento», un solo cuadro quieto — `C/ui/paisaje/` · (FR-053)
 
+## Phase 15: Diseño 2026-12 de las cinco pantallas (2026-12-02, pedido del autor)
+
+El autor aprobó el prototipo `KillaUru-Panel.html` con datos reales y pidió implementarlo «tal cual», con TDD, AAA,
+KISS y Clean Code, sin tocar el backend ni los contratos. Es la v1 para presentar; los vacíos encontrados van a la v2.
+
+- [x] T114 [P] Pruebas en rojo primero: `SelectorTema`, `CabeceraPagina`, `titularResumen`, contraste de los tokens nuevos (`--lado-*`, `--tinte*`, `--dato`) y el menú lateral con búsqueda, tema y estado del servicio — `C/ui/`, `C/estilos/`, `F/resumen/`, `app/marco/` · (FR-054, FR-057)
+- [x] T115 Tokens claro y oscuro nuevos; menú lateral oscuro sin barra superior (`BarraSuperior` y `migas()` borrados); `PieSesion` con estado del servicio, selector de tema y sesión; Resumen con cabecera, titular, selector de días y «Últimos cambios» con placas — `C/estilos/`, `app/marco/`, `F/resumen/` · (FR-054, FR-057)
+- [x] T116 [P] Pruebas del mapa: `interruptores.unitaria.test.ts` (`alternarEstado`, `contarPorEstado`) y `TarjetaFiltros.componente.test.tsx` (ruta, interruptores con cantidad, periodo con botones) — `F/mapa/` · (FR-022, FR-057)
+- [x] T117 Mapa a pantalla completa con tarjetas flotantes (`TarjetaFiltros` reemplaza a `BarraFiltros`, `mapa.css`); los filtros siguen en la URL igual que antes — `F/mapa/` · (FR-022, FR-057)
+- [x] T118 [P] Pruebas de Moderación: `titularModeracion`, `lineaPorRevisar` / `lineaPendiente` y página (cola, caso elegido, decisión, pendientes de solo lectura) — `F/moderacion/` · (FR-028, FR-029, FR-057)
+- [x] T119 Moderación con cola y detalle (`ColaCasos`, `CabeceraCaso`, `DetallePorRevisar`, `DetallePendiente`; borradas las tablas); el caso elegido vive en `?caso=` — `F/moderacion/` · (FR-028, FR-029, FR-057)
+- [x] T120 Usuarios (`titularUsuarios`, `TarjetaRevision` con RNF-10, reemplaza `AvisoRevision`) y Auditoría (`titularAuditoria`, tarjeta «Inmutable», categorías con botones); pruebas en rojo primero — `F/usuarios/`, `F/auditoria/` · (FR-031, FR-034, FR-035, FR-057)
+- [x] T121 E2E ajustados al diseño (tema, mapa, teclado, moderación, auditoría) y dos fallas de axe corregidas (contraste del pie y de la búsqueda de Usuarios, enlace subrayado en «Últimos cambios»); 682 Vitest, 136 E2E, ESLint, `tsc`, dependency-cruiser en verde · (FR-057, RNF-16)
+
 ---
 
 ## Dependencies & Execution Order

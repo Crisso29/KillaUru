@@ -1,10 +1,11 @@
-// T065 — PaginaModeracion: pestañas, MantenerDescartada sin diálogo, pendientes solo lectura
+// T065 — PaginaModeracion: pestañas, MantenerDescartada sin diálogo, pendientes solo lectura; diseño 2026-12 (cola y detalle)
 import { describe, it, expect } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderizar } from '@/../pruebas/renderizar'
 import { server } from '@/../pruebas/msw/servidor'
 import { http, HttpResponse } from 'msw'
+import { simulador } from '@/../pruebas/msw/simulador/estado'
 import { PaginaModeracion } from './PaginaModeracion'
 
 const BASE = import.meta.env.VITE_URL_API ?? 'https://api.killauru.pe'
@@ -25,33 +26,56 @@ describe('PaginaModeracion', () => {
     })
   })
 
-  it('pestaña Por revisar — muestra filas con accion Mantener descartada y Reabrir', async () => {
+  it('la cabecera dice por dónde empezar', async () => {
     // Arrange y Act
     renderizar(<PaginaModeracion />)
 
+    // Assert — diseño 2026-12: titular calculado con las dos listas
+    expect(screen.getByRole('heading', { level: 1, name: 'Moderación' })).toBeInTheDocument()
+    expect(await screen.findByText(/2 puntos descartados siguen recibiendo reportes\. Empieza por el km 290,5/)).toBeInTheDocument()
+  })
+
+  it('la cola muestra cada caso por km y el primero se abre con su decisión', async () => {
+    // Arrange y Act
+    renderizar(<PaginaModeracion />)
+
+    // Assert — un solo par de botones: el del caso elegido
+    expect(await screen.findByRole('button', { name: /Bache · km 290,5/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: /Hundimiento · km 310,0/ })).toHaveAttribute('aria-pressed', 'false')
+    expect(await screen.findByRole('button', { name: 'Mantener descartada' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reabrir' })).toBeInTheDocument()
+  })
+
+  it('elegir otro caso lo abre en el detalle', async () => {
+    // Arrange
+    const user = userEvent.setup()
+    renderizar(<PaginaModeracion />)
+    const otro = await screen.findByRole('button', { name: /Hundimiento · km 310,0/ })
+
+    // Act
+    await user.click(otro)
+
     // Assert
-    await waitFor(() =>
-      expect(screen.getAllByRole('row').length).toBeGreaterThan(1),
-    )
-    expect(screen.getAllByRole('button', { name: /mantener descartada/i }).length).toBeGreaterThan(0)
-    expect(screen.getAllByRole('button', { name: /reabrir/i }).length).toBeGreaterThan(0)
+    expect(otro).toHaveAttribute('aria-pressed', 'true')
+    expect(await screen.findByRole('heading', { level: 2, name: 'Hundimiento' })).toBeInTheDocument()
   })
 
   it('Mantener descartada — POST sin diálogo', async () => {
     // Arrange — mantener no cambia nada visible para el conductor: no pide confirmación
     const acciones: string[] = []
     server.use(
-      http.post(`${BASE}/api/v1/anomalies/:id/moderacion`, async ({ request }) => {
+      http.post(`${BASE}/api/v1/anomalies/:id/moderacion`, async ({ params, request }) => {
         acciones.push((await request.json() as { accion: string }).accion)
-        return HttpResponse.json({ id: 'd1d1d1d1-0000-0000-0000-000000000001' })
+        // Contrato 003: la respuesta es el detalle completo (aquí, el mismo del simulador)
+        return HttpResponse.json(simulador.detalle(String(params['id'])))
       }),
     )
     const user = userEvent.setup()
     renderizar(<PaginaModeracion />)
-    const [mantener] = await screen.findAllByRole('button', { name: /mantener descartada/i })
+    const mantener = await screen.findByRole('button', { name: /mantener descartada/i })
 
     // Act
-    await user.click(mantener!)
+    await user.click(mantener)
 
     // Assert
     await waitFor(() => expect(acciones).toEqual(['MantenerDescartada']))
@@ -62,10 +86,10 @@ describe('PaginaModeracion', () => {
     // Arrange
     const user = userEvent.setup()
     renderizar(<PaginaModeracion />)
-    const [reabrir] = await screen.findAllByRole('button', { name: /reabrir/i })
+    const reabrir = await screen.findByRole('button', { name: /^reabrir$/i })
 
     // Act
-    await user.click(reabrir!)
+    await user.click(reabrir)
 
     // Assert
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
@@ -81,8 +105,9 @@ describe('PaginaModeracion', () => {
     await user.click(pestana)
 
     // Assert
-    expect((await screen.findAllByRole('link', { name: /ver en el mapa/i })).length).toBeGreaterThan(0)
-    expect(screen.queryByRole('button', { name: /descartar/i })).not.toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /ver en el mapa/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Bache · km 275,3/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByRole('button', { name: /reabrir|mantener/i })).not.toBeInTheDocument()
   })
 
   it('lista vacía muestra texto de vacío', async () => {

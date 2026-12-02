@@ -1,51 +1,58 @@
-// T076 — UltimosCambios: transiciones recientes con «Qué pasó» y «Quién» (FR-020; prototipo tabla `.dt`)
+// T076 (diseño 2026-12) — UltimosCambios: lista con placa de km, «Qué pasó», tipo · quién, hora y estado (FR-020)
 import { Link } from 'react-router'
 import type { TransicionReciente } from '@/api/dtos/003-anomalias'
 import { textoQuePaso } from '@/compartido/textos/transicion'
 import { TEXTOS_RESUMEN } from '../textos'
 import { formatearHoraLima } from '@/compartido/formato/fechas'
 import { formatearKm } from '@/compartido/formato/km'
-import { Icono, InsigniaEstado } from '@/compartido/ui'
+import { InsigniaEstado, PlacaKm } from '@/compartido/ui'
 import { useActores } from '@/funcionalidades/usuarios'
 
 interface Props {
   transiciones: TransicionReciente[]
 }
 
-const COLUMNAS = ['Hora', 'Anomalía', 'Qué pasó', 'Quién', 'Estado']
+const { titulo, subtitulo, pie, sistema } = TEXTOS_RESUMEN.ultimosCambios
 
 export function UltimosCambios({ transiciones }: Props) {
   return (
-    <section className="card" aria-label={TEXTOS_RESUMEN.ultimosCambios.titulo}>
-      <div className="card-h">
-        <h3>{TEXTOS_RESUMEN.ultimosCambios.titulo}</h3>
-        <Link to="/auditoria" className="lnk">Ver auditoría <Icono nombre="chev" tamano={12} /></Link>
-      </div>
+    <section className="card ultimos-cambios" aria-label={titulo}>
+      <div className="card-h"><h3>{titulo}</h3><Link to="/auditoria" className="enlace-dw">Ver auditoría</Link></div>
+      <p className="card-sub">{subtitulo}</p>
       {transiciones.length === 0
         ? <p className="card-b hint">{TEXTOS_RESUMEN.vacio.ultimosCambios}</p>
-        : <TablaCambios transiciones={transiciones} />}
+        : <ListaCambios transiciones={transiciones} />}
+      <p className="pie-dw">{pie}</p>
     </section>
   )
 }
 
 /** «Quién» se ve como en el Historial y la Auditoría: el correo del administrador, o «sistema». */
-function TablaCambios({ transiciones }: Props) {
+function ListaCambios({ transiciones }: Props) {
   const correos = useActores(transiciones.map((transicion) => transicion.actorId))
-  const quien = (actorId: string | null) => (actorId ? correos[actorId] ?? actorId : TEXTOS_RESUMEN.ultimosCambios.sistema)
+  const quien = (actorId: string | null) => (actorId ? correos[actorId] ?? actorId : sistema)
   return (
-    <table className="dt" style={{ marginTop: 'var(--s-8)' }}>
-      <thead><tr>{COLUMNAS.map((columna) => <th key={columna} scope="col">{columna}</th>)}</tr></thead>
-      <tbody>
-        {transiciones.map((transicion) => (
-          <tr key={`${transicion.anomaliaId}-${transicion.ocurridaUtc}`}>
-            <td className="mono">{formatearHoraLima(transicion.ocurridaUtc)}</td>
-            <td><Link to={`/mapa?anomalia=${transicion.anomaliaId}`}>{transicion.tipo} · km {formatearKm(transicion.kmVia)}</Link></td>
-            <td>{textoQuePaso(transicion.desde, transicion.hacia, transicion.actorId)}</td>
-            <td>{quien(transicion.actorId)}</td>
-            <td aria-label="Estado nuevo"><InsigniaEstado estado={transicion.hacia} /></td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <ul className="lista-placas">
+      {transiciones.map((transicion) => (
+        <FilaCambio key={`${transicion.anomaliaId}-${transicion.ocurridaUtc}`} transicion={transicion} quien={quien(transicion.actorId)} />
+      ))}
+    </ul>
+  )
+}
+
+/** Una fila: placa km, qué pasó, enlace al mapa y quién; a la derecha la hora y el estado nuevo. */
+function FilaCambio({ transicion, quien }: { transicion: Props['transiciones'][number]; quien: string }) {
+  return (
+    <li className="fila-placa">
+      <PlacaKm km={transicion.kmVia} />
+      <span className="fila-placa__texto">
+        <b>{textoQuePaso(transicion.desde, transicion.hacia, transicion.actorId)}</b>
+        <small><Link to={`/mapa?anomalia=${transicion.anomaliaId}`}>{transicion.tipo} · km {formatearKm(transicion.kmVia)}</Link> · <span>{quien}</span></small>
+      </span>
+      <span className="fila-placa__der">
+        <time className="mono" dateTime={transicion.ocurridaUtc}>{formatearHoraLima(transicion.ocurridaUtc)}</time>
+        <span aria-label="Estado nuevo"><InsigniaEstado estado={transicion.hacia} /></span>
+      </span>
+    </li>
   )
 }

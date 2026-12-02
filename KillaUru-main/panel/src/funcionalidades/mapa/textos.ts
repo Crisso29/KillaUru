@@ -2,6 +2,7 @@
 
 export const TEXTOS_MAPA = {
   tituloMapa: 'Mapa de anomalías',
+  ruta: 'Pisco → Ayacucho',
   tabLista: 'Lista',
   tabDetalle: 'Detalle',
   vacioPrincipal: 'Sin anomalías con los filtros actuales.',

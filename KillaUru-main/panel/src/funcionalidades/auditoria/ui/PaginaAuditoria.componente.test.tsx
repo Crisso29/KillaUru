@@ -84,13 +84,28 @@ describe('PaginaAuditoria', () => {
     const consulta = servirAuditoria()
     renderizar(<PaginaAuditoria />)
     const user = userEvent.setup()
-    const categoria = await screen.findByRole('combobox', { name: /categoría/i })
+    // Diseño 2026-12: la categoría se elige con botones; «Todas» es la que viene marcada
+    expect(await screen.findByRole('button', { name: 'Todas' })).toHaveAttribute('aria-pressed', 'true')
 
     // Act
-    await user.selectOptions(categoria, 'Moderacion')
+    await user.click(screen.getByRole('button', { name: 'Moderación' }))
 
     // Assert
     await waitFor(() => expect(consulta.params.get('categoria')).toBe('Moderacion'))
+    expect(screen.getByRole('button', { name: 'Moderación' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('cabecera con titular y la tarjeta de integridad (diseño 2026-12)', async () => {
+    // Arrange
+    servirAuditoria()
+
+    // Act
+    renderizar(<PaginaAuditoria />)
+
+    // Assert
+    expect(screen.getByRole('heading', { level: 1, name: 'Auditoría' })).toBeInTheDocument()
+    expect(await screen.findByText('2 registros guardados. Ninguna cuenta se bloqueó hoy.')).toBeInTheDocument()
+    expect(screen.getByText('Inmutable: nadie puede editarlo ni borrarlo')).toBeInTheDocument()
   })
 
   it('actor por correo: busca la cuenta y consulta la auditoría con su actorId', async () => {

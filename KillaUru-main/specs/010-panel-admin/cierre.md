@@ -1,7 +1,7 @@
 # Cierre de spec 010 — Panel administrativo
 
 **Revisado:** 2026-11-28. **Estado:** E2E local completado; cierre de producción no acreditado.
-**Seguimiento:** 103/110 tareas marcadas; 7 pendientes en tasks.md (T087–T091, T093 y T094).
+**Seguimiento:** 114/121 tareas marcadas; 7 pendientes en tasks.md (T087–T091, T093 y T094).
 [Requisitos](spec.md) · [Tareas](tasks.md) · [Pruebas](pruebas.md) · [Plan de cierre global](../../docs/guias/cierre-y-despliegue.md)
 
 ## Dependencias
@@ -83,3 +83,9 @@ de la revisión. “Local” incluye implementación/documentación y preparaci�
 
 Los resultados de la sesión anterior están en [estado-implementacion.md](../../docs/seguimiento/estado-implementacion.md).
 Las revisiones históricas conservan sus fechas; no acreditan este candidato por sí solas.
+
+**Diseño 2026-12 de las cinco pantallas (2026-12-02):** menú lateral oscuro sin barra superior, cabecera con titular
+calculado de los contratos, mapa con tarjetas flotantes, Moderación con cola y detalle, Usuarios con «Revisión de
+privilegios» y Auditoría con tarjeta «Inmutable» (FR-057). T114–T121 con TDD. Backend y contratos sin cambios.
+**682 Vitest, 136 E2E (Chromium y Edge) incluida axe sin violaciones, ESLint, `tsc`, dependency-cruiser en verde.**
+Local con la API simulada; [evidencia](../../docs/seguimiento/evidencias/pruebas/2026-12-02-panel-diseno/README.md).

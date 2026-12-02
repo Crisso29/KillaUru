@@ -1,42 +1,51 @@
-/* T008: tokens idénticos al prototipo — Artifact YZL35K3UNLrXECr4nzWaQ1 */
+/*
+ * Tokens del panel: un solo sistema, dos temas (diseño aprobado el 2026-12-01, Downloads/KillaUru-Panel.html).
+ * Claro: menú azul noche #0B2433 y lienzo #F2F5F5. Oscuro: menú casi negro #0B0D0E, lienzo #111315 y tarjetas #17191B.
+ * Los nombres de variable se conservan para que ningún componente cambie de API; solo cambian los valores.
+ */
 :root {
-  /* Fondos */
+  /* Fondos: el marco (--frame) es el menú lateral; el lienzo (--bg) y las tarjetas (--surface) van encima */
   --bg: #F2F5F5;
   --surface: #FFFFFF;
-  --sunken: #E8EEEF;
-  --hover: #F5F8F8;
+  --sunken: #F4F7F7;
+  --hover: #EEF2F3;
   --frame: #0B2433;
 
   /* Texto */
   --ink: #0F1E24;
-  --ink-2: #3D4F57;
-  --ink-3: #56686F; /* 4,5:1 o más sobre --bg, --surface y --killa-soft (antes #63767E: 4,33:1) */
+  --ink-2: #33454B;
+  --ink-3: #56686F; /* 4,5:1 o más sobre --bg, --surface y --killa-soft */
+  --ink-4: #7A8A90; /* solo pies de gráfico y separadores, nunca texto que haya que leer */
 
   /* Bordes */
-  --line: #DCE4E6;
-  --line-2: #C3CFD2;
+  --line: #E3E9EA;
+  --line-suave: #E8EEEF;
+  --line-2: #D7DFE1;
 
-  /* Marca Killa */
+  /* Marca Killa: acento solo para la acción principal, el menú activo y lo seleccionado */
   --killa: #0F5C70;
   --killa-ink: #FFFFFF;
   --killa-soft: #DCEFEF;
   --killa-line: #9CCBCB;
+  --sel: #E8F4F4;
+  --tinte: #DCEFEF;
+  --tinte-texto: #0F5C70;
 
   /* Marca Uru */
   --uru-2: #4D5EC2;
   --uru-3: #7D8BDA;
 
-  /* Luna (acento dorado) */
-  --luna: #D4930F;
-  --luna-soft: #FBF0D6;
+  /* Luna (acento dorado): marca lo vivo y lo que espera a una persona */
+  --luna: #F2A81E;
+  --luna-soft: #FFF4D6;
+  --luna-texto: #8A5A00;
 
   /* Carretera / mapa */
   --road-fill: #F5C451;
   --road-case: #9C6810;
   --route: #0F5C70;
 
-  /* Severidades 1-5. --s2 y --s3 son más oscuros que en el prototipo (#84A03A, #E1A321): así llegan a 3:1 sobre
-     --surface (WCAG 1.4.11, ver contraste.accesibilidad.test.ts). La app usa los mismos (Paleta.kt). */
+  /* Severidades 1-5. --s2 y --s3 llegan a 3:1 sobre --surface (WCAG 1.4.11). La app usa los mismos (Paleta.kt). */
   --s1: #4E8E77;
   --s2: #7E9A38;
   --s3: #B8820E;
@@ -44,6 +53,7 @@
   --s5: #C42839;
   --on-s13: #121829;
   --on-s45: #FFFFFF;
+  --s5-texto: #9E1F2E;
 
   /* Estados semánticos */
   --ok: #1F7F55;
@@ -55,13 +65,40 @@
   --info: #2763A6;
   --info-soft: #E0ECF9;
 
+  /* Gráficos: el azul verdoso solo va en los datos */
+  --dato: #0F5C70;
+  --dato-area: #DCEFEF;
+  --barra: #C5CFD2;
+  --barra-fuerte: #0F5C70;
+  --grid: #E3E9EA;
+  --eje: #8FA2A7;
+
+  /* Menú lateral (siempre oscuro) */
+  --lado-texto: #C9DADE;
+  --lado-icono: #7FA3AB;
+  --lado-tenue: #8FB0B7;
+  --lado-nombre: #F4EFE0;
+  --lado-activo: rgba(159, 230, 214, 0.13);
+  --lado-marca: #9FE6D6;
+  --lado-linea: rgba(255, 255, 255, 0.1);
+  --lado-caja: rgba(255, 255, 255, 0.06);
+  --lado-caja-borde: rgba(255, 255, 255, 0.1);
+  --lado-tema-on: rgba(255, 255, 255, 0.12);
+
+  /* Segmentos (pestañas tipo iOS) */
+  --seg-fondo: #E3E9EA;
+  --seg-on: #FFFFFF;
+  --seg-on-sombra: 0 1px 3px rgba(15, 30, 36, 0.12), 0 0 0 0.5px rgba(15, 30, 36, 0.06);
+
   /* Superposiciones */
   --shade: rgba(18, 24, 41, 0.52);
   --veil: rgba(255, 255, 255, 0.9);
 
   /* Sombras */
-  --shadow: 0 1px 2px rgba(18, 24, 41, 0.06), 0 3px 8px rgba(18, 24, 41, 0.06);
-  --shadow-lg: 0 8px 21px rgba(18, 24, 41, 0.12), 0 21px 55px rgba(18, 24, 41, 0.12);
+  --shadow: 0 0 0 1px rgba(15, 30, 36, 0.035), 0 1px 2px rgba(15, 30, 36, 0.03);
+  --shadow-lg: 0 0 0 1px rgba(15, 30, 36, 0.06), 0 2px 4px rgba(15, 30, 36, 0.05), 0 14px 30px -12px rgba(15, 30, 36, 0.25);
+  --borde-lienzo: 0 0 0 0 transparent;
+  --sombra-acento: 0 1px 2px rgba(11, 76, 93, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 
   /* Tipografía — familias */
   --f-display: "Overpass", "Arial Narrow", system-ui, sans-serif;
@@ -85,117 +122,184 @@
   --s-34: 34px;
   --s-55: 55px;
   --s-89: 89px;
+
+  /* Radios del diseño 2026-12 */
+  --r-lienzo: 14px;
+  --r-tarjeta: 14px;
+  --r-control: 9px;
 }
 
-/* Modo oscuro */
+/* Modo oscuro del sistema, si la persona no eligió (FR-054) */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #08141A;
-    --surface: #0F1E26;
-    --sunken: #0B181F;
-    --hover: #142833;
-    --frame: #04161E;
+    --bg: #111315;
+    --surface: #17191B;
+    --sunken: #1E2124;
+    --hover: #1E2124;
+    --frame: #0B0D0E;
 
-    --ink: #E6F0F2;
-    --ink-2: #A6BAC0;
-    --ink-3: #86A0A8; /* 4,5:1 o más también sobre --killa-soft (antes #7A9098: 3,97:1) */
+    --ink: #F2F4F5;
+    --ink-2: #C4C9CC;
+    --ink-3: #8C9499; /* 4,5:1 o más también sobre --killa-soft */
+    --ink-4: #737B80;
 
-    --line: #1E3440;
-    --line-2: #2C4654;
+    --line: #24282B;
+    --line-suave: #222629;
+    --line-2: #2C3134;
 
-    --killa: #74D3C6;
-    --killa-ink: #08141A;
-    --killa-soft: #12343A;
+    --killa: #9FE6D6;
+    --killa-ink: #05211B;
+    --killa-soft: #1F2A2A;
     --killa-line: #2D6B70;
+    --sel: #1C1F21;
+    --tinte: #1E2124;
+    --tinte-texto: #F2F4F5;
 
     --uru-2: #7E91F0;
     --uru-3: #6174D6;
 
-    --luna: #F2C14E;
-    --luna-soft: #3A2F17;
+    --luna: #F2A81E;
+    --luna-soft: #1F1D16;
+    --luna-texto: #FFD45C;
 
     --road-fill: #E8B64A;
-    --road-case: #04161E;
-    --route: #74D3C6;
+    --road-case: #0B0D0E;
+    --route: #8FCFDC;
 
     --s1: #62B293;
-    --s2: #A2C24E;
-    --s3: #F0BA3A;
-    --s4: #F57F45;
-    --s5: #F25B6E;
-    --on-s13: #08141A;
-    --on-s45: #08141A;
+    --s2: #A9C46A;
+    --s3: #E2B341;
+    --s4: #F08A4B;
+    --s5: #EF5D68;
+    --on-s13: #0B0D0E;
+    --on-s45: #0B0D0E;
+    --s5-texto: #FF9AA2;
 
     --ok: #4CC08A;
-    --ok-soft: #12301F;
-    --warn: #F0BA3A;
-    --warn-soft: #382A0F;
-    --bad: #F25B6E;
-    --bad-soft: #3B1820;
+    --ok-soft: #14261D;
+    --warn: #E2B341;
+    --warn-soft: #2A2416;
+    --bad: #EF5D68;
+    --bad-soft: #2C1A1C;
     --info: #6EAAEA;
-    --info-soft: #132748;
+    --info-soft: #172333;
 
-    --shade: rgba(3, 5, 12, 0.7);
-    --veil: rgba(19, 25, 41, 0.92);
+    --dato: #8FCFDC;
+    --dato-area: rgba(46, 143, 163, 0.3);
+    --barra: #2E3336;
+    --barra-fuerte: #F2F4F5;
+    --grid: #24282B;
+    --eje: #5A6166;
 
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 3px 8px rgba(0, 0, 0, 0.25);
-    --shadow-lg: 0 8px 21px rgba(0, 0, 0, 0.4), 0 21px 55px rgba(0, 0, 0, 0.4);
+    --lado-texto: #A7AEB2;
+    --lado-icono: #858C91;
+    --lado-tenue: #858C91;
+    --lado-nombre: #F2F4F5;
+    --lado-activo: rgba(255, 255, 255, 0.06);
+    --lado-marca: #9FE6D6;
+    --lado-linea: rgba(255, 255, 255, 0.06);
+    --lado-caja: rgba(255, 255, 255, 0.035);
+    --lado-caja-borde: rgba(255, 255, 255, 0.07);
+    --lado-tema-on: rgba(255, 255, 255, 0.09);
+
+    --seg-fondo: #17191B;
+    --seg-on: #2C3134;
+    --seg-on-sombra: 0 1px 2px rgba(0, 0, 0, 0.4);
+
+    --shade: rgba(0, 0, 0, 0.7);
+    --veil: rgba(23, 25, 27, 0.92);
+
+    --shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    --shadow-lg: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 16px 36px -10px rgba(0, 0, 0, 0.75);
+    --borde-lienzo: inset 0 0 0 1px rgba(255, 255, 255, 0.045);
+    --sombra-acento: 0 0 0 1px rgba(159, 230, 214, 0.3), 0 6px 18px -6px rgba(159, 230, 214, 0.45);
 
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #08141A;
-  --surface: #0F1E26;
-  --sunken: #0B181F;
-  --hover: #142833;
-  --frame: #04161E;
+  --bg: #111315;
+  --surface: #17191B;
+  --sunken: #1E2124;
+  --hover: #1E2124;
+  --frame: #0B0D0E;
 
-  --ink: #E6F0F2;
-  --ink-2: #A6BAC0;
-  --ink-3: #86A0A8; /* 4,5:1 o más también sobre --killa-soft (antes #7A9098: 3,97:1) */
+  --ink: #F2F4F5;
+  --ink-2: #C4C9CC;
+  --ink-3: #8C9499; /* 4,5:1 o más también sobre --killa-soft */
+  --ink-4: #737B80;
 
-  --line: #1E3440;
-  --line-2: #2C4654;
+  --line: #24282B;
+  --line-suave: #222629;
+  --line-2: #2C3134;
 
-  --killa: #74D3C6;
-  --killa-ink: #08141A;
-  --killa-soft: #12343A;
+  --killa: #9FE6D6;
+  --killa-ink: #05211B;
+  --killa-soft: #1F2A2A;
   --killa-line: #2D6B70;
+  --sel: #1C1F21;
+  --tinte: #1E2124;
+  --tinte-texto: #F2F4F5;
 
   --uru-2: #7E91F0;
   --uru-3: #6174D6;
 
-  --luna: #F2C14E;
-  --luna-soft: #3A2F17;
+  --luna: #F2A81E;
+  --luna-soft: #1F1D16;
+  --luna-texto: #FFD45C;
 
   --road-fill: #E8B64A;
-  --road-case: #04161E;
-  --route: #74D3C6;
+  --road-case: #0B0D0E;
+  --route: #8FCFDC;
 
   --s1: #62B293;
-  --s2: #A2C24E;
-  --s3: #F0BA3A;
-  --s4: #F57F45;
-  --s5: #F25B6E;
-  --on-s13: #08141A;
-  --on-s45: #08141A;
+  --s2: #A9C46A;
+  --s3: #E2B341;
+  --s4: #F08A4B;
+  --s5: #EF5D68;
+  --on-s13: #0B0D0E;
+  --on-s45: #0B0D0E;
+  --s5-texto: #FF9AA2;
 
   --ok: #4CC08A;
-  --ok-soft: #12301F;
-  --warn: #F0BA3A;
-  --warn-soft: #382A0F;
-  --bad: #F25B6E;
-  --bad-soft: #3B1820;
+  --ok-soft: #14261D;
+  --warn: #E2B341;
+  --warn-soft: #2A2416;
+  --bad: #EF5D68;
+  --bad-soft: #2C1A1C;
   --info: #6EAAEA;
-  --info-soft: #132748;
+  --info-soft: #172333;
 
-  --shade: rgba(3, 5, 12, 0.7);
-  --veil: rgba(19, 25, 41, 0.92);
+  --dato: #8FCFDC;
+  --dato-area: rgba(46, 143, 163, 0.3);
+  --barra: #2E3336;
+  --barra-fuerte: #F2F4F5;
+  --grid: #24282B;
+  --eje: #5A6166;
 
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 3px 8px rgba(0, 0, 0, 0.25);
-  --shadow-lg: 0 8px 21px rgba(0, 0, 0, 0.4), 0 21px 55px rgba(0, 0, 0, 0.4);
+  --lado-texto: #A7AEB2;
+  --lado-icono: #858C91;
+  --lado-tenue: #858C91;
+  --lado-nombre: #F2F4F5;
+  --lado-activo: rgba(255, 255, 255, 0.06);
+  --lado-marca: #9FE6D6;
+  --lado-linea: rgba(255, 255, 255, 0.06);
+  --lado-caja: rgba(255, 255, 255, 0.035);
+  --lado-caja-borde: rgba(255, 255, 255, 0.07);
+  --lado-tema-on: rgba(255, 255, 255, 0.09);
+
+  --seg-fondo: #17191B;
+  --seg-on: #2C3134;
+  --seg-on-sombra: 0 1px 2px rgba(0, 0, 0, 0.4);
+
+  --shade: rgba(0, 0, 0, 0.7);
+  --veil: rgba(23, 25, 27, 0.92);
+
+  --shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-lg: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 16px 36px -10px rgba(0, 0, 0, 0.75);
+  --borde-lienzo: inset 0 0 0 1px rgba(255, 255, 255, 0.045);
+  --sombra-acento: 0 0 0 1px rgba(159, 230, 214, 0.3), 0 6px 18px -6px rgba(159, 230, 214, 0.45);
 
   color-scheme: dark;
 }

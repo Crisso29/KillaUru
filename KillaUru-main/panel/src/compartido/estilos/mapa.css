@@ -1,0 +1,35 @@
+/* Mapa con tarjetas flotantes (diseño 2026-12). El lienzo llena la página; filtros, leyenda y panel van encima. */
+.mapl{position:relative;display:block;height:100%;min-height:0}
+.mapl .omap{position:absolute;inset:0;border-right:0}
+.flotante{position:absolute;z-index:5;background:var(--surface);border-radius:12px;box-shadow:var(--shadow-lg)}
+
+/* Tarjeta de filtros (`.capas`) */
+.capas{left:16px;top:16px;width:296px;padding:14px;color:var(--ink-2)}
+.capas-ruta{display:flex;align-items:center;gap:11px;line-height:1.3}
+.capas-ruta b{display:block;font-size:14px;font-weight:600;color:var(--ink)}
+.capas-ruta small{display:block;font-size:12px;color:var(--ink-3)}
+.escudo{display:inline-grid;place-items:center;height:30px;padding:0 7px;border-radius:5px 5px 10px 10px;border:1.5px solid var(--ink);font-weight:700;font-size:11px;line-height:1;color:var(--ink);background:var(--surface);letter-spacing:.02em;flex:none}
+.capas-periodo{display:flex;margin:12px 0 0}
+.capas-periodo button{flex:1}
+.capas-menus{display:flex;gap:6px;margin:8px 0 4px}
+.capas-menus>*{flex:1}
+.capas-menus .fbtn{width:100%;justify-content:space-between;box-shadow:inset 0 0 0 1px var(--line-2)}
+.capas-estados{list-style:none;margin:0;padding:0}
+.capas-estados li+li{border-top:1px solid var(--line-suave)}
+.capa{display:flex;align-items:center;gap:10px;height:36px;font-weight:500;cursor:pointer}
+.capa .cnt{margin-left:auto;min-width:0;height:auto;padding:0;background:none;color:var(--ink-3);font-size:13px;font-weight:500}
+.capa .interruptor{margin-left:auto}
+.capa .cnt+.interruptor{margin-left:4px}
+
+/* Interruptor: casilla real con role="switch", dibujada como palanca */
+.interruptor{appearance:none;width:30px;height:18px;margin:0;border-radius:9px;background:var(--line-2);position:relative;flex:none;cursor:pointer;transition:background .15s}
+.interruptor::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.interruptor:checked{background:var(--killa)}
+.interruptor:checked::after{transform:translateX(12px);background:var(--killa-ink)}
+.interruptor:focus-visible{outline:2px solid var(--killa);outline-offset:2px}
+
+/* Panel Detalle / Lista como tarjeta a la derecha; los controles se corren para no quedar debajo */
+.mapl .rp{top:16px;right:16px;bottom:42px;width:380px;overflow:hidden}
+.mapl .mctl{right:412px}
+.mapl .mleg{left:16px;bottom:42px}
+@media (prefers-reduced-motion:reduce){.interruptor,.interruptor::after{transition:none}}

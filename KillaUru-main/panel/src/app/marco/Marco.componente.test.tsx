@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { renderizar, screen } from '@/../pruebas/renderizar'
+import { renderizar, screen, within } from '@/../pruebas/renderizar'
 import { Marco } from './Marco'
 
 // T019 — menú Operación/Administración, contador, «DEMO», sesión, «Salir»
@@ -79,6 +79,19 @@ describe('Marco', () => {
 
     // Assert
     expect(onSalir).toHaveBeenCalledOnce()
+  })
+
+  // Diseño 2026-12: no hay barra superior; búsqueda, tema y estado del servicio viven en el menú lateral oscuro.
+  it('el menú lateral tiene la búsqueda rápida, el selector de tema y el estado del servicio', () => {
+    // Arrange y Act
+    renderMarco({ urlEstado: 'https://estado.killauru.test' })
+
+    // Assert
+    const lateral = within(screen.getByRole('complementary'))
+    expect(lateral.getByRole('searchbox', { name: 'Búsqueda rápida' })).toBeTruthy()
+    expect(lateral.getByRole('button', { name: 'Modo claro' })).toBeTruthy()
+    expect(lateral.getByRole('link', { name: /Estado del servicio/ }).getAttribute('href')).toBe('https://estado.killauru.test')
+    expect(screen.queryByLabelText('Estás en')).toBeNull()
   })
 
   it('enlace «Saltar al contenido» apunta a #contenido', () => {

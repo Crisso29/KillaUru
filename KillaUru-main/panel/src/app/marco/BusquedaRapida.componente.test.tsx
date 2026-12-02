@@ -17,7 +17,7 @@ function renderBusqueda() {
 }
 
 describe('BusquedaRapida', () => {
-  // Prototipo `.search`: el campo está siempre en la barra superior; Ctrl+K lleva el foco a él.
+  // Diseño 2026-12: el campo está siempre en el menú lateral; Ctrl+K lleva el foco a él.
   it('el campo está siempre visible y Ctrl+K lo enfoca', async () => {
     // Arrange
     renderBusqueda()

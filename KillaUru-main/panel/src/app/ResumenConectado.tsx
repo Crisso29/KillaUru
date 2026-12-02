@@ -11,6 +11,7 @@ export function ResumenConectado() {
   const { data: activas } = useMapaAdminFranja()
   return (
     <PaginaResumen
+      activas={activas?.features}
       requiereAtencionSlot={<RequiereAtencion porRevisar={porRevisar} pendientes={pendientes} revision={revision} />}
       franjaSlot={<FranjaCorredor anomalias={activas?.features ?? []} />}
     />

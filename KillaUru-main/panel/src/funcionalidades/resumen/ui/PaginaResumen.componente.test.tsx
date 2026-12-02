@@ -107,6 +107,23 @@ describe('PaginaResumen', () => {
     })
   })
 
+  // Diseño 2026-12: la cabecera tiene el nombre (h1), la fecha y un titular con el hallazgo; el periodo va arriba.
+  it('la cabecera dice cuántas anomalías activas hay y cuál es la más grave', async () => {
+    // Arrange
+    const activas = [
+      { type: 'Feature' as const, id: 'a', geometry: { type: 'Point' as const, coordinates: [-75, -13] as [number, number] },
+        properties: { id: 'a', kmVia: 112.4, tipo: 'Bache' as const, severidad: 5 as const, persistencia: 'Persistente', ultimaDeteccionUtc: '2026-12-01T10:00:00Z', venceUtc: null, estado: 'Activa' as const } },
+    ]
+
+    // Act
+    renderizar(<PaginaResumen activas={activas} hoy={new Date('2026-12-01T15:00:00Z')} />)
+
+    // Assert
+    expect(screen.getByRole('heading', { level: 1, name: 'Resumen' })).toBeInTheDocument()
+    expect(screen.getByText('Hay 1 anomalía activa. Está en el km 112,4.')).toBeInTheDocument()
+    expect(await screen.findByLabelText('7 días')).toBeInTheDocument()
+  })
+
   it('error en indicadores no rompe el resto de la pantalla', async () => {
     // Arrange
     server.use(

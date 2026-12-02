@@ -7,7 +7,7 @@ export interface Seccion {
   icono: NombreIcono
 }
 
-/** Menú del panel en dos grupos, en el orden del prototipo. Las migas de la barra superior salen de aquí. */
+/** Menú del panel en dos grupos, en el orden del diseño 2026-12 (Operación y Administración). */
 export const GRUPOS: readonly { titulo: string; secciones: readonly Seccion[] }[] = [
   {
     titulo: 'Operación',
@@ -26,13 +26,3 @@ export const GRUPOS: readonly { titulo: string; secciones: readonly Seccion[] }[
     ],
   },
 ]
-
-/** «Operación / Resumen» para la ruta actual; la raíz `/` es el Resumen. */
-export function migas(ruta: string): { grupo: string; seccion: string } | null {
-  const buscada = ruta === '/' ? '/resumen' : ruta
-  for (const grupo of GRUPOS) {
-    const seccion = grupo.secciones.find((x) => buscada.startsWith(x.ruta))
-    if (seccion) return { grupo: grupo.titulo, seccion: seccion.texto }
-  }
-  return null
-}

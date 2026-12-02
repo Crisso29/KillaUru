@@ -18,7 +18,7 @@ test('filtra por categoría y muestra registros', async ({ page }) => {
   const consulta = consultaCon(page, 'categoria', 'Moderacion')
 
   // Act
-  await page.getByLabel('Categoría').selectOption('Moderacion')
+  await page.getByRole('group', { name: 'Categoría' }).getByRole('button', { name: 'Moderación' }).click()
 
   // Assert
   await consulta

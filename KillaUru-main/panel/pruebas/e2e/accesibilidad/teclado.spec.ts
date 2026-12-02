@@ -31,21 +31,35 @@ test('login con Tab y Enter', async ({ page }) => {
   await expect(page).toHaveURL(/\/resumen$/)
 })
 
-test('filtros del mapa con teclado', async ({ page }) => {
-  // Arrange — abre el menú «Estado» con Enter y llega a «Pendiente de confirmar» con Tab
+test('interruptores de estado con teclado', async ({ page }) => {
+  // Arrange — llega con Tab al interruptor «Expirada»
   await abrir(page, '/mapa')
-  const boton = page.getByRole('button', { name: /^Estado:/ })
+  const interruptor = page.getByRole('switch', { name: /^Expirada/ })
+  await tabularHasta(page, interruptor)
+
+  // Act — Espacio lo enciende, como cualquier casilla
+  await page.keyboard.press('Space')
+
+  // Assert
+  await expect(page).toHaveURL(/[?&]estado=Activa%2CPendienteConfirmacion%2CExpirada(&|$)/)
+  await expect(interruptor).toBeChecked()
+})
+
+test('filtros del mapa con teclado', async ({ page }) => {
+  // Arrange — abre el menú «Tipo» con Enter y llega a «Hundimiento» con Tab
+  await abrir(page, '/mapa')
+  const boton = page.getByRole('button', { name: /^Tipo:/ })
   await tabularHasta(page, boton)
   await page.keyboard.press('Enter')
-  await tabularHasta(page, page.getByRole('checkbox', { name: 'Pendiente de confirmar' }))
+  await tabularHasta(page, page.getByRole('checkbox', { name: 'Hundimiento' }))
 
   // Act — Espacio desmarca y Escape cierra
   await page.keyboard.press('Space')
   await page.keyboard.press('Escape')
 
   // Assert — filtro aplicado y el foco vuelve al botón (sin trampa de teclado, WCAG 2.1.2)
-  await expect(page).toHaveURL(/[?&]estado=Activa(&|$)/)
-  await expect(page.getByRole('group', { name: 'Estado' })).toHaveCount(0)
+  await expect(page).toHaveURL(/[?&]tipo=Bache(&|$)/)
+  await expect(page.getByRole('group', { name: 'Tipo' })).toHaveCount(0)
   await expect(boton).toBeFocused()
 })
 

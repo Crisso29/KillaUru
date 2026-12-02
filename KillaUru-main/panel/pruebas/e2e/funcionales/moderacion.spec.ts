@@ -44,16 +44,16 @@ test('descartar desde Expirada', async ({ page }) => {
 })
 
 test('mantener descartada desde Por revisar', async ({ page }) => {
-  // Arrange — dos descartadas volvieron a reportarse
+  // Arrange — dos descartadas volvieron a reportarse; diseño 2026-12: la cola a la izquierda, el caso elegido a la derecha
   await abrir(page, '/moderacion')
-  const mantener = page.getByRole('button', { name: 'Mantener descartada' })
-  await expect(mantener).toHaveCount(2)
+  const casos = page.getByRole('region', { name: 'Por revisar' }).getByRole('button')
+  await expect(casos).toHaveCount(2)
 
   // Act — mantener no cambia lo que ve el conductor: no pide confirmación
-  await mantener.first().click()
+  await page.getByRole('button', { name: 'Mantener descartada' }).click()
 
-  // Assert — sale de la lista sin abrir un diálogo
-  await expect(mantener).toHaveCount(1)
+  // Assert — sale de la cola sin abrir un diálogo
+  await expect(casos).toHaveCount(1)
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 

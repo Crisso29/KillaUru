@@ -29,18 +29,31 @@ interface Props {
 export function FiltrosAuditoria({ valores, onChange }: Props) {
   const textos = TEXTOS_AUDITORIA.filtros
   const poner = (campo: keyof ValoresFiltros) => (evento: { target: { value: string } }) => onChange({ ...valores, [campo]: evento.target.value })
-  // Prototipo `.toolbar`: campos compactos y la nota «Hora en UTC». Las opciones se ven en lenguaje claro, no con su código.
+  // Diseño 2026-12: la categoría arriba, con botones; abajo acción, actor y fechas. Las opciones se ven en lenguaje claro.
   return (
-    <div className="toolbar" role="group" aria-label="Filtros de auditoría">
-      <SelectorCodigo etiqueta={textos.categoria} todas={textos.todasCategorias} valor={valores.categoria}
-        codigos={CATEGORIAS} texto={(codigo) => textoDeCategoria(codigo as CategoriaAuditoria)} onChange={poner('categoria')} />
+    <div className="filtros-auditoria" role="group" aria-label="Filtros de auditoría">
+      <BotonesCategoria valor={valores.categoria} onElegir={(categoria) => onChange({ ...valores, categoria })} />
+      <div className="toolbar">
       <SelectorCodigo etiqueta={textos.accion} todas={textos.todasAcciones} valor={valores.accion}
         codigos={ACCIONES} texto={(codigo) => textoDeAccion(codigo as AccionAuditada)} onChange={poner('accion')} />
       <input className="tin" type="search" aria-label={textos.actorId} value={valores.actor} onChange={poner('actor')}
         placeholder="Actor (correo o id)" style={{ width: 200 }} />
       <input className="tin" type="datetime-local" aria-label={textos.desde} value={valores.desde} onChange={poner('desde')} />
       <input className="tin" type="datetime-local" aria-label={textos.hasta} value={valores.hasta} onChange={poner('hasta')} />
-      <span className="hint">Hora en UTC</span>
+      </div>
+    </div>
+  )
+}
+
+/** «Todas» y las seis categorías del contrato (002) como botones; vacío = todas. */
+function BotonesCategoria({ valor, onElegir }: { valor: string; onElegir: (categoria: string) => void }) {
+  return (
+    <div className="seg" role="group" aria-label={TEXTOS_AUDITORIA.filtros.categoria}>
+      {['', ...CATEGORIAS].map((codigo) => (
+        <button key={codigo || 'todas'} type="button" aria-pressed={valor === codigo} onClick={() => onElegir(codigo)}>
+          {codigo ? textoDeCategoria(codigo as CategoriaAuditoria) : TEXTOS_AUDITORIA.filtros.todas}
+        </button>
+      ))}
     </div>
   )
 }

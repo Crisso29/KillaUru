@@ -1,6 +1,6 @@
 // T052 — PaginaUsuarios: lista, contador, filtros, búsqueda, vacío, error
 import { describe, it, expect } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderizar } from '@/../pruebas/renderizar'
 import { server } from '@/../pruebas/msw/servidor'
@@ -10,15 +10,24 @@ import { PaginaUsuarios } from './PaginaUsuarios'
 const BASE = import.meta.env.VITE_URL_API ?? 'https://api.killauru.pe'
 
 describe('PaginaUsuarios', () => {
-  it('muestra correos de la lista', async () => {
+  it('la cabecera cuenta las cuentas y dice cuándo vence la revisión (diseño 2026-12)', async () => {
     // Arrange y Act
     renderizar(<PaginaUsuarios correoActual="me@killauru.pe" />)
 
     // Assert
-    await waitFor(() => {
-      expect(screen.getByText(/admin@killauru\.pe/)).toBeTruthy()
-      expect(screen.getByText(/conductor@killauru\.pe/)).toBeTruthy()
-    })
+    expect(screen.getByRole('heading', { level: 1, name: 'Usuarios' })).toBeInTheDocument()
+    expect(await screen.findByText(/^4 cuentas registradas y 1 administrador con acceso al panel\. La revisión de privilegios/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Revisión de privilegios' })).toBeInTheDocument()
+  })
+
+  it('muestra correos de la lista', async () => {
+    // Arrange y Act
+    renderizar(<PaginaUsuarios correoActual="me@killauru.pe" />)
+
+    // Assert — dentro de la tabla (el correo del administrador también sale en «Revisión de privilegios»)
+    const tabla = await screen.findByRole('table')
+    expect(within(tabla).getByText(/admin@killauru\.pe/)).toBeTruthy()
+    expect(within(tabla).getByText(/conductor@killauru\.pe/)).toBeTruthy()
   })
 
   it('muestra contador «N de total»', async () => {

@@ -1,4 +1,5 @@
-// T056 — pie de la tabla de usuarios: cuántos se ven y, si hay más de una página, anterior / siguiente
+// T056 — pie de la tabla de usuarios: cuántos se ven y, si hay más de una página, anterior / siguiente.
+// La nota de privacidad (RNF-10) pasó a la tarjeta «Revisión de privilegios» (diseño 2026-12).
 import { TEXTOS_USUARIOS as textos } from '../textos'
 
 interface Props { visibles: number; total: number; tamano: number; pagina: number; onCambiar: (pagina: number) => void }
@@ -13,7 +14,7 @@ export function PaginadorUsuarios({ visibles, total, tamano, pagina, onCambiar }
           <span>Página {pagina}</span>
           <button type="button" className="ob sm" aria-label="Página siguiente" disabled={pagina * tamano >= total} onClick={() => onCambiar(pagina + 1)}>›</button>
         </span>
-      ) : <span>{textos.pieTabla}</span>}
+      ) : null}
     </div>
   )
 }

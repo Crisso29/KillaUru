@@ -17,15 +17,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import pe.killauru.app.comun.ui.BotonPrincipal
 import pe.killauru.app.comun.ui.FilaCasilla
 import pe.killauru.app.comun.ui.IconosKillaUru
 import pe.killauru.app.comun.ui.PantallaApp
 import pe.killauru.app.comun.ui.Paso
-import pe.killauru.app.comun.ui.textoConNegritas
+import pe.killauru.app.comun.ui.Vinetas
 
 /**
  * FR-001, FR-003, HU-27 (prototipo «Antes de empezar», paso 1 de 5): términos y aviso de privacidad en lenguaje simple
@@ -70,21 +68,17 @@ private fun NotaVersion(version: String) = Text(
 internal fun BloqueLegal(icono: String, titulo: String, texto: String) {
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(IconosKillaUru.de(icono), contentDescription = null, modifier = Modifier.size(20.dp))
+            Icon(IconosKillaUru.de(icono), contentDescription = null, modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(8.dp))
-            Text(titulo, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            Text(titulo, style = MaterialTheme.typography.titleMedium)
         }
-        texto.lines().filter { it.isNotBlank() }.forEach { linea ->
-            Row {
-                Text("•  ", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(textoConNegritas(linea), fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
+        Vinetas(texto.lines().filter { it.isNotBlank() })
     }
 }
 
 @Composable
 private fun Casilla(marcada: Boolean, alCambiar: (Boolean) -> Unit, texto: String) = FilaCasilla(marcada, alCambiar) {
     Spacer(Modifier.width(8.dp))
-    Text(texto, fontSize = 15.sp)
+    Text(texto, style = MaterialTheme.typography.bodyLarge)
 }

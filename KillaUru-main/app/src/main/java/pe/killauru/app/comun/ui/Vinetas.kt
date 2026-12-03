@@ -7,7 +7,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /** Lista con viñetas del prototipo (`ul`): admite `**negrita**` en cada línea. */
 @Composable
@@ -15,7 +14,7 @@ internal fun Vinetas(lineas: List<String>) = Column(verticalArrangement = Arrang
     lineas.forEach { linea ->
         Row {
             Text("•  ", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(textoConNegritas(linea), fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(textoConNegritas(linea), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

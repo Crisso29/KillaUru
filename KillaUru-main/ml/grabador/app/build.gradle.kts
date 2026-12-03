@@ -29,7 +29,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
     kotlinOptions { jvmTarget = "11" }
-    buildFeatures { viewBinding = true }
+    buildFeatures { buildConfig = true } // versión del grabador en meta.json
 }
 
 dependencies {
@@ -43,4 +43,5 @@ dependencies {
     implementation(libs.litert)
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
+    testImplementation(libs.json) // org.json real: el de android.jar no funciona en pruebas JVM
 }

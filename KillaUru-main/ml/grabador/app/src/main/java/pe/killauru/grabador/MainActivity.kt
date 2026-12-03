@@ -1,47 +1,172 @@
 package pe.killauru.grabador
 
+import android.Manifest
+import android.app.ActivityManager
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
-import android.view.View
+import android.os.Handler
+import android.os.Looper
+import android.text.InputType
+import android.view.Gravity
+import android.widget.ArrayAdapter
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.Spinner
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import com.google.android.material.button.MaterialButton
+import java.time.LocalDate
+import kotlin.math.roundToInt
 
 /**
- * T019 / FR-002, FR-004 — pantalla principal: inicia y detiene solo con velocidad GPS < 1 km/h.
- * El botón «Marca» es grande para el copiloto; el conductor no toca el celular en marcha (R-003).
+ * T019 / FR-002, FR-004 — pantalla del grabador: el equipo llena recorrido, celular, soporte y sentido; «Iniciar» y
+ * «Detener» solo funcionan con el vehículo detenido; «Marca» es grande para el copiloto (R-003).
  */
 internal class MainActivity : AppCompatActivity() {
 
-    private var velocidadActualKmh = 0f
-    private var grabando = false
+    private val campos = mutableMapOf<String, EditText>()
+    private lateinit var soporte: Spinner
+    private lateinit var sentido: Spinner
+    private lateinit var estado: TextView
+    private lateinit var marca: MaterialButton
+    private var velocidadKmh = 0f
+    private var gps: GpsGrabacion? = null
+    private val reloj = Handler(Looper.getMainLooper())
+    private val refrescar = object : Runnable {
+        override fun run() { mostrarEstado(); reloj.postDelayed(this, 1_000) }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // La UI real (PantallaGrabador) se monta aquí; pendiente T019 completo con Compose/Views
-        setContentView(android.R.layout.simple_list_item_1)
+        setContentView(ScrollView(this).apply { addView(contenido()) })
+        pedirPermisos()
     }
 
-    /** Inicia la grabación solo si el vehículo está detenido (FR-002). */
-    fun onIniciarClick(view: View) {
-        if (velocidadActualKmh >= 1.0f) return
-        startForegroundService(Intent(this, ServicioGrabacion::class.java))
-        grabando = true
+    // onResume/onPause: también corre al volver del diálogo de permisos.
+    override fun onResume() {
+        super.onResume()
+        if (tienePermisoUbicacion()) {
+            gps = GpsGrabacion(this) { _, _, _, _, _, vel, _ -> velocidadKmh = vel * 3.6f }.also { it.iniciar() }
+        }
+        reloj.post(refrescar)
     }
 
-    /** Detiene la grabación solo si el vehículo está detenido (FR-002). */
-    fun onDetenerClick(view: View) {
-        if (velocidadActualKmh >= 1.0f) return
+    override fun onPause() {
+        gps?.detener()
+        gps = null
+        reloj.removeCallbacks(refrescar)
+        super.onPause()
+    }
+
+    private fun contenido() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(48, 96, 48, 48)
+        addView(texto("KillaUru Grabador", 30f))
+        addView(texto("Solo para el equipo. Inicia y detén con el vehículo detenido.", 15f))
+        estado = texto("", 17f).also { addView(it) }
+        campo("recorrido", "Recorrido (R01, R02…)", "R01")
+        campo("celular", "Celular (C1, C2, C3)", "C1")
+        campo("vehiculo", "Vehículo (V1…)", "V1")
+        soporte = lista("Soporte", FormularioGrabacion.SOPORTES)
+        campo("posicion", "Posición del soporte", "centro-tablero")
+        sentido = lista("Sentido", listOf("Ayacucho → Vinchos", "Vinchos → Ayacucho"))
+        campo("anio", "Año de lanzamiento del celular", "2024", numerico = true)
+        addView(boton("Iniciar grabación") { iniciar() })
+        addView(boton("Detener grabación") { detener() })
+        marca = boton("MARCA") { marcar() }.apply { minimumHeight = 360; textSize = 32f }
+        addView(marca)
+    }
+
+    private fun LinearLayout.campo(clave: String, etiqueta: String, valor: String, numerico: Boolean = false) {
+        addView(texto(etiqueta, 14f))
+        addView(EditText(context).apply {
+            setText(valor)
+            if (numerico) inputType = InputType.TYPE_CLASS_NUMBER
+        }.also { campos[clave] = it })
+    }
+
+    private fun LinearLayout.lista(etiqueta: String, opciones: List<String>): Spinner {
+        addView(texto(etiqueta, 14f))
+        return Spinner(context).apply {
+            adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, opciones)
+        }.also { addView(it) }
+    }
+
+    private fun texto(valor: String, tamano: Float) = TextView(this).apply {
+        text = valor
+        textSize = tamano
+        setTextColor(ContextCompat.getColor(context, R.color.tinta))
+        setPadding(0, 24, 0, 8)
+    }
+
+    private fun boton(texto: String, alPulsar: () -> Unit) = MaterialButton(this).apply {
+        text = texto
+        textSize = 18f
+        gravity = Gravity.CENTER
+        setOnClickListener { alPulsar() }
+    }
+
+    private fun formulario() = FormularioGrabacion(
+        recorrido = valor("recorrido"), celular = valor("celular"), vehiculo = valor("vehiculo"),
+        soporteTipo = soporte.selectedItem.toString(), soportePosicion = valor("posicion"),
+        sentido = FormularioGrabacion.SENTIDOS[sentido.selectedItemPosition],
+        anioLanzamiento = valor("anio").toIntOrNull() ?: 0,
+    )
+
+    private fun valor(clave: String) = campos.getValue(clave).text.toString().trim()
+
+    private fun iniciar() {
+        if (!VehiculoDetenido.sePuedeTocar(velocidadKmh)) return avisar("Detén el vehículo para iniciar.")
+        if (!tienePermisoUbicacion()) return pedirPermisos()
+        val formulario = formulario()
+        formulario.errores().firstOrNull()?.let { return avisar(it) }
+        val hoy = LocalDate.now()
+        val meta = formulario.metadatos(hoy, aparato(), grabadorVersion = BuildConfig.VERSION_NAME)
+        ContextCompat.startForegroundService(this, Intent(this, ServicioGrabacion::class.java)
+            .setAction(ServicioGrabacion.ACCION_INICIAR)
+            .putExtra(ServicioGrabacion.EXTRA_ID, formulario.grabacionId(hoy))
+            .putExtra(ServicioGrabacion.EXTRA_META, meta.toJson()))
+    }
+
+    private fun detener() {
+        if (!VehiculoDetenido.sePuedeTocar(velocidadKmh)) return avisar("Detén el vehículo para terminar.")
         stopService(Intent(this, ServicioGrabacion::class.java))
-        grabando = false
     }
 
-    /** Marca un evento (copiloto) — disponible en marcha (R-003). */
-    fun onMarcaClick(view: View) {
-        // Enviar intent al servicio para registrar la marca
-        // La implementación detallada es parte del T019 completo (UI con ViewBinding)
+    private fun marcar() {
+        startService(Intent(this, ServicioGrabacion::class.java).setAction(ServicioGrabacion.ACCION_MARCA))
+        avisar("Marca guardada.")
     }
 
-    /** Actualiza la velocidad desde el GPS para el guard de inicio/stop. */
-    fun actualizarVelocidad(kmh: Float) {
-        velocidadActualKmh = kmh
+    private fun mostrarEstado() {
+        val carpeta = ServicioGrabacion.carpetaActual
+        val vel = "Velocidad GPS: ${velocidadKmh.roundToInt()} km/h"
+        estado.text = if (carpeta != null) "● Grabando $carpeta\n$vel" else "Detenido, listo para grabar\n$vel"
+        marca.isEnabled = carpeta != null
+    }
+
+    private fun avisar(mensaje: String) {
+        estado.text = mensaje
+    }
+
+    private fun aparato(): Aparato {
+        val memoria = ActivityManager.MemoryInfo().also { (getSystemService(ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(it) }
+        val ramGb = (memoria.totalMem / 1_000_000_000.0).roundToInt()
+        return Aparato("${Build.MANUFACTURER} ${Build.MODEL}", ramGb, Build.VERSION.RELEASE)
+    }
+
+    private fun tienePermisoUbicacion() =
+        ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    private fun pedirPermisos() {
+        val permisos = buildList {
+            add(Manifest.permission.ACCESS_FINE_LOCATION)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        requestPermissions(permisos.toTypedArray(), 1)
     }
 }

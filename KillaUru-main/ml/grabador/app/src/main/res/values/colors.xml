@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colores de Cabina (panel/tokens.css): marco casi negro y menta para la acción. -->
+<resources>
+    <color name="marco">#0B0D0E</color>
+    <color name="superficie">#17191B</color>
+    <color name="tinta">#F2F4F5</color>
+    <color name="killa">#9FE6D6</color>
+    <color name="luna">#F2A81E</color>
+</resources>

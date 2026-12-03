@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Grabador" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/killa</item>
+        <item name="android:windowBackground">@color/marco</item>
+        <item name="android:statusBarColor">@color/marco</item>
+        <item name="android:navigationBarColor">@color/marco</item>
+    </style>
+</resources>

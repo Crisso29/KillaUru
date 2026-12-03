@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.InputType
 import android.view.Gravity
 import android.widget.ArrayAdapter
@@ -35,6 +36,7 @@ internal class MainActivity : AppCompatActivity() {
     private lateinit var estado: TextView
     private lateinit var marca: MaterialButton
     private var velocidadKmh = 0f
+    private val linea = LineaEstado()
     private var gps: GpsGrabacion? = null
     private val reloj = Handler(Looper.getMainLooper())
     private val refrescar = object : Runnable {
@@ -165,13 +167,13 @@ internal class MainActivity : AppCompatActivity() {
 
     private fun mostrarEstado() {
         val carpeta = ServicioGrabacion.carpetaActual
-        val vel = "Velocidad GPS: ${velocidadKmh.roundToInt()} km/h"
-        estado.text = if (carpeta != null) "● Grabando $carpeta\n$vel" else "Detenido, listo para grabar\n$vel"
+        estado.text = linea.texto(carpeta, velocidadKmh, SystemClock.elapsedRealtime())
         marca.isEnabled = carpeta != null
     }
 
     private fun avisar(mensaje: String) {
-        estado.text = mensaje
+        linea.avisar(mensaje, SystemClock.elapsedRealtime())
+        mostrarEstado()
     }
 
     private fun aparato(): Aparato {

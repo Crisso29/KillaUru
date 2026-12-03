@@ -12,8 +12,8 @@ android {
         applicationId = "pe.killauru.grabador"
         minSdk = 26          // Android 8.0 — R-001
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.1.4" // se puede detener con el ruido del GPS (< 5 km/h)
+        versionCode = 7
+        versionName = "1.1.5" // los avisos («Marca guardada.») se ven 3 s; se detiene con el ruido del GPS (< 5 km/h)
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

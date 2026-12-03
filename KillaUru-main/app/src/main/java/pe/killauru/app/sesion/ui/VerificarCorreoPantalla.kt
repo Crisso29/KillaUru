@@ -46,7 +46,7 @@ internal fun VerificarCorreoPantalla(correo: String, reenviado: Boolean, alIrAlM
         Column(Modifier.verticalScroll(rememberScrollState()).padding(21.dp), verticalArrangement = Arrangement.spacedBy(13.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally) {
             IconoCorreo()
-            Text("Revisa tu correo", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+            Text("Revisa tu correo", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
             Text(buildAnnotatedString {
                 append("Enviamos un enlace a ")
                 withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(correo) }
@@ -55,7 +55,7 @@ internal fun VerificarCorreoPantalla(correo: String, reenviado: Boolean, alIrAlM
             Aviso("info", TonoAviso.INFO, "Ya puedes usar los 333 km. Verificar tu correo te permite recuperar la contraseña.")
             BotonPrincipal("Ir al mapa", alIrAlMapa)
             TextButton(onClick = alReenviar, enabled = !reenviado) {
-                Text(if (reenviado) "Correo reenviado" else "Reenviar el correo", fontWeight = FontWeight.Bold)
+                Text(if (reenviado) "Correo reenviado" else "Reenviar el correo", style = MaterialTheme.typography.labelLarge)
             }
         }
     }

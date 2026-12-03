@@ -19,11 +19,11 @@ internal fun DetallePantalla(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Text("Detalle de anomalía", style = MaterialTheme.typography.titleLarge)
+            Text("Detalle de anomalía", style = MaterialTheme.typography.headlineLarge)
             Spacer(Modifier.height(8.dp))
-            Text("ID: $anomaliaId")
+            Text("ID: $anomaliaId", style = MaterialTheme.typography.bodyLarge)
             Spacer(Modifier.height(16.dp))
-            OutlinedButton(onClick = onVolver) { Text("Volver") }
+            OutlinedButton(onClick = onVolver) { Text("Volver", style = MaterialTheme.typography.labelLarge) }
         }
     }
 }

@@ -51,10 +51,8 @@ internal class ServicioDeteccion : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     private fun modeloDisponible(): Boolean = runCatching {
-        val manifiesto = assets.open("modelo/manifiesto.json").bufferedReader()
-            .use { org.json.JSONObject(it.readText()) }
-        manifiesto.getDouble("umbralPrefiltro")
-        assets.open("modelo/" + manifiesto.getString("archivo")).use { it.read() != -1 }
+        val texto = assets.open("modelo/manifiesto.json").bufferedReader().use { it.readText() }
+        ManifiestoModeloApk.valido(texto) { archivo -> assets.open("modelo/$archivo").use { it.read() != -1 } }
     }.getOrDefault(false)
 
     companion object {

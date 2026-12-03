@@ -12,8 +12,8 @@ android {
         applicationId = "pe.killauru.grabador"
         minSdk = 26          // Android 8.0 — R-001
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0" // meta.json con sensores y gpsProveedor; prueba del instrumento
+        versionCode = 3
+        versionName = "1.1.1" // meta.json con sensores y gpsProveedor; prueba del instrumento con voz
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

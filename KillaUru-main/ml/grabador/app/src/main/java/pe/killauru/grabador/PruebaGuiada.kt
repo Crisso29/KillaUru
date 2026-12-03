@@ -10,11 +10,12 @@ internal data class MomentoPrueba(val paso: PasoPrueba?, val fase: FasePrueba, v
 
 /**
  * La prueba guiada del instrumento (ml/protocolo/validacion-instrumento.md). Los nombres y las duraciones son los de
- * `ml/config/instrumento.yaml`; si cambian allá, cambian aquí. Cada paso da [ACOMODAR_S] para poner el celular y luego
- * mide; al empezar a medir se pone la marca `prueba-<paso>`.
+ * `ml/config/instrumento.yaml`; si cambian allá, cambian aquí. Cada paso da [ACOMODAR_S] para oír la instrucción y poner el
+ * celular, y luego mide; al empezar a medir se pone la marca `prueba-<paso>`.
  */
 internal object PruebaGuiada {
-    const val ACOMODAR_S = 5
+    const val ACOMODAR_S = 8 // alcanza para oír la instrucción y acomodar el celular
+    const val VOZ_FIN = "Listo. Prueba terminada. Ya puedes tomar el celular."
     val PASOS = listOf(
         PasoPrueba("quieto", "Boca arriba sobre la mesa. No lo toques ni muevas la mesa.", 60),
         PasoPrueba("z-arriba", "Boca arriba: la pantalla mira al cielo.", 10),
@@ -23,7 +24,7 @@ internal object PruebaGuiada {
         PasoPrueba("x-abajo", "De canto, apoyado en su borde derecho (el izquierdo mira al cielo).", 10),
         PasoPrueba("y-arriba", "Parado, apoyado en su base (la cámara mira al cielo).", 10),
         PasoPrueba("y-abajo", "De cabeza, apoyado en su parte de arriba (la base mira al cielo).", 10),
-        PasoPrueba("giro", "Boca arriba: dale una vuelta completa sobre la mesa, despacio, y déjalo quieto.", 15),
+        PasoPrueba("giro", "Boca arriba. Con el pitido, dale una vuelta completa sobre la mesa, despacio, y déjalo quieto.", 15),
     )
     val DURACION_TOTAL_S = PASOS.sumOf { ACOMODAR_S + it.duracionS }
 
@@ -38,6 +39,9 @@ internal object PruebaGuiada {
         }
         return MomentoPrueba(null, FasePrueba.TERMINADA, 0)
     }
+
+    /** Lo que dice la voz al empezar a acomodar: boca abajo o de canto no se ve la pantalla. */
+    fun vozAlAcomodar(paso: PasoPrueba): String = "Paso ${PASOS.indexOf(paso) + 1} de ${PASOS.size}. ${paso.instruccion}"
 
     /** Las marcas cuyo inicio de medición cayó entre la lectura anterior del reloj (excluida) y esta (incluida). */
     fun marcasEntre(desdeMs: Long, hastaMs: Long): List<String> = iniciosDeMedicion()

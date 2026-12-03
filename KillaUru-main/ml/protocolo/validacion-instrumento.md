@@ -11,13 +11,13 @@ vuelta completa sobre la mesa.
 
 - Una mesa firme y plana, **al aire libre** o con cielo a la vista (para el GPS). Nadie toca la mesa durante la prueba.
 - El celular cargado, con el Grabador instalado y el permiso de ubicación dado.
-- 3 minutos.
+- 3 minutos y medio, con el volumen alto.
 
 ## Cómo se hace
 
 1. En el Grabador llena **Celular** (C1, C2…), soporte y año del celular, como para grabar.
-2. Pulsa **Prueba del instrumento (3 min)** y luego **Empezar**.
-3. Haz lo que dice la pantalla. Cada paso da **5 s para acomodar** el celular; con el **pitido** empieza la medición
+2. Pulsa **Prueba del instrumento (3½ min)** y luego **Empezar**.
+3. Haz lo que dice la voz (boca abajo no se ve la pantalla). Cada paso da **8 s para acomodar** el celular; con el **pitido** empieza la medición
    y no se toca hasta el siguiente pitido.
 
 | Paso | Qué hacer | Mide |

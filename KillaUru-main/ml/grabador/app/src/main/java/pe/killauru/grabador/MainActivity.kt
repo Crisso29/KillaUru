@@ -77,7 +77,7 @@ internal class MainActivity : AppCompatActivity() {
         campo("anio", "Año de lanzamiento del celular", "2024", numerico = true)
         addView(boton("Iniciar grabación") { iniciar() })
         addView(boton("Detener grabación") { detener() })
-        addView(boton("Prueba del instrumento (3 min)") { probarInstrumento() })
+        addView(boton("Prueba del instrumento (3½ min)") { probarInstrumento() })
         marca = boton("MARCA") { marcar() }.apply { minimumHeight = 360; textSize = 32f }
         addView(marca)
     }

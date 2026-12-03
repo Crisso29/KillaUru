@@ -1,5 +1,6 @@
 package pe.killauru.app.sesion.ui
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -8,7 +9,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.navigation.compose.hiltViewModel
 import pe.killauru.app.comun.ui.Aviso
 import pe.killauru.app.comun.ui.BotonPrincipal
@@ -40,7 +40,7 @@ internal fun LoginPantalla(
         estado.error?.let { Aviso("warn", TonoAviso.AVISO, it) }
         CampoFormulario("Correo", correo, { correo = it }, TipoCampo.CORREO)
         CampoFormulario("Contraseña", contrasena, { contrasena = it }, TipoCampo.CONTRASENA, alConfirmar = entrar)
-        TextButton(onClick = alOlvide) { Text("Olvidé mi contraseña", fontWeight = FontWeight.Bold) }
+        TextButton(onClick = alOlvide) { Text("Olvidé mi contraseña", style = MaterialTheme.typography.labelLarge) }
     }
 }
 

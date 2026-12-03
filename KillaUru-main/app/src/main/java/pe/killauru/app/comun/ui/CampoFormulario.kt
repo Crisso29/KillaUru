@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -28,7 +29,6 @@ import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.ui.unit.sp
 
 /** Tipo de campo: decide teclado, ocultación y autocompletado (gestores de contraseñas). */
 internal enum class TipoCampo(
@@ -69,7 +69,8 @@ internal fun CampoFormulario(
         value = valor,
         onValueChange = alCambiar,
         singleLine = true,
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(16.dp), // Cabina: campos redondeados como las tarjetas
+        colors = coloresCampo(),
         visualTransformation = if (tipo.oculto) PasswordVisualTransformation() else VisualTransformation.None,
         // Con `alConfirmar`, la tecla ✓ del teclado envía el formulario (no hay que buscar el botón bajo el teclado).
         keyboardOptions = KeyboardOptions(keyboardType = tipo.teclado, imeAction = if (alConfirmar != null) ImeAction.Done else tipo.accion),
@@ -82,12 +83,18 @@ internal fun CampoFormulario(
     }
 }
 
+/** Cabina: el campo es una tarjeta (un tono sobre el marco casi negro), escrito o no. */
+@Composable
+private fun coloresCampo() = OutlinedTextFieldDefaults.colors(
+    focusedContainerColor = MaterialTheme.colorScheme.surface,
+    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+)
+
 /** Texto visible de la etiqueta: fuera de la semántica (el campo ya lleva ese nombre) y, al tocarlo, enfoca el campo. */
 @Composable
 private fun Etiqueta(texto: String, alTocar: () -> Unit) = Text(
     texto,
-    fontSize = 14.sp,
-    fontWeight = FontWeight.SemiBold,
+    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
     color = MaterialTheme.colorScheme.onSurfaceVariant,
     modifier = Modifier.clearAndSetSemantics { testTag = "etiqueta:$texto" }
         .pointerInput(Unit) { detectTapGestures { alTocar() } },

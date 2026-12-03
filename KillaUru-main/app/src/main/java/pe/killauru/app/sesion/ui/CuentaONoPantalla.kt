@@ -6,11 +6,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -23,9 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import pe.killauru.app.comun.ui.BotonPrincipal
 import pe.killauru.app.comun.ui.IconosKillaUru
 import pe.killauru.app.comun.ui.PantallaApp
@@ -61,9 +61,9 @@ internal fun CuentaONoPantalla(
 private fun PieCuenta(onCrearCuenta: () -> Unit, onContinuarSinCuenta: () -> Unit, onYaTengoCuenta: (() -> Unit)?) {
     BotonPrincipal("Crear cuenta gratis", onCrearCuenta)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        TextButton(onClick = onContinuarSinCuenta) { Text("Seguir sin cuenta", fontWeight = FontWeight.Bold) }
+        TextButton(onClick = onContinuarSinCuenta) { Text("Seguir sin cuenta", style = MaterialTheme.typography.labelLarge) }
         if (onYaTengoCuenta != null) {
-            TextButton(onClick = onYaTengoCuenta) { Text("Ya tengo cuenta", fontWeight = FontWeight.Bold) }
+            TextButton(onClick = onYaTengoCuenta) { Text("Ya tengo cuenta", style = MaterialTheme.typography.labelLarge) }
         }
     }
 }
@@ -75,7 +75,7 @@ private val CON_CUENTA = listOf("Los 333 km", "Alerta antes de cada bache", "Tus
 @Composable
 private fun Comparacion() {
     val paleta = KillaUruTema.paleta
-    val forma = RoundedCornerShape(13.dp)
+    val forma = RoundedCornerShape(20.dp) // Cabina: tarjetas de 20
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(forma).border(1.dp, paleta.linea, forma)) {
         Columna("Sin cuenta", SIN_CUENTA, Modifier.weight(1f), Color.Transparent)
         Columna("Con cuenta", CON_CUENTA.map { it to true }, Modifier.weight(1f), paleta.killaSuave)
@@ -86,12 +86,13 @@ private fun Comparacion() {
 private fun Columna(titulo: String, items: List<Pair<String, Boolean>>, modifier: Modifier, fondo: Color) {
     val paleta = KillaUruTema.paleta
     Column(modifier.fillMaxHeight().background(fondo).padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Text(titulo, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+        Text(titulo, style = MaterialTheme.typography.titleMedium)
         items.forEach { (texto, incluido) ->
             Row(verticalAlignment = Alignment.Top) {
                 Icon(IconosKillaUru.de(if (incluido) "check" else "close"), contentDescription = if (incluido) "Incluye" else "No incluye",
-                    modifier = Modifier.size(16.dp).padding(top = 2.dp), tint = if (incluido) paleta.tinta else paleta.tinta3)
-                Text(" $texto", fontSize = 14.sp, color = if (incluido) paleta.tinta else paleta.tinta3)
+                    modifier = Modifier.size(18.dp).padding(top = 2.dp), tint = if (incluido) paleta.killa else paleta.tinta3)
+                Spacer(Modifier.width(6.dp))
+                Text(texto, style = MaterialTheme.typography.bodyMedium, color = if (incluido) paleta.tinta else paleta.tinta3)
             }
         }
     }

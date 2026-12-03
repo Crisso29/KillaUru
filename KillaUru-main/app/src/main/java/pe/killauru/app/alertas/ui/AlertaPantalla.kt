@@ -21,14 +21,14 @@ internal fun AlertaPantalla(
             verticalArrangement = Arrangement.Center,
         ) {
             if (alerta != null) {
-                Text("⚠ Anomalía próxima", style = MaterialTheme.typography.titleLarge)
+                Text("⚠ Anomalía próxima", style = MaterialTheme.typography.headlineLarge)
                 Spacer(Modifier.height(8.dp))
-                Text("${alerta.anomalia.tipo.texto} a ${alerta.distanciaM.toInt()} metros")
-                Text("Severidad: ${alerta.anomalia.severidad}")
+                Text("${alerta.anomalia.tipo.texto} a ${alerta.distanciaM.toInt()} metros", style = MaterialTheme.typography.bodyLarge)
+                Text("Severidad: ${alerta.anomalia.severidad}", style = MaterialTheme.typography.bodyLarge)
                 Spacer(Modifier.height(16.dp))
-                Button(onClick = onDismiss) { Text("Entendido") }
+                Button(onClick = onDismiss) { Text("Entendido", style = MaterialTheme.typography.labelLarge) }
             } else {
-                Text("Sin alertas activas")
+                Text("Sin alertas activas", style = MaterialTheme.typography.bodyLarge)
             }
         }
     }

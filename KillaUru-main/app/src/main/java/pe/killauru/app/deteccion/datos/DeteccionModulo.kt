@@ -1,6 +1,8 @@
 package pe.killauru.app.deteccion.datos
 
 import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -31,6 +33,10 @@ internal object DeteccionModulo {
         GuardarEventoUseCase(repo, PoliticaGuardado(p.confidenceMinimo), fuentes, aviso, p.antiguedadMaximaFixMs.toLong())
 
     @Provides fun descomposicion() = DescomposicionEjes()
+
+    @Provides fun sensores(@ApplicationContext ctx: Context) = SensoresCelular {
+        ctx.getSystemService(SensorManager::class.java)?.getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null
+    }
 
     /** FR-070 (2026-11-30): la detección usa el modelo del APK; Ajustes muestra esa misma versión. */
     @Provides fun modeloEnUso(@ApplicationContext ctx: Context) = ModeloEnUso {

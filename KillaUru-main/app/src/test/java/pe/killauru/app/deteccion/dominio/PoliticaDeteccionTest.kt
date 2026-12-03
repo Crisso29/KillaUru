@@ -14,7 +14,8 @@ class PoliticaDeteccionTest {
         soloVerMapa: Boolean = false,
         enAhorro: Boolean = false,
         tienePermiso: Boolean = true,
-    ) = PoliticaDeteccion.EstadoDeteccion(categoria, soloVerMapa, enAhorro, tienePermiso)
+        tieneGiroscopio: Boolean = true,
+    ) = PoliticaDeteccion.EstadoDeteccion(categoria, soloVerMapa, enAhorro, tienePermiso, tieneGiroscopio)
 
     @Test
     fun `liviano con todo en verde puede detectar`() {
@@ -50,5 +51,15 @@ class PoliticaDeteccionTest {
     fun `sin categoria no puede detectar`() {
         // Arrange / Act / Assert
         assertFalse(politica.puedeDetectar(estado(categoria = null)))
+    }
+
+    @Test
+    fun `sin giroscopio no detecta porque el modelo lo usa`() {
+        // Arrange: celulares como el Galaxy A12 solo traen acelerómetro; el modelo recibiría ceros
+        val sinGiroscopio = estado(tieneGiroscopio = false)
+        // Act
+        val puede = politica.puedeDetectar(sinGiroscopio)
+        // Assert
+        assertFalse(puede)
     }
 }

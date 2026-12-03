@@ -9,10 +9,11 @@ internal class PoliticaDeteccion(private val categoriasQueDetectan: List<String>
         val soloVerMapa: Boolean,
         val enAhorro: Boolean,
         val tienePermiso: Boolean,
+        val tieneGiroscopio: Boolean,
     )
 
     fun puedeDetectar(estado: EstadoDeteccion): Boolean {
-        if (estado.soloVerMapa || estado.enAhorro || !estado.tienePermiso) return false
+        if (estado.soloVerMapa || estado.enAhorro || !estado.tienePermiso || !estado.tieneGiroscopio) return false
         val cat = estado.categoria ?: return false
         return cat.texto in categoriasQueDetectan
     }

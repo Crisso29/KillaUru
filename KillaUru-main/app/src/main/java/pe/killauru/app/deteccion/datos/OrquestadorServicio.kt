@@ -19,6 +19,7 @@ internal class OrquestadorServicio @Inject constructor(
     private val prefs: RepositorioPreferencias,
     private val reloj: Reloj,
     private val descomposicion: DescomposicionEjes,
+    private val sensores: SensoresCelular,
 ) {
     private var scope: CoroutineScope? = null
     private var buffer: BufferVentanas? = null
@@ -74,6 +75,7 @@ internal class OrquestadorServicio @Inject constructor(
             soloVerMapa = soloVerMapa,
             enAhorro = false,
             tienePermiso = tienePermiso,
+            tieneGiroscopio = sensores.tieneGiroscopio(),
         )
         if (!politicaDeteccion.puedeDetectar(estado)) return
         val fixUtc = Instant.ofEpochMilli(loc.time)

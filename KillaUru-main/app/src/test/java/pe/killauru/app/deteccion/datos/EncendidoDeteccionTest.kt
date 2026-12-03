@@ -10,6 +10,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import pe.killauru.app.deteccion.dominio.PoliticaDeteccion
+import pe.killauru.app.deteccion.dominio.SensoresCelular
 import pe.killauru.app.sesion.dominio.CategoriaVehiculo
 import pe.killauru.app.soporte.PreferenciasMemoria
 import java.io.File
@@ -28,11 +29,11 @@ class EncendidoDeteccionTest {
     private val app = ApplicationProvider.getApplicationContext<Application>()
     private val politica = PoliticaDeteccion(listOf("LIVIANO"))
 
-    private fun encendedor(categoria: CategoriaVehiculo, soloVerMapa: Boolean = false) =
+    private fun encendedor(categoria: CategoriaVehiculo, soloVerMapa: Boolean = false, giroscopio: Boolean = true) =
         EncendedorDeteccion(app, PreferenciasMemoria().apply {
             this.categoria = categoria
             this.soloVerMapa = soloVerMapa
-        }, politica)
+        }, politica, SensoresCelular { giroscopio })
 
     private fun conPermiso() = shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
 
@@ -78,6 +79,15 @@ class EncendidoDeteccionTest {
         // Arrange: sin conceder permisos.
         // Act
         encendedor(CategoriaVehiculo.LIVIANO).encenderSiCorresponde()
+        // Assert
+        assertNull(servicioEncendido())
+    }
+
+    @Test fun `sin giroscopio no se enciende y no sube nada`() = runTest {
+        // Arrange: un celular sin giroscopio, con todo lo demás en verde
+        conPermiso()
+        // Act
+        encendedor(CategoriaVehiculo.LIVIANO, giroscopio = false).encenderSiCorresponde()
         // Assert
         assertNull(servicioEncendido())
     }

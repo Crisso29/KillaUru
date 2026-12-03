@@ -33,11 +33,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import pe.killauru.app.comun.ui.Aviso
 import pe.killauru.app.comun.ui.BotonPrincipal
 import pe.killauru.app.comun.ui.TonoAviso
+import pe.killauru.app.comun.ui.tema.FuenteDatos
 import pe.killauru.app.comun.ui.tema.KillaUruTema
 import pe.killauru.app.historial.dominio.ViajeRecorrido
 import java.time.Instant
@@ -56,7 +56,7 @@ internal fun HistorialPantalla(alCrearCuenta: () -> Unit = {}, viewModel: Histor
     Surface(Modifier.fillMaxSize()) {
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 21.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
             item {
-                Text("Mis viajes", style = MaterialTheme.typography.headlineMedium,
+                Text("Mis viajes", style = MaterialTheme.typography.headlineLarge,
                     modifier = Modifier.padding(top = 13.dp).semantics { heading() })
             }
             item { AvisoPrivacidad() }
@@ -97,8 +97,8 @@ private fun Vacio(texto: String) =
 @Composable
 private fun Resumen(viajes: List<ViajeRecorrido>) {
     val paleta = KillaUruTema.paleta
-    val forma = RoundedCornerShape(13.dp)
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).border(1.dp, paleta.linea, forma)) {
+    val forma = RoundedCornerShape(20.dp) // Cabina: tarjeta de 20, un tono sobre el marco
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).background(paleta.superficie, forma).border(1.dp, paleta.linea, forma)) {
         Cifra("Últimos 6 meses", "${viajes.sumOf { it.kmRecorridos }.roundToInt()} km", Modifier.weight(1f))
         Column(Modifier.width(1.dp).fillMaxHeight().background(paleta.linea)) {}
         Cifra("Baches detectados", "${viajes.sumOf { it.eventos }}", Modifier.weight(1f))
@@ -107,8 +107,8 @@ private fun Resumen(viajes: List<ViajeRecorrido>) {
 
 @Composable
 private fun Cifra(etiqueta: String, valor: String, modifier: Modifier) = Column(modifier.padding(13.dp)) {
-    Text(etiqueta, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Text(valor, style = MaterialTheme.typography.headlineMedium)
+    Text(etiqueta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(valor, style = MaterialTheme.typography.headlineMedium.copy(fontFamily = FuenteDatos))
 }
 
 /** Fila del prototipo: fecha grande, tramo por pueblos, km y duración, y la insignia de baches. */
@@ -117,8 +117,8 @@ private fun FilaViaje(v: ViajeRecorrido) = Column {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(13.dp)) {
         FechaViaje(v.inicioMs)
         Column(Modifier.weight(1f)) {
-            Text("${TextosViaje.lugar(v.kmDesde)} → ${TextosViaje.lugar(v.kmHasta)}", fontWeight = FontWeight.Bold)
-            Text(TextosViaje.detalle(v.kmDesde, v.kmHasta, v.inicioMs, v.finMs), fontSize = 13.sp,
+            Text("${TextosViaje.lugar(v.kmDesde)} → ${TextosViaje.lugar(v.kmHasta)}", style = MaterialTheme.typography.titleMedium)
+            Text(TextosViaje.detalle(v.kmDesde, v.kmHasta, v.inicioMs, v.finMs), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         InsigniaBaches(v.eventos)
@@ -132,7 +132,7 @@ private fun FechaViaje(inicioMs: Long) {
     val inicio = Instant.ofEpochMilli(inicioMs).atZone(LIMA)
     Column(Modifier.width(34.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("%02d".format(inicio.dayOfMonth), style = MaterialTheme.typography.titleLarge)
-        Text(MES.format(inicio).replace(".", "").uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold,
+        Text(MES.format(inicio).replace(".", "").uppercase(), style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -143,7 +143,8 @@ private fun InsigniaBaches(eventos: Int) {
     val paleta = KillaUruTema.paleta
     Column(Modifier.background(paleta.lunaSuave, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("$eventos", style = MaterialTheme.typography.titleLarge, color = paleta.aviso, textAlign = TextAlign.Center)
-        Text("baches", fontSize = 11.sp, color = paleta.aviso)
+        Text("$eventos", style = MaterialTheme.typography.titleLarge.copy(fontFamily = FuenteDatos), color = paleta.aviso,
+            textAlign = TextAlign.Center)
+        Text("baches", style = MaterialTheme.typography.labelSmall, color = paleta.aviso)
     }
 }

@@ -10,7 +10,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.navigation.compose.hiltViewModel
 import pe.killauru.app.comun.ui.BotonPrincipal
 import pe.killauru.app.comun.ui.PantallaApp
@@ -27,7 +26,7 @@ internal fun CerrarSesionPantalla(pendientes: Int, alConfirmar: () -> Unit, alCa
         alVolver = alCancelar,
         pie = {
             BotonPrincipal("Cerrar sesión", alConfirmar)
-            TextButton(onClick = alCancelar, modifier = Modifier.fillMaxWidth()) { Text("Cancelar", fontWeight = FontWeight.Bold) }
+            TextButton(onClick = alCancelar, modifier = Modifier.fillMaxWidth()) { Text("Cancelar", style = MaterialTheme.typography.labelLarge) }
         },
     ) {
         Text("Esto pasará en este celular", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })

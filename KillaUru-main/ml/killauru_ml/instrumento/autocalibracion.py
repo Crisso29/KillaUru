@@ -8,8 +8,10 @@ calibración multiposición sin plataforma de precisión; con las seis caras exa
 from __future__ import annotations
 
 import numpy as np
+import pandas as pd
 
 from killauru_ml.instrumento.limites import Criterio, Limites
+from killauru_ml.instrumento.pasos import EJES
 
 _ITERACIONES = 25
 _CUBRE = 0.5          # una posición cubre una dirección si ese eje lleva más de la mitad de g (≤ 60° de inclinación)
@@ -35,8 +37,20 @@ def direcciones_cubiertas(medias: np.ndarray) -> int:
     return int(np.sum(unitarias.max(axis=0) > _CUBRE) + np.sum(unitarias.min(axis=0) < -_CUBRE))
 
 
-def posiciones(muestras: dict[str, np.ndarray], g: float, lim: Limites) -> tuple[list[Criterio], dict]:
-    """Criterios de las seis posiciones y la calibración medida por eje."""
+def lo_mas_quieto(tramo: pd.DataFrame, segundos: float) -> np.ndarray:
+    """Los `segundos` seguidos en que el celular estuvo más quieto dentro del paso (detector de reposo): si se
+    acomodó al principio y luego quedó quieto, se usa la parte quieta."""
+    instantes = pd.to_datetime(tramo["t_ns"].to_numpy(), unit="ns")
+    xyz = pd.DataFrame(tramo[EJES].to_numpy(), index=instantes, columns=EJES)
+    ventana = pd.Timedelta(seconds=segundos)
+    agitacion = xyz.rolling(ventana).std().max(axis=1)
+    fin = agitacion[instantes >= instantes[0] + ventana].idxmin()
+    return xyz[(xyz.index > fin - ventana) & (xyz.index <= fin)].to_numpy()
+
+
+def posiciones(tramos: dict[str, pd.DataFrame], g: float, lim: Limites) -> tuple[list[Criterio], dict]:
+    """Criterios de las seis posiciones (sus segundos más quietos) y la calibración medida por eje."""
+    muestras = {paso: lo_mas_quieto(tramo, lim.ventana_quieta_s) for paso, tramo in tramos.items()}
     medias = np.array([valores.mean(axis=0) for valores in muestras.values()])
     quietud = max(float(valores.std(axis=0).max()) for valores in muestras.values())
     cubiertas = direcciones_cubiertas(medias)

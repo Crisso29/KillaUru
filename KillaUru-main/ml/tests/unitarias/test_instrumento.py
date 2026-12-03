@@ -120,6 +120,17 @@ def test_si_el_celular_se_cae_mientras_mide_lo_dice(tmp_path: pathlib.Path) -> N
     assert "Quietud en las posiciones" in _no_aptos(informe)
 
 
+def test_si_se_acomoda_al_principio_y_luego_queda_quieto_se_usan_sus_3_segundos_mas_quietos(
+        tmp_path: pathlib.Path) -> None:
+    # Arrange: de canto se resbala los primeros 5 s y luego queda quieto (lo que pasó con el C1)
+    celular = Celular(se_acomoda_en=("x-arriba",), escala=(1.01, 0.99, 1.0))
+    # Act
+    informe = _validar(tmp_path, celular)
+    # Assert
+    assert _no_aptos(informe) == set()
+    assert informe.calibracion["escala"] == pytest.approx([1.01, 0.99, 1.0], abs=0.002)
+
+
 def test_si_no_se_pone_de_canto_ni_parado_faltan_ejes(tmp_path: pathlib.Path) -> None:
     # Arrange: se quedó plano en los pasos de canto y parado
     celular = Celular(sin_canto=True)
@@ -137,4 +148,13 @@ def test_si_falta_un_paso_de_la_prueba_lo_dice(tmp_path: pathlib.Path) -> None:
     carpeta = crear_prueba_instrumento(tmp_path, Celular(pasos_omitidos=("giro",)))
     # Act / Assert
     with pytest.raises(InstrumentoError, match="prueba-giro"):
+        validar_instrumento(carpeta, _LIMITES)
+
+
+def test_un_celular_sin_giroscopio_no_sirve_y_lo_dice(tmp_path: pathlib.Path) -> None:
+    # Arrange: celulares baratos como el Galaxy A12 traen solo acelerómetro; el modelo usa el giroscopio (features 15–17)
+    carpeta = crear_prueba_instrumento(tmp_path)
+    (carpeta / "giroscopio.csv").write_text("t_ns,x,y,z\n", encoding="utf-8")
+    # Act / Assert
+    with pytest.raises(InstrumentoError, match="no tiene giroscopio"):
         validar_instrumento(carpeta, _LIMITES)

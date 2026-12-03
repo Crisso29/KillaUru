@@ -10,7 +10,7 @@ from killauru_ml.instrumento import mediciones
 from killauru_ml.instrumento.autocalibracion import posiciones
 from killauru_ml.instrumento.gravedad_local import gravedad_local
 from killauru_ml.instrumento.limites import Criterio, Limites
-from killauru_ml.instrumento.pasos import EJES, POSICIONES, InstrumentoError, tramo
+from killauru_ml.instrumento.pasos import POSICIONES, InstrumentoError, tramo
 from killauru_ml.lectura.grabacion import Grabacion, leer_grabacion
 
 __all__ = ["Informe", "InstrumentoError", "escribir_informe", "lineas_informe", "validar_instrumento"]
@@ -37,8 +37,10 @@ class Informe:
 def validar_instrumento(carpeta: pathlib.Path, lim: Limites) -> Informe:
     """Mide reposo, seis posiciones, giro, tiempo y GPS; lanza InstrumentoError si la prueba está incompleta."""
     grabacion = leer_grabacion(carpeta)
+    if grabacion.giroscopio.empty:
+        raise InstrumentoError("Este celular no tiene giroscopio: no sirve como instrumento (el modelo lo usa).")
     if grabacion.gps.empty:
-        raise InstrumentoError("La prueba no tiene GPS: hazla al aire libre, con vista al cielo.")
+        raise InstrumentoError("La prueba no tiene GPS: enciende la ubicación y hazla al aire libre.")
     g = gravedad_local(float(grabacion.gps["lat"].median()), lim.altitud_referencia_m)
     criterios, calibracion = _criterios(grabacion, g, lim)
     celular = grabacion.meta.get("celular", {})
@@ -51,9 +53,9 @@ def _criterios(grabacion: Grabacion, g: float, lim: Limites) -> tuple[list[Crite
     marcas = grabacion.marcas
     acel_quieto = tramo(grabacion.acelerometro, marcas, "quieto", lim.duracion_quieto_s, lim.asentar_s)
     giro_quieto = tramo(grabacion.giroscopio, marcas, "quieto", lim.duracion_quieto_s, lim.asentar_s)
-    muestras = {paso: tramo(grabacion.acelerometro, marcas, paso, lim.duracion_posicion_s, lim.asentar_s)[EJES]
-                .to_numpy() for paso in POSICIONES}
-    seis, calibracion = posiciones(muestras, g, lim)
+    tramos = {paso: tramo(grabacion.acelerometro, marcas, paso, lim.duracion_posicion_s, lim.asentar_s)
+              for paso in POSICIONES}
+    seis, calibracion = posiciones(tramos, g, lim)
     vuelta = tramo(grabacion.giroscopio, marcas, "giro", lim.duracion_giro_s, lim.asentar_s)
     criterios = [*mediciones.tiempo(grabacion.acelerometro, grabacion.giroscopio, lim),
                  *mediciones.reposo(acel_quieto, giro_quieto, g, lim), *seis,

@@ -42,6 +42,7 @@ class Celular:
     pasos_omitidos: tuple[str, ...] = ()
     inclinacion_grados: float = 0.0        # apoyado en un libro: las seis posiciones no quedan derechas
     se_mueve_en: tuple[str, ...] = ()      # pasos en los que el celular se cae o se mueve mientras mide
+    se_acomoda_en: tuple[str, ...] = ()    # pasos en los que se mueve los primeros 5 s de la medición y luego no
     sin_canto: bool = False                # no se sostiene de canto ni parado: queda plano
 
 
@@ -75,9 +76,17 @@ def _linea_de_tiempo(celular: Celular) -> tuple[np.ndarray, np.ndarray, list[tup
         if paso not in celular.pasos_omitidos:
             marcas.append((len(direcciones) + inicio, f"prueba-{paso}"))
         direcciones += [_puesto(paso, direccion, celular)] * muestras
-        sacudida += [1.5 if paso in celular.se_mueve_en else 0.0] * muestras
+        sacudida += _sacudida(paso, celular, inicio, muestras)
         giro_z += [0.0] * inicio + _giro(paso, muestras - inicio, celular.hz)
     return np.array(direcciones, dtype=float), np.array(giro_z), marcas, np.array(sacudida)
+
+
+def _sacudida(paso: str, celular: Celular, inicio: int, muestras: int) -> list[float]:
+    """Cuánto se sacude en cada muestra del paso: todo el paso si se cae, solo al principio si se acomoda."""
+    if paso in celular.se_mueve_en:
+        return [1.5] * muestras
+    acomodo = int(5 * celular.hz) if paso in celular.se_acomoda_en else 0
+    return [0.0] * inicio + [1.5] * acomodo + [0.0] * (muestras - inicio - acomodo)
 
 
 def _puesto(paso: str, direccion: tuple[int, int, int], celular: Celular) -> tuple[float, float, float]:

@@ -50,7 +50,7 @@ carpeta y, con `--registrar`, anota el resultado en `datos/instrumentos.csv`.
 | Ruido del acelerómetro | desviación estándar por eje en «quieto» | ≤ 0,05 m/s² | IEEE Std 1293 |
 | Sesgo del giroscopio | media por eje en «quieto» | ≤ 0,02 rad/s | IEEE Std 1431 |
 | Ruido del giroscopio | desviación estándar por eje en «quieto» | ≤ 0,01 rad/s | IEEE Std 1431 |
-| Quietud en las posiciones | desviación estándar en cada posición, la peor | ≤ 0,10 m/s² | IEEE Std 1293 (multiposición) |
+| Quietud en las posiciones | desviación estándar en los 3 s más quietos de cada posición, la peor | ≤ 0,10 m/s² | IEEE Std 1293 (multiposición) |
 | Direcciones cubiertas | posiciones con ±x, ±y, ±z a ≤ 60° de la vertical | 6 de 6 | IEEE Std 1293 (multiposición) |
 | Sesgo por eje | b del ajuste por módulo, el peor eje | ≤ 0,25 m/s² | IEEE Std 1293 (multiposición) |
 | Escala por eje | s del ajuste por módulo, el peor eje | error ≤ 2 % | IEEE Std 1293 (multiposición) |
@@ -60,6 +60,8 @@ carpeta y, con `--registrar`, anota el resultado en `datos/instrumentos.csv`.
 
 **g local.** Fórmula de gravedad normal de Somigliana con las constantes WGS84, con la latitud que da el GPS, menos
 0,3086 mGal por metro de altitud (`AltitudReferenciaM`, 2761 m en Huamanga). Para Huamanga da ≈ 9,7745 m/s².
+
+**Los 3 s más quietos.** De cada posición se usan solo sus 3 segundos seguidos más quietos (detector de reposo): si el celular se acomodó o resbaló al principio y luego quedó quieto, la prueba sigue sirviendo.
 
 **Ajuste por módulo.** Quieto, un acelerómetro ideal marca solo la gravedad, esté como esté puesto. Con las seis posiciones se buscan el sesgo b y la escala s de cada eje tales que |(medida − b) / s| = g en todas (mínimos cuadrados). Por eso el celular puede quedar inclinado contra el libro: con posiciones exactas da lo mismo que la fórmula clásica (arriba ± abajo) / 2.
 

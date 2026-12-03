@@ -20,7 +20,8 @@ RuidoGiroMaxRads: 0.01            # desviación estándar por eje en reposo
 # Sesgo y escala por eje salen de pedir que, quieto, el módulo corregido sea g en todas (killauru_ml/instrumento/autocalibracion.py).
 SesgoAcelMaxMs2: 0.25
 ErrorEscalaMaxPct: 2.0
-QuietudMaxMs2: 0.10               # desviación estándar en cada posición: más = se movió o se cayó mientras medía
+VentanaQuietaS: 3                 # de cada posición se usan sus 3 s seguidos más quietos (detector de reposo)
+QuietudMaxMs2: 0.10               # desviación estándar en esos 3 s: más = se movió o se cayó todo el paso
 
 # Giro de 360° (IEEE Std 1431): ∫ω dt contra 2π
 ErrorGiroMaxPct: 3.0

@@ -3,7 +3,6 @@ package pe.killauru.app.comun.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,7 +18,7 @@ internal fun MarcoFormulario(
 ) {
     val base = Modifier.fillMaxSize().padding(16.dp)
     val modificador = if (desplazable) base.verticalScroll(rememberScrollState()) else base
-    Surface(modifier = Modifier.fillMaxSize()) {
+    FondoPantalla {
         Column(
             modifier = modificador,
             horizontalAlignment = if (alineado) Alignment.CenterHorizontally else Alignment.Start,

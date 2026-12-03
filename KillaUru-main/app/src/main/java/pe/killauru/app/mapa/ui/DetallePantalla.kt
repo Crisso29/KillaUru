@@ -6,6 +6,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import pe.killauru.app.comun.ui.FondoPantalla
 
 /** FR-049: pantalla de detalle de una anomalía seleccionada en el mapa. */
 @Composable
@@ -13,7 +14,7 @@ internal fun DetallePantalla(
     anomaliaId: String,
     onVolver: () -> Unit = {},
 ) {
-    Surface(modifier = Modifier.fillMaxSize()) {
+    FondoPantalla {
         Column(
             modifier = Modifier.fillMaxSize().padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

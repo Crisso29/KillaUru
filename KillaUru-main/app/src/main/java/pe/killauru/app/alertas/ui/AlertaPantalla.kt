@@ -7,6 +7,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import pe.killauru.app.alertas.dominio.Alerta
+import pe.killauru.app.comun.ui.FondoPantalla
 
 /** FR-054, FR-057: pantalla de alerta de proximidad a anomalía. */
 @Composable
@@ -14,7 +15,7 @@ internal fun AlertaPantalla(
     alerta: Alerta? = null,
     onDismiss: () -> Unit = {},
 ) {
-    Surface(modifier = Modifier.fillMaxSize()) {
+    FondoPantalla {
         Column(
             modifier = Modifier.fillMaxSize().padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

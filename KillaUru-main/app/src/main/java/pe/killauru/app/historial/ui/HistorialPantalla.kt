@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -45,6 +44,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
+import pe.killauru.app.comun.ui.FondoPantalla
 
 private val LIMA = ZoneId.of("America/Lima")
 private val MES = DateTimeFormatter.ofPattern("MMM", Locale.forLanguageTag("es-PE"))
@@ -53,7 +53,7 @@ private val MES = DateTimeFormatter.ofPattern("MMM", Locale.forLanguageTag("es-P
 @Composable
 internal fun HistorialPantalla(alCrearCuenta: () -> Unit = {}, viewModel: HistorialViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsState()
-    Surface(Modifier.fillMaxSize()) {
+    FondoPantalla {
         LazyColumn(Modifier.fillMaxSize().padding(horizontal = 21.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
             item {
                 Text("Mis viajes", style = MaterialTheme.typography.headlineLarge,

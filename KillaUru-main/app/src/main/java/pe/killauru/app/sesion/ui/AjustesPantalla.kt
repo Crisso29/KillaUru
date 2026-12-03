@@ -8,7 +8,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +30,7 @@ import pe.killauru.app.comun.ui.FilaAjuste
 import pe.killauru.app.comun.ui.IconosKillaUru
 import pe.killauru.app.comun.ui.TituloSeccion
 import pe.killauru.app.comun.ui.tema.FuenteDatos
+import pe.killauru.app.comun.ui.FondoPantalla
 
 /**
  * FR-005, FR-007, FR-008 (prototipo «Ajustes»): todo lo configurable, agrupado por lo que la persona quiere hacer:
@@ -46,7 +46,7 @@ internal fun AjustesPantalla(
 ) {
     val estado by viewModel.estado.collectAsState()
     LaunchedEffect(Unit) { viewModel.recargar() } // al volver de iniciar o cerrar sesión
-    Surface(Modifier.fillMaxSize()) {
+    FondoPantalla {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 21.dp, vertical = 13.dp)) {
             Text("Ajustes", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
             Deteccion(estado, viewModel)

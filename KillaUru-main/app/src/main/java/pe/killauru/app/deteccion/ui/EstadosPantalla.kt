@@ -7,6 +7,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import pe.killauru.app.deteccion.dominio.IndicadorEstado
+import pe.killauru.app.comun.ui.FondoPantalla
 
 /** FR-016, FR-008: pantalla de estado del servicio de detección. */
 @Composable
@@ -15,7 +16,7 @@ internal fun EstadosPantalla(
     pendientes: Int = 0,
     onDetener: () -> Unit = {},
 ) {
-    Surface(modifier = Modifier.fillMaxSize()) {
+    FondoPantalla {
         Column(
             modifier = Modifier
                 .fillMaxSize()

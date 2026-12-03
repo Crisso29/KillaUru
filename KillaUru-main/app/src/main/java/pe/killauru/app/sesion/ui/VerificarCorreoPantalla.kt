@@ -12,7 +12,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,6 +33,7 @@ import pe.killauru.app.comun.ui.BotonPrincipal
 import pe.killauru.app.comun.ui.IconosKillaUru
 import pe.killauru.app.comun.ui.TonoAviso
 import pe.killauru.app.comun.ui.tema.KillaUruTema
+import pe.killauru.app.comun.ui.FondoPantalla
 
 /**
  * FR-064, HU-18b (prototipo «Revisa tu correo»): la cuenta ya sirve; verificar el correo solo hace falta para poder
@@ -41,7 +41,7 @@ import pe.killauru.app.comun.ui.tema.KillaUruTema
  */
 @Composable
 internal fun VerificarCorreoPantalla(correo: String, reenviado: Boolean, alIrAlMapa: () -> Unit, alReenviar: () -> Unit) {
-    Surface(Modifier.fillMaxSize()) {
+    FondoPantalla {
         // Con scroll: con letra grande (WCAG 1.4.10) el botón no debe quedar fuera de la pantalla.
         Column(Modifier.verticalScroll(rememberScrollState()).padding(21.dp), verticalArrangement = Arrangement.spacedBy(13.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally) {

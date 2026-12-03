@@ -19,7 +19,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -45,7 +44,7 @@ internal fun PantallaApp(
     pie: (@Composable ColumnScope.() -> Unit)? = null,
     contenido: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(modifier = modifier.fillMaxSize()) {
+    FondoPantalla(modifier) {
         // imePadding: con el teclado abierto, el pie con el botón sube sobre él (Android 15 dibuja de borde a borde).
         Column(Modifier.fillMaxSize().imePadding()) {
             Encabezado(titulo, alVolver)

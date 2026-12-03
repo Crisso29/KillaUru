@@ -22,11 +22,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.RowScope
 import pe.killauru.app.comun.ui.tema.KillaUruTema
 
-private val FORMA = RoundedCornerShape(13.dp)
+private val FORMA = RoundedCornerShape(20.dp) // Cabina: tarjetas de 20
 
 /**
  * Opción grande del prototipo (`.opt`): ícono en un recuadro, título, descripción y qué pasará si la eliges (`tag`).
@@ -47,7 +46,7 @@ internal fun TarjetaOpcion(
     Row(
         modifier = modifier.fillMaxWidth().clip(FORMA)
             .background(if (elegida) paleta.killaSuave else MaterialTheme.colorScheme.surface)
-            .border(1.5.dp, if (elegida) paleta.killa else paleta.linea, FORMA)
+            .border(if (elegida) 2.dp else 1.dp, if (elegida) paleta.killa else paleta.linea, FORMA)
             .selectable(selected = elegida, role = Role.RadioButton, onClick = alElegir)
             .padding(13.dp),
         horizontalArrangement = Arrangement.spacedBy(13.dp),
@@ -62,11 +61,12 @@ internal fun TarjetaOpcion(
 @Composable
 private fun RowScope.TextosOpcion(titulo: String, descripcion: String, efecto: String?, colorEfecto: Color) {
     Column(Modifier.weight(1f)) {
-        Text(titulo, style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp))
-        Text(descripcion, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+        Text(titulo, style = MaterialTheme.typography.titleLarge)
+        Text(descripcion, style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (efecto != null) {
-            Text(efecto, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = colorEfecto, modifier = Modifier.padding(top = 2.dp))
+            Text(efecto, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = colorEfecto,
+                modifier = Modifier.padding(top = 2.dp))
         }
     }
 }
@@ -76,6 +76,6 @@ private fun RowScope.TextosOpcion(titulo: String, descripcion: String, efecto: S
 private fun IconoOpcion(icono: String) {
     val paleta = KillaUruTema.paleta
     Box(Modifier.size(48.dp).background(paleta.hundido, RoundedCornerShape(13.dp)), contentAlignment = Alignment.Center) {
-        Icon(IconosKillaUru.de(icono), contentDescription = null, modifier = Modifier.size(28.dp), tint = paleta.tinta)
+        Icon(IconosKillaUru.de(icono), contentDescription = null, modifier = Modifier.size(28.dp), tint = paleta.killa)
     }
 }

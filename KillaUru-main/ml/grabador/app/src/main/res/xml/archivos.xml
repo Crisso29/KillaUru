@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo los .zip que se envían (PaqueteEnvio): nada más de la app se comparte. -->
+<paths>
+    <cache-path name="envios" path="envios/" />
+</paths>

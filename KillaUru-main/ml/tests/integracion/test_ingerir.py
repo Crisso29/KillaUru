@@ -26,6 +26,19 @@ def test_grabacion_buena_queda_apta_en_el_catalogo(tmp_path: pathlib.Path) -> No
     assert [guardada.grabacion_id for guardada in leer_catalogo(catalogo)] == [fila.grabacion_id]
 
 
+def test_el_gps_con_altitud_del_grabador_1_2_tambien_es_apto(tmp_path: pathlib.Path) -> None:
+    # Arrange: el Grabador 1.2.0 agrega altitud_m y precision_altitud_m al final de gps.csv (a veces vacías)
+    carpeta = crear_grabacion(tmp_path / "grabaciones", duracion_s=60)
+    gps = (carpeta / "gps.csv").read_text(encoding="utf-8").splitlines()
+    filas = [gps[0] + ",altitud_m,precision_altitud_m"] + [f + ",2761.3,9.2" for f in gps[1:-1]] + [gps[-1] + ",,"]
+    (carpeta / "gps.csv").write_text("\n".join(filas) + "\n", encoding="utf-8")
+    instrumentos = RegistroInstrumentos(registro_con_c1_validado(tmp_path))
+    # Act
+    fila = ingerir(carpeta, ruta_catalogo=tmp_path / "catalogo.csv", instrumentos=instrumentos)
+    # Assert
+    assert (fila.estado, fila.motivo) == ("Apta", "")
+
+
 def test_la_huella_no_depende_del_video(tmp_path: pathlib.Path) -> None:
     # Arrange — el video no se sube (privacidad, FR-007): cambiarlo no debe cambiar la huella
     carpeta = crear_grabacion(tmp_path / "grabaciones", es_video=True)

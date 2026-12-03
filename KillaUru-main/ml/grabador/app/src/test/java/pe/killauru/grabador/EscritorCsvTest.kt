@@ -54,8 +54,8 @@ class EscritorCsvTest {
         // Act
         escritor.close()
         val primeraLinea = archivo.readLines().first()
-        // Assert — formato-grabacion.md: t_ns,utc_ms,lat,lon,precision_m,velocidad_ms,rumbo
-        assertEquals("t_ns,utc_ms,lat,lon,precision_m,velocidad_ms,rumbo", primeraLinea)
+        // Assert — formato-grabacion.md: las 7 columnas de siempre y, al final, la altitud (1.2.0)
+        assertEquals("t_ns,utc_ms,lat,lon,precision_m,velocidad_ms,rumbo,altitud_m,precision_altitud_m", primeraLinea)
     }
 
     @Test

@@ -23,7 +23,7 @@ import com.google.android.gms.location.Priority
  */
 internal class GpsGrabacion(
     context: Context,
-    private val onFix: (tNs: Long, utcMs: Long, lat: Double, lon: Double, precisionM: Float, velocidadMs: Float, rumbo: Float) -> Unit,
+    private val onFix: (FixGps) -> Unit,
 ) {
     private val contexto = context.applicationContext
     private val usaFused = proveedor(contexto) == FUSED
@@ -33,10 +33,12 @@ internal class GpsGrabacion(
         override fun onLocationResult(resultado: LocationResult) = resultado.locations.forEach { entregar(it) }
     }
 
-    private fun entregar(location: Location) = onFix(
+    private fun entregar(location: Location) = onFix(FixGps(
         location.elapsedRealtimeNanos, location.time, location.latitude, location.longitude, location.accuracy,
         if (location.hasSpeed()) location.speed else 0f, if (location.hasBearing()) location.bearing else 0f,
-    )
+        altitudM = location.altitude.takeIf { location.hasAltitude() },
+        precisionAltitudM = location.verticalAccuracyMeters.takeIf { location.hasVerticalAccuracy() },
+    ))
 
     @SuppressLint("MissingPermission") // quien llama ya comprobó ACCESS_FINE_LOCATION
     fun iniciar() {
@@ -53,6 +55,7 @@ internal class GpsGrabacion(
         }
     }
 
+    @SuppressLint("MissingPermission") // quitar el oyente no lee la ubicación
     fun detener() {
         if (usaFused) LocationServices.getFusedLocationProviderClient(contexto).removeLocationUpdates(oyenteFused)
         else LocationManagerCompat.removeUpdates(locationManager, oyenteGps)

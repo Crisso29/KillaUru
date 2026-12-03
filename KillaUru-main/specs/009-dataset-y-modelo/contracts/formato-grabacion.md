@@ -28,9 +28,13 @@ Una carpeta por celular y recorrido: `<AAAAMMDD>-<recorrido>-<celular>/`; si ya 
 |---|---|---|
 | `acelerometro.csv` | `t_ns,x,y,z` | ns (`elapsedRealtimeNanos`), m/s² con gravedad (`TYPE_ACCELEROMETER`) |
 | `giroscopio.csv` | `t_ns,x,y,z` | ns, rad/s (`TYPE_GYROSCOPE`) |
-| `gps.csv` | `t_ns,utc_ms,lat,lon,precision_m,velocidad_ms,rumbo` | `utc_ms` = `Location.time` (hora del GPS, RF-03) |
+| `gps.csv` | `t_ns,utc_ms,lat,lon,precision_m,velocidad_ms,rumbo,altitud_m,precision_altitud_m` | `utc_ms` = `Location.time` (hora del GPS, RF-03); `altitud_m` (WGS84) y `precision_altitud_m` desde el Grabador 1.2.0, vacías si el GPS no las da; se guardan para trabajos futuros, el modelo no las usa |
 | `marcas.csv` | `t_ns,origen` | `copiloto`, `sincronizacion` o `prueba-<paso>` (inicio de cada medición de la prueba del instrumento) |
 | `video.mp4`, `video.json` | `{ "t_ns_primer_cuadro": …, "fps": 30 }` | solo con `esCelularVideo = true` |
+
+## Envío
+
+El Grabador (1.2.0) dice al abrir si el celular **cumple** (acelerómetro y giroscopio a 50 Hz, GPS) y comprime una grabación en `<grabacionId>.zip` con la carpeta adentro, para mandarla por WhatsApp, Drive o correo. Al recibirla se descomprime en `ml/crudos/` y se corre `ingerir`. Cada celular del equipo usa un alias distinto (C1…C9).
 
 ## Verificaciones de `ingerir` (FR-007)
 

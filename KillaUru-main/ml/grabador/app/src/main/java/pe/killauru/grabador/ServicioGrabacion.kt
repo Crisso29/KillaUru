@@ -54,7 +54,7 @@ internal class ServicioGrabacion : Service() {
             onAccel = { t, x, y, z -> acelerometro.escribir(t, floatArrayOf(x, y, z)) },
             onGiro = { t, x, y, z -> giroscopio.escribir(t, floatArrayOf(x, y, z)) },
         ).also { it.iniciar() }
-        gps = GpsGrabacion(this) { t, utc, lat, lon, prec, vel, rumbo -> posiciones.escribirGps(t, utc, lat, lon, prec, vel, rumbo) }
+        gps = GpsGrabacion(this) { posiciones.escribirGps(it) }
             .also { it.iniciar() }
         carpetaActual = id
     }

@@ -37,6 +37,7 @@ internal class MainActivity : AppCompatActivity() {
     private lateinit var marca: MaterialButton
     private var velocidadKmh = 0f
     private val linea = LineaEstado()
+    private val envio = EnvioGrabacion(this) { avisar(it) }
     private var gps: GpsGrabacion? = null
     private val reloj = Handler(Looper.getMainLooper())
     private val refrescar = object : Runnable {
@@ -53,7 +54,7 @@ internal class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (tienePermisoUbicacion()) {
-            gps = GpsGrabacion(this) { _, _, _, _, _, vel, _ -> velocidadKmh = vel * 3.6f }.also { it.iniciar() }
+            gps = GpsGrabacion(this) { velocidadKmh = it.velocidadMs * 3.6f }.also { it.iniciar() }
         }
         reloj.post(refrescar)
     }
@@ -71,6 +72,7 @@ internal class MainActivity : AppCompatActivity() {
         setPadding(48, 96, 48, 48)
         addView(texto("KillaUru Grabador", 30f))
         addView(texto("Solo para el equipo. Inicia y detén con el vehículo detenido.", 15f))
+        addView(texto(RequisitosSensores.deEsteCelular(context).texto(), 15f)) // ¿sirve para el dataset?
         estado = texto("", 17f).also { addView(it) }
         campo("recorrido", "Recorrido (R01, R02…)", "R01")
         campo("celular", "Celular (C1, C2, C3)", "C1")
@@ -82,6 +84,7 @@ internal class MainActivity : AppCompatActivity() {
         addView(boton("Iniciar grabación") { iniciar() })
         addView(boton("Detener grabación") { detener() })
         addView(boton("Prueba del instrumento (3½ min)") { probarInstrumento() })
+        addView(boton("Enviar grabación (WhatsApp)") { envio.elegir() })
         marca = boton("MARCA") { marcar() }.apply { minimumHeight = 360; textSize = 32f }
         addView(marca)
     }

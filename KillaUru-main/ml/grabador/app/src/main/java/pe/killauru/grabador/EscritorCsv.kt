@@ -13,7 +13,7 @@ internal class EscritorCsv(archivo: File, tipo: Tipo) : AutoCloseable {
     enum class Tipo(val encabezado: String) {
         ACELEROMETRO("t_ns,x,y,z"),
         GIROSCOPIO("t_ns,x,y,z"),
-        GPS("t_ns,utc_ms,lat,lon,precision_m,velocidad_ms,rumbo"),
+        GPS("t_ns,utc_ms,lat,lon,precision_m,velocidad_ms,rumbo,altitud_m,precision_altitud_m"),
         MARCAS("t_ns,origen"),
     }
 
@@ -42,11 +42,8 @@ internal class EscritorCsv(archivo: File, tipo: Tipo) : AutoCloseable {
     }
 
     /** Escribe una fila de GPS con todos sus campos. */
-    fun escribirGps(
-        tNs: Long, utcMs: Long, lat: Double, lon: Double,
-        precisionM: Float, velocidadMs: Float, rumbo: Float,
-    ) {
-        writer.write("$tNs,$utcMs,$lat,$lon,$precisionM,$velocidadMs,$rumbo")
+    fun escribirGps(fix: FixGps) {
+        writer.write(fix.filaCsv())
         writer.newLine()
         writer.flush()
     }

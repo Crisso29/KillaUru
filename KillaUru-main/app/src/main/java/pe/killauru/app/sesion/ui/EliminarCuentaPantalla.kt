@@ -15,7 +15,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import pe.killauru.app.comun.ui.Aviso
@@ -67,7 +66,7 @@ internal fun EliminarCuentaPantalla(
 private fun PieEliminar(estado: EliminarUiState, alEliminar: () -> Unit, confirmado: Boolean, alCancelar: () -> Unit) {
     BotonPrincipal(if (estado.cargando) "Eliminando…" else "Eliminar mi cuenta", alEliminar,
         habilitado = !estado.cargando && confirmado, peligro = true)
-    TextButton(onClick = alCancelar, modifier = Modifier.fillMaxWidth()) { Text("Cancelar", fontWeight = FontWeight.Bold) }
+    TextButton(onClick = alCancelar, modifier = Modifier.fillMaxWidth()) { Text("Cancelar", style = MaterialTheme.typography.labelLarge) }
 }
 
 /** Une [EliminarCuentaPantalla] con su ViewModel; eliminada la cuenta, avisa a la navegación. */

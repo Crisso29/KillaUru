@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.toArgb
 import org.junit.Test
 import java.io.File
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -31,7 +32,7 @@ class TemaCoherenteConPanelTest {
 
     /** Token CSS → color de la app con el que debe coincidir. */
     private fun mapa(p: Paleta) = mapOf(
-        "--bg" to p.fondo, "--surface" to p.superficie, "--sunken" to p.hundido,
+        "--frame" to p.marco, "--bg" to p.fondo, "--surface" to p.superficie, "--sunken" to p.hundido,
         "--ink" to p.tinta, "--ink-2" to p.tinta2, "--ink-3" to p.tinta3, "--line" to p.linea, "--line-2" to p.linea2,
         "--killa" to p.killa, "--killa-ink" to p.sobreKilla, "--killa-soft" to p.killaSuave,
         "--luna" to p.luna, "--luna-soft" to p.lunaSuave,
@@ -60,17 +61,16 @@ class TemaCoherenteConPanelTest {
         assertTrue(distintos.isEmpty(), "Distintos del panel en oscuro: $distintos")
     }
 
-    /** El tema de ventana (lo que se ve antes de que cargue Compose) no puede quedarse con otros colores. */
-    @Test fun `los colores de la ventana son los de la paleta en claro y oscuro`() {
+    /** El tema de ventana (lo que se ve antes de que cargue Compose): Cabina es siempre oscura, así que no hay otro de noche. */
+    @Test fun `la ventana usa el marco oscuro y el menta de Cabina, de dia y de noche`() {
         // Arrange
-        fun xml(carpeta: String) = Regex("""<color name="(\w+)">(#[0-9A-F]{6})</color>""")
-            .findAll(File("src/main/res/$carpeta/colors.xml").readText()).associate { it.groupValues[1] to it.groupValues[2] }
+        val archivo = File("src/main/res/values/colors.xml")
         // Act
-        val claro = xml("values")
-        val oscuro = xml("values-night")
+        val colores = Regex("""<color name="(\w+)">(#[0-9A-F]{6})</color>""")
+            .findAll(archivo.readText()).associate { it.groupValues[1] to it.groupValues[2] }
         // Assert
-        assertEquals(mapOf("killa_fondo" to hex(Paleta.clara.fondo), "killa_marca" to hex(Paleta.clara.killa)), claro)
-        assertEquals(mapOf("killa_fondo" to hex(Paleta.oscura.fondo), "killa_marca" to hex(Paleta.oscura.killa)), oscuro)
+        assertEquals(mapOf("killa_fondo" to hex(Paleta.oscura.marco), "killa_marca" to hex(Paleta.oscura.killa)), colores)
+        assertFalse(File("src/main/res/values-night/colors.xml").exists(), "Sobra el color de noche: la app ya es oscura")
     }
 
     @Test fun `el color de marca de material es killa`() {

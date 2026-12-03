@@ -1,6 +1,5 @@
 package pe.killauru.app.comun.ui.tema
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -11,11 +10,12 @@ import androidx.compose.runtime.staticCompositionLocalOf
 private val LocalPaleta = staticCompositionLocalOf { Paleta.clara }
 
 /**
- * T024: tema de KillaUru. Sigue al sistema en claro u oscuro, como el panel con `prefers-color-scheme`.
+ * T024: tema de KillaUru. Desde la dirección «Cabina» (2026-12-02) la app es siempre oscura, como el panel en oscuro:
+ * se mira un segundo al manejar. `oscuro = false` queda para vistas previas y pruebas.
  * Los componentes de Material ya toman la marca; los colores propios se piden con [KillaUruTema.paleta].
  */
 @Composable
-internal fun KillaUruTema(oscuro: Boolean = isSystemInDarkTheme(), contenido: @Composable () -> Unit) {
+internal fun KillaUruTema(oscuro: Boolean = true, contenido: @Composable () -> Unit) {
     val paleta = if (oscuro) Paleta.oscura else Paleta.clara
     CompositionLocalProvider(LocalPaleta provides paleta) {
         MaterialTheme(colorScheme = paleta.esquemaMaterial(oscuro), typography = TipografiaKillaUru, content = contenido)

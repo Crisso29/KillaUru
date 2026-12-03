@@ -12,7 +12,8 @@ import pe.killauru.app.R
 
 /**
  * Tipografía del prototipo: Overpass para títulos (`--f-display`), Source Sans 3 para el texto (`--f-body`) y Overpass
- * Mono para datos (`--f-data`). Escala φ: 13 · 16 · 21 · 26 · 34 · 55. Las fuentes van en el APK (licencia OFL en
+ * Mono para datos (`--f-data`). Escala φ: 13 · 16 · 21 · 26 · 34 · 55; Cabina sube las filas a 17 y los botones a
+ * 18 en 800 para leerlos de un vistazo al manejar. Las fuentes van en el APK (licencia OFL en
  * `assets/licencias/`) porque las descargables de Google exigen Play Services, que la app no usa (FR-009).
  */
 // Una sola fuente variable por familia (cada peso es un eje, no otro archivo): la API de ejes aún es experimental.
@@ -37,16 +38,16 @@ internal val TipografiaKillaUru = Typography(
     displayLarge = titulo(55, 900),
     displayMedium = titulo(34, 900),
     displaySmall = titulo(26, 900),
-    headlineLarge = titulo(34, 800),
+    headlineLarge = titulo(34, 900),
     headlineMedium = titulo(26, 800),
     headlineSmall = titulo(21, 800),
     titleLarge = titulo(21, 700),
     titleMedium = titulo(16, 700),
     titleSmall = titulo(13, 700),
-    bodyLarge = texto(16),
+    bodyLarge = texto(17),
     bodyMedium = texto(16),
     bodySmall = texto(13),
-    labelLarge = texto(16, 600),
+    labelLarge = texto(18, 800),
     labelMedium = texto(13, 600),
     labelSmall = texto(12, 600),
 )

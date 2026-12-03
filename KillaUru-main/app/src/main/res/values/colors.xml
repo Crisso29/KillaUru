@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Colores de la ventana antes de que cargue Compose. Iguales a Paleta.clara (lo vigila TemaCoherenteConPanelTest). -->
+<!-- Colores de la ventana antes de que cargue Compose. Cabina es siempre oscura: marco y menta de Paleta.oscura
+     (lo vigila TemaCoherenteConPanelTest). -->
 <resources>
-    <color name="killa_fondo">#F2F5F5</color>
-    <color name="killa_marca">#0F5C70</color>
+    <color name="killa_fondo">#0B0D0E</color>
+    <color name="killa_marca">#9FE6D6</color>
 </resources>

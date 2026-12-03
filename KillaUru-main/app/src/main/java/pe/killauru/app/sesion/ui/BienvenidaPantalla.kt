@@ -15,23 +15,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import pe.killauru.app.R
 import androidx.compose.foundation.layout.ColumnScope
 import pe.killauru.app.comun.ui.BotonPrincipal
+import pe.killauru.app.comun.ui.tema.KillaUruTema
+import pe.killauru.app.comun.ui.tema.Paleta
 
-// Colores fijos de la ilustración nocturna del prototipo (cielo #0B2433 → #11475A): la escena es de noche también en
-// modo claro, como en el prototipo y el logo; por eso no salen de la paleta clara/oscura.
-private val CIELO = Brush.verticalGradient(listOf(Color(0xFF0B2433), Color(0xFF11475A)))
-private val SUELO = Color(0xFF08141A)
-private val TEXTO = Color(0xFFE6F0F2)
-private val TEXTO_SUAVE = Color(0xFFA6BAC0)
+/**
+ * Colores de la escena en Cabina: el cielo va del marco casi negro al tono de las tarjetas, sin el azul noche de antes.
+ * El logo conserva sus propios colores. Son fijos porque la app es siempre oscura.
+ */
+internal object ColoresBienvenida {
+    val cielo = listOf(Paleta.oscura.marco, Paleta.oscura.superficie)
+    val suelo = Paleta.oscura.marco
+}
 
 /**
  * FR-001 (prototipo «Bienvenida»): la luciérnaga-marcador alumbra la vía en el 61,8 % superior; el mensaje y un único
@@ -39,7 +40,7 @@ private val TEXTO_SUAVE = Color(0xFFA6BAC0)
  */
 @Composable
 internal fun BienvenidaPantalla(onComenzar: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(SUELO)) {
+    Column(Modifier.fillMaxSize().background(ColoresBienvenida.suelo)) {
         Portada()
         Lema(onComenzar)
     }
@@ -52,19 +53,20 @@ private fun ColumnScope.Lema(onComenzar: () -> Unit) {
         modifier = Modifier.weight(0.382f).fillMaxWidth().padding(horizontal = 21.dp, vertical = 21.dp),
         verticalArrangement = Arrangement.spacedBy(13.dp),
     ) {
-        Text("Baches avisados a tiempo.", style = MaterialTheme.typography.displayMedium, color = TEXTO,
+        val paleta = KillaUruTema.paleta
+        Text("Baches avisados a tiempo.", style = MaterialTheme.typography.displayMedium, color = paleta.tinta,
             modifier = Modifier.semantics { heading() })
         Text("Tu celular los detecta solo mientras manejas por la Vía Los Libertadores. Entre todos armamos el mapa.",
-            fontSize = 16.sp, fontWeight = FontWeight.Normal, color = TEXTO_SUAVE)
+            style = MaterialTheme.typography.bodyLarge, color = paleta.tinta2)
         Box(Modifier.weight(1f))
-        BotonPrincipal("Empezar", onComenzar, luna = true)
+        BotonPrincipal("Empezar", onComenzar)
     }
 }
 
 /** Cielo nocturno con el logo en la proporción áurea de arriba (0,618), como el prototipo. */
 @Composable
 private fun ColumnScope.Portada() {
-    Box(Modifier.weight(0.618f).fillMaxWidth().background(CIELO), contentAlignment = Alignment.Center) {
+    Box(Modifier.weight(0.618f).fillMaxWidth().background(Brush.verticalGradient(ColoresBienvenida.cielo)), contentAlignment = Alignment.Center) {
         Image(
             painter = painterResource(R.drawable.logo_senal),
             contentDescription = "KillaUru: una luciérnaga con forma de marcador alumbra la vía entre montañas",

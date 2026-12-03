@@ -11,16 +11,14 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import pe.killauru.app.comun.ui.tema.KillaUruTema
 
-private val FORMA = RoundedCornerShape(13.dp)
-private const val ALTO_DP = 55 // prototipo `.btn-xl`: botones grandes, fáciles de tocar con el vehículo detenido
+private val FORMA = RoundedCornerShape(18.dp)
+private const val ALTO_DP = 60 // Cabina: botones grandes, fáciles de tocar aunque el vehículo salte
 
 /**
- * Botón principal a todo el ancho (prototipo `.btn-primary.btn-xl`). `luna = true`: el dorado de la bienvenida;
+ * Botón principal a todo el ancho (prototipo `.btn-primary.btn-xl`), en menta (killa) como toda acción de Cabina.
  * `peligro = true`: rojo, para acciones que no se pueden deshacer (`.btn-danger`).
  */
 @Composable
@@ -29,12 +27,10 @@ internal fun BotonPrincipal(
     alPulsar: () -> Unit,
     modifier: Modifier = Modifier,
     habilitado: Boolean = true,
-    luna: Boolean = false,
     peligro: Boolean = false,
 ) {
     val paleta = KillaUruTema.paleta
     val colores = when {
-        luna -> ButtonDefaults.buttonColors(containerColor = paleta.luna, contentColor = paleta.tinta)
         peligro -> ButtonDefaults.buttonColors(containerColor = paleta.mal, contentColor = paleta.sobreSeveridadAlta)
         else -> ButtonDefaults.buttonColors()
     }
@@ -44,7 +40,7 @@ internal fun BotonPrincipal(
         shape = FORMA,
         colors = colores,
         modifier = modifier.fillMaxWidth().heightIn(min = ALTO_DP.dp),
-    ) { Text(texto, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+    ) { Text(texto, style = MaterialTheme.typography.labelLarge) }
 }
 
 /** Botón secundario con borde (prototipo `.btn-ghost.btn-xl`). */
@@ -55,5 +51,5 @@ internal fun BotonSecundario(texto: String, alPulsar: () -> Unit, modifier: Modi
         shape = FORMA,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = modifier.fillMaxWidth().heightIn(min = ALTO_DP.dp),
-    ) { Text(texto, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface) }
+    ) { Text(texto, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface) }
 }

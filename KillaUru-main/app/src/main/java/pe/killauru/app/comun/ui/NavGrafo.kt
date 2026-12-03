@@ -13,6 +13,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import pe.killauru.app.sesion.ui.AccionesCuenta
 
 /**
  * T024 / FR-008: grafo de navegación de la app. Siempre empieza en el primer uso, que pasa solo al mapa si ya estaba
@@ -55,17 +56,18 @@ private fun NavGraphBuilder.destinos(pantallas: PantallasApp, nav: NavHostContro
     destinosPerfil(pantallas, nav)
 }
 
-/** Mapa, Mis viajes y Ajustes, y el detalle de una anomalía encima del mapa. */
+/** Mapa, Mis viajes y Cuenta, y el detalle de una anomalía encima del mapa. */
 private fun NavGraphBuilder.destinosPestanas(pantallas: PantallasApp, nav: NavHostController) {
     composable(Rutas.Mapa.ruta) { pantallas.Mapa(alVerDetalle = { id -> nav.navigate(Rutas.Detalle.con(id)) }) }
     composable(Rutas.Historial.ruta) { pantallas.Historial(alCrearCuenta = { nav.navigate(Rutas.Registro.ruta) }) }
     composable(Rutas.Ajustes.ruta) {
-        pantallas.Ajustes(
-            alVerPerfil = { nav.navigate(Rutas.Perfil.ruta) },
-            alCrearCuenta = { nav.navigate(Rutas.Registro.ruta) },
-            alIniciarSesion = { nav.navigate(Rutas.Login.ruta) },
-            alVerTerminos = { nav.navigate(Rutas.TerminosAceptados.ruta) },
+        val cuenta = AccionesCuenta(
+            verPerfil = { nav.navigate(Rutas.Perfil.ruta) },
+            crear = { nav.navigate(Rutas.Registro.ruta) },
+            iniciarSesion = { nav.navigate(Rutas.Login.ruta) },
+            cerrarSesion = { nav.navigate(Rutas.CerrarSesion.ruta) },
         )
+        pantallas.Ajustes(cuenta, alVerTerminos = { nav.navigate(Rutas.TerminosAceptados.ruta) })
     }
     composable(Rutas.TerminosAceptados.ruta) { pantallas.TerminosAceptados(alVolver = { nav.popBackStack() }) }
     composable(Rutas.Detalle.ruta, arguments = listOf(navArgument(Rutas.ARG_ANOMALIA) { type = NavType.StringType })) { e ->

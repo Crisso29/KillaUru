@@ -17,7 +17,7 @@ internal fun BarraInferior(
     NavigationBar {
         ElementoBarra(rutaActual == Rutas.Mapa.ruta, onMapa, IconosKillaUru.de("map"), "Mapa")
         ElementoBarra(rutaActual == Rutas.Historial.ruta, onHistorial, IconosKillaUru.de("hist"), "Mis viajes")
-        ElementoBarra(rutaActual == Rutas.Ajustes.ruta, onAjustes, IconosKillaUru.de("gear"), "Ajustes")
+        ElementoBarra(rutaActual == Rutas.Ajustes.ruta, onAjustes, IconosKillaUru.de("gear"), "Cuenta")
     }
 }
 

@@ -58,7 +58,7 @@ internal fun TerminosPantalla(
 /** FR-007: qué versión se acepta y que se volverá a pedir si cambia. */
 @Composable
 private fun NotaVersion(version: String) = Text(
-    "Versión $version. Si cambia, te la mostraremos otra vez. Para solo ver el mapa sin enviar datos, actívalo luego en Ajustes.",
+    "Versión $version. Si cambia, te la mostraremos otra vez. Para solo ver el mapa sin enviar datos, actívalo luego en Cuenta.",
     style = MaterialTheme.typography.bodySmall,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
 )

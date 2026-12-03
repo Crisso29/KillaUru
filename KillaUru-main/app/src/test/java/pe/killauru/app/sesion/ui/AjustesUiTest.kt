@@ -52,8 +52,9 @@ class AjustesUiTest {
         compose.setContent {
             CompositionLocalProvider(LocalUriHandler provides navegador) {
                 AjustesPantalla(
-                    onVerTerminos = { acciones += "terminos" }, onVerPerfil = { acciones += "perfil" },
-                    onCrearCuenta = { acciones += "crear" }, onIniciarSesion = { acciones += "iniciar" },
+                    onVerTerminos = { acciones += "terminos" },
+                    cuenta = AccionesCuenta(verPerfil = { acciones += "perfil" }, crear = { acciones += "crear" },
+                        iniciarSesion = { acciones += "iniciar" }),
                     viewModel = viewModel,
                 )
             }
@@ -148,7 +149,7 @@ class AjustesUiTest {
 
         // Assert
         assertEquals(listOf("perfil", "terminos"), acciones)
-        compose.onNodeWithText("Crear cuenta").assertDoesNotExist()
+        compose.onNodeWithText("Crear cuenta gratis").assertDoesNotExist()
     }
 
     @Test
@@ -162,7 +163,7 @@ class AjustesUiTest {
 
         // Assert
         assertEquals(listOf(url), abiertos)
-        compose.onNodeWithText("Crear cuenta").assertExists()
+        compose.onNodeWithText("Crear cuenta gratis").assertExists()
         compose.onNodeWithText("Iniciar sesión").assertExists()
     }
 

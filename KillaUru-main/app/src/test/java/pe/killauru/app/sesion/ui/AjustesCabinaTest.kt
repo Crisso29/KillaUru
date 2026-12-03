@@ -25,7 +25,7 @@ class AjustesCabinaTest {
         val viewModel = AjustesViewModel(PreferenciasMemoria(), SesionMemoria(), MapaInstaladoMemoria.version1()) { "0.0.1-ci" }
         compose.setContent { KillaUruTema { AjustesPantalla(viewModel = viewModel) } }
         // Act
-        val estilo = compose.estiloDe("Ajustes")
+        val estilo = compose.estiloDe("Cuenta")
         // Assert
         assertEquals(34.sp, estilo.fontSize)
     }

@@ -34,7 +34,7 @@ internal fun VehiculoPantalla(onSeleccionar: (CategoriaVehiculo) -> Unit, alVolv
         paso = Paso(2, PASOS_PRIMER_USO),
         pie = { BotonPrincipal("Continuar", { seleccion?.let(onSeleccionar) }, habilitado = seleccion != null) },
     ) {
-        Text("Se guarda solo en este celular. Puedes cambiarlo en Ajustes.", style = MaterialTheme.typography.bodyLarge,
+        Text("Se guarda solo en este celular. Puedes cambiarlo en Cuenta.", style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         SelectorVehiculo(seleccion) { seleccion = it }
         GuiaSoporte()

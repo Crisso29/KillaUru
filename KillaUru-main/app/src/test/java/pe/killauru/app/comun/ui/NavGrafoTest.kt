@@ -33,13 +33,13 @@ class NavGrafoTest : PruebaNavegacion() {
         compose.runOnIdle { assertNull(nav.previousBackStackEntry) }
     }
 
-    @Test fun `la barra inferior cambia entre mapa, mis viajes y ajustes`() {
+    @Test fun `la barra inferior cambia entre mapa, mis viajes y cuenta`() {
         // Arrange
         abrirApp()
         pulsar("terminar primer uso")
         // Act + Assert (cada pestaña es un paso del recorrido)
         pulsar("Mis viajes"); seVe("pantalla historial")
-        pulsar("Ajustes"); seVe("pantalla ajustes")
+        pulsar("Cuenta"); seVe("pantalla ajustes")
         pulsar("Mapa"); seVe("pantalla mapa")
     }
 

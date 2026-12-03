@@ -50,7 +50,7 @@ class NavGrafoCuentaTest : PruebaNavegacion() {
         // Arrange
         abrirApp()
         pulsar("terminar primer uso")
-        pulsar("Ajustes")
+        pulsar("Cuenta")
         // Act + Assert
         pulsar("ajustes iniciar sesion"); seVe("login olvide")
         pulsar("login olvide"); seVe("olvide volver al login")
@@ -58,12 +58,12 @@ class NavGrafoCuentaTest : PruebaNavegacion() {
         pulsar("login entrar"); seVe("pantalla mapa")
     }
 
-    /** FR-008: el perfil está a 2 toques del mapa (Ajustes → Mi perfil). */
+    /** FR-008: el perfil está a 2 toques del mapa (Cuenta → Mi perfil). */
     @Test fun `del perfil se cierra sesion y se vuelve al mapa`() {
         // Arrange
         abrirApp()
         pulsar("terminar primer uso")
-        pulsar("Ajustes")
+        pulsar("Cuenta")
         pulsar("ajustes perfil")
         // Act
         pulsar("perfil cerrar sesion")
@@ -73,11 +73,24 @@ class NavGrafoCuentaTest : PruebaNavegacion() {
         compose.runOnIdle { assertNull(nav.previousBackStackEntry) }
     }
 
+    /** FR-069: en la pestaña «Cuenta», «Cerrar sesión» está al final, sin pasar por Mi perfil. */
+    @Test fun `desde cuenta se cierra sesion y se vuelve al mapa`() {
+        // Arrange
+        abrirApp()
+        pulsar("terminar primer uso")
+        pulsar("Cuenta")
+        // Act
+        pulsar("ajustes cerrar sesion")
+        pulsar("confirmar cierre")
+        // Assert
+        seVe("pantalla mapa")
+    }
+
     @Test fun `cancelar el cierre de sesion vuelve al perfil`() {
         // Arrange
         abrirApp()
         pulsar("terminar primer uso")
-        pulsar("Ajustes")
+        pulsar("Cuenta")
         pulsar("ajustes perfil")
         pulsar("perfil cerrar sesion")
         // Act
@@ -90,7 +103,7 @@ class NavGrafoCuentaTest : PruebaNavegacion() {
         // Arrange
         abrirApp()
         pulsar("terminar primer uso")
-        pulsar("Ajustes")
+        pulsar("Cuenta")
         pulsar("ajustes perfil")
         // Act
         pulsar("perfil eliminar")
@@ -104,7 +117,7 @@ class NavGrafoCuentaTest : PruebaNavegacion() {
         // Arrange
         abrirApp()
         pulsar("terminar primer uso")
-        pulsar("Ajustes")
+        pulsar("Cuenta")
         // Act + Assert
         pulsar("ajustes terminos"); seVe("terminos volver")
         pulsar("terminos volver"); seVe("pantalla ajustes")

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import pe.killauru.app.sesion.ui.AccionesCuenta
 
 /**
  * Dobles de [PantallasApp] para las pruebas del grafo: cada pantalla es un texto o un botón con un nombre único, así
@@ -18,11 +19,11 @@ internal object PantallasDobles : PantallasApp {
     }
     @Composable override fun Mapa(alVerDetalle: (String) -> Unit) = Boton("pantalla mapa") { alVerDetalle("a-1") }
     @Composable override fun Historial(alCrearCuenta: () -> Unit) = Boton("pantalla historial", alCrearCuenta)
-    @Composable override fun Ajustes(alVerPerfil: () -> Unit, alCrearCuenta: () -> Unit, alIniciarSesion: () -> Unit,
-        alVerTerminos: () -> Unit) = Column {
+    @Composable override fun Ajustes(cuenta: AccionesCuenta, alVerTerminos: () -> Unit) = Column {
         Text("pantalla ajustes")
-        Boton("ajustes perfil", alVerPerfil)
-        Boton("ajustes iniciar sesion", alIniciarSesion)
+        Boton("ajustes perfil", cuenta.verPerfil)
+        Boton("ajustes iniciar sesion", cuenta.iniciarSesion)
+        Boton("ajustes cerrar sesion", cuenta.cerrarSesion)
         Boton("ajustes terminos", alVerTerminos)
     }
     @Composable override fun TerminosAceptados(alVolver: () -> Unit) = Boton("terminos volver", alVolver)

@@ -1,6 +1,7 @@
 package pe.killauru.app.comun.ui
 
 import androidx.compose.runtime.Composable
+import pe.killauru.app.sesion.ui.AccionesCuenta
 
 /**
  * T024: lo que `NavGrafo` dibuja en cada destino. El grafo solo decide **a dónde** ir; qué pantalla se muestra lo pone
@@ -12,7 +13,7 @@ internal interface PantallasApp {
     @Composable fun PrimerUso(alCompletar: (TrasPrimerUso) -> Unit)
     @Composable fun Mapa(alVerDetalle: (String) -> Unit)
     @Composable fun Historial(alCrearCuenta: () -> Unit)
-    @Composable fun Ajustes(alVerPerfil: () -> Unit, alCrearCuenta: () -> Unit, alIniciarSesion: () -> Unit, alVerTerminos: () -> Unit)
+    @Composable fun Ajustes(cuenta: AccionesCuenta, alVerTerminos: () -> Unit)
     @Composable fun TerminosAceptados(alVolver: () -> Unit)
     @Composable fun Detalle(anomaliaId: String, alVolver: () -> Unit)
 

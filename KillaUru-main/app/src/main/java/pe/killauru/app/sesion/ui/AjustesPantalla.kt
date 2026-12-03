@@ -26,32 +26,34 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import pe.killauru.app.R
 import pe.killauru.app.actualizador.ui.TextosDescarga
+import pe.killauru.app.comun.ui.BotonSecundario
 import pe.killauru.app.comun.ui.FilaAjuste
+import pe.killauru.app.comun.ui.FondoPantalla
 import pe.killauru.app.comun.ui.IconosKillaUru
 import pe.killauru.app.comun.ui.TituloSeccion
 import pe.killauru.app.comun.ui.tema.FuenteDatos
-import pe.killauru.app.comun.ui.FondoPantalla
 
 /**
- * FR-005, FR-007, FR-008 (prototipo «Ajustes»): todo lo configurable, agrupado por lo que la persona quiere hacer:
- * detección, mapa sin conexión y cuenta y privacidad.
+ * Pestaña «Cuenta» (lienzo «B · Cuenta»; FR-005, FR-007, FR-008, FR-060, FR-069): arriba tu cuenta o la invitación a
+ * crearla; debajo todo lo configurable (detección, mapa sin conexión, privacidad); al final, «Cerrar sesión».
  */
 @Composable
 internal fun AjustesPantalla(
     onVerTerminos: () -> Unit = {},
-    onVerPerfil: () -> Unit = {},
-    onCrearCuenta: () -> Unit = {},
-    onIniciarSesion: () -> Unit = {},
+    cuenta: AccionesCuenta = AccionesCuenta(),
     viewModel: AjustesViewModel = hiltViewModel(),
 ) {
     val estado by viewModel.estado.collectAsState()
     LaunchedEffect(Unit) { viewModel.recargar() } // al volver de iniciar o cerrar sesión
     FondoPantalla {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 21.dp, vertical = 13.dp)) {
-            Text("Ajustes", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
+            Text("Cuenta", style = MaterialTheme.typography.headlineLarge,
+                modifier = Modifier.padding(bottom = 13.dp).semantics { heading() })
+            TarjetaCuenta(estado.conCuenta, cuenta)
             Deteccion(estado, viewModel)
             MapaSinConexion(estado, viewModel)
-            CuentaYPrivacidad(estado, AccionesCuenta(onVerPerfil, onCrearCuenta, onIniciarSesion), onVerTerminos)
+            Privacidad(estado, onVerTerminos)
+            if (estado.conCuenta) BotonSecundario("Cerrar sesión", cuenta.cerrarSesion, Modifier.padding(top = 21.dp))
         }
     }
 }
@@ -86,25 +88,16 @@ private fun MapaSinConexion(estado: EstadoAjustes, viewModel: AjustesViewModel) 
 }
 
 @Composable
-private fun CuentaYPrivacidad(estado: EstadoAjustes, cuenta: AccionesCuenta, onVerTerminos: () -> Unit) {
+private fun Privacidad(estado: EstadoAjustes, onVerTerminos: () -> Unit) {
     val abrir = LocalUriHandler.current
     val urlEstado = stringResource(R.string.url_estado_servicio)
-    TituloSeccion("Cuenta y privacidad")
-    if (estado.conCuenta) {
-        FilaAjuste("Mi perfil", detalle = "Tu cuenta y tus datos", alPulsar = cuenta.verPerfil)
-    } else {
-        FilaAjuste("Crear cuenta", detalle = "Gratis: alertas en ruta y tu historial de viajes", alPulsar = cuenta.crear)
-        FilaAjuste("Iniciar sesión", detalle = "Si ya tienes una cuenta", alPulsar = cuenta.iniciarSesion)
-    }
+    TituloSeccion("Privacidad")
     FilaAjuste("Términos y privacidad", detalle = textoAceptacion(estado), alPulsar = onVerTerminos)
     FilaAjuste("Estado del servicio", detalle = "¿Funciona KillaUru ahora?", alPulsar = { abrir.openUri(urlEstado) }) {
         Icon(IconosKillaUru.de("ext"), contentDescription = "Abre en el navegador", modifier = Modifier.size(18.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
-
-/** A dónde llevan las filas de cuenta: perfil con sesión; crear o iniciar sesión sin ella. */
-private class AccionesCuenta(val verPerfil: () -> Unit, val crear: () -> Unit, val iniciarSesion: () -> Unit)
 
 /** «Descargado · versión 1 · 2,4 MB» si el mapa está en el celular (FR-044). */
 internal fun textoMapa(estado: EstadoAjustes): String {

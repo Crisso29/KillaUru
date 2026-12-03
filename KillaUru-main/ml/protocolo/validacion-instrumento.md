@@ -10,6 +10,7 @@ vuelta completa sobre la mesa.
 ## Qué se necesita
 
 - Una mesa firme y plana, **al aire libre** o con cielo a la vista (para el GPS). Nadie toca la mesa durante la prueba.
+- Un libro grueso o una caja para apoyar el celular de canto y parado: solo no se sostiene. No hace falta que quede derecho; sí que quede quieto.
 - El celular cargado, con el Grabador instalado y el permiso de ubicación dado.
 - 3 minutos y medio, con el volumen alto.
 
@@ -24,9 +25,9 @@ vuelta completa sobre la mesa.
 |---|---|---|
 | quieto (60 s) | Boca arriba, sin tocar | gravedad, ruido, sesgo del giroscopio |
 | z-arriba / z-abajo (10 s c/u) | Boca arriba / boca abajo | sesgo y escala del eje z |
-| x-arriba / x-abajo (10 s c/u) | De canto: borde derecho / izquierdo al cielo | sesgo y escala del eje x |
-| y-arriba / y-abajo (10 s c/u) | Parado sobre su base / de cabeza | sesgo y escala del eje y |
-| giro (15 s) | Una vuelta completa sobre la mesa, despacio | escala del giroscopio |
+| x-arriba / x-abajo (10 s c/u) | De canto, apoyado en el libro: borde derecho / izquierdo arriba | sesgo y escala del eje x |
+| y-arriba / y-abajo (10 s c/u) | Parado sobre su base / de cabeza, apoyado en el libro | sesgo y escala del eje y |
+| giro (15 s) | Boca arriba, girarlo sin levantarlo, como un volante, una vuelta completa | escala del giroscopio |
 
 4. Al terminar, el Grabador se detiene solo. La carpeta se llama `AAAAMMDD-R00-Cx` (R00 = prueba; **nunca entra
    al dataset**).
@@ -49,14 +50,18 @@ carpeta y, con `--registrar`, anota el resultado en `datos/instrumentos.csv`.
 | Ruido del acelerómetro | desviación estándar por eje en «quieto» | ≤ 0,05 m/s² | IEEE Std 1293 |
 | Sesgo del giroscopio | media por eje en «quieto» | ≤ 0,02 rad/s | IEEE Std 1431 |
 | Ruido del giroscopio | desviación estándar por eje en «quieto» | ≤ 0,01 rad/s | IEEE Std 1431 |
-| Sesgo por eje | (arriba + abajo) / 2, el peor eje | ≤ 0,25 m/s² | IEEE Std 1293 (seis posiciones) |
-| Escala por eje | (arriba − abajo) / 2g, el peor eje | error ≤ 2 % | IEEE Std 1293 (seis posiciones) |
+| Quietud en las posiciones | desviación estándar en cada posición, la peor | ≤ 0,10 m/s² | IEEE Std 1293 (multiposición) |
+| Direcciones cubiertas | posiciones con ±x, ±y, ±z a ≤ 60° de la vertical | 6 de 6 | IEEE Std 1293 (multiposición) |
+| Sesgo por eje | b del ajuste por módulo, el peor eje | ≤ 0,25 m/s² | IEEE Std 1293 (multiposición) |
+| Escala por eje | s del ajuste por módulo, el peor eje | error ≤ 2 % | IEEE Std 1293 (multiposición) |
 | Escala del giroscopio | ∫ω_z dt en «giro» contra 2π | error ≤ 3 % | IEEE Std 1431 (giro de 360°) |
 | Precisión GPS | mediana de `precision_m` | ≤ 20 m | RN-11 |
 | Dispersión GPS (95 %) | 95 % de los fixes alrededor de la mediana | ≤ 20 m | RN-11 |
 
 **g local.** Fórmula de gravedad normal de Somigliana con las constantes WGS84, con la latitud que da el GPS, menos
 0,3086 mGal por metro de altitud (`AltitudReferenciaM`, 2761 m en Huamanga). Para Huamanga da ≈ 9,7745 m/s².
+
+**Ajuste por módulo.** Quieto, un acelerómetro ideal marca solo la gravedad, esté como esté puesto. Con las seis posiciones se buscan el sesgo b y la escala s de cada eje tales que |(medida − b) / s| = g en todas (mínimos cuadrados). Por eso el celular puede quedar inclinado contra el libro: con posiciones exactas da lo mismo que la fórmula clásica (arriba ± abajo) / 2.
 
 **Calibración.** El informe trae, por eje, el sesgo (m/s²) y la escala medidos. No se corrigen los datos con ellos;
 quedan como evidencia y para estudiar diferencias entre celulares.

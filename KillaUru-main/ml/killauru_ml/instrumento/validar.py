@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import json
+import math
 import pathlib
 from dataclasses import asdict, dataclass
 
 from killauru_ml.instrumento import mediciones
+from killauru_ml.instrumento.autocalibracion import posiciones
 from killauru_ml.instrumento.gravedad_local import gravedad_local
 from killauru_ml.instrumento.limites import Criterio, Limites
 from killauru_ml.instrumento.pasos import EJES, POSICIONES, InstrumentoError, tramo
@@ -49,9 +51,9 @@ def _criterios(grabacion: Grabacion, g: float, lim: Limites) -> tuple[list[Crite
     marcas = grabacion.marcas
     acel_quieto = tramo(grabacion.acelerometro, marcas, "quieto", lim.duracion_quieto_s, lim.asentar_s)
     giro_quieto = tramo(grabacion.giroscopio, marcas, "quieto", lim.duracion_quieto_s, lim.asentar_s)
-    medias = {paso: tramo(grabacion.acelerometro, marcas, paso, lim.duracion_posicion_s, lim.asentar_s)[EJES]
-              .to_numpy().mean(axis=0) for paso in POSICIONES}
-    seis, calibracion = mediciones.seis_posiciones(medias, g, lim)
+    muestras = {paso: tramo(grabacion.acelerometro, marcas, paso, lim.duracion_posicion_s, lim.asentar_s)[EJES]
+                .to_numpy() for paso in POSICIONES}
+    seis, calibracion = posiciones(muestras, g, lim)
     vuelta = tramo(grabacion.giroscopio, marcas, "giro", lim.duracion_giro_s, lim.asentar_s)
     criterios = [*mediciones.tiempo(grabacion.acelerometro, grabacion.giroscopio, lim),
                  *mediciones.reposo(acel_quieto, giro_quieto, g, lim), *seis,
@@ -63,13 +65,20 @@ def _criterios(grabacion: Grabacion, g: float, lim: Limites) -> tuple[list[Crite
 def lineas_informe(informe: Informe) -> list[str]:
     """El informe para la terminal: una línea por criterio con su valor, su límite y la norma que lo respalda."""
     cabecera = f"{informe.grabacion_id} · {informe.marca_modelo} ({informe.celular}) · {informe.fecha}"
-    filas = [f"{'APTO   ' if c.apto else 'NO APTO'}  {c.nombre}: {c.valor:.3f} {c.unidad} "
+    filas = [f"{'APTO   ' if c.apto else 'NO APTO'}  {c.nombre}: {_valor(c)} "
              f"({'≥' if c.minimo else '≤'} {c.limite:g}) — {c.norma}" for c in informe.criterios]
     veredicto = "INSTRUMENTO APTO para grabar dataset" if informe.apto else "INSTRUMENTO NO APTO: no graba dataset"
     return [cabecera, *filas, veredicto]
 
 
+def _valor(criterio: Criterio) -> str:
+    return "sin medir" if math.isnan(criterio.valor) else f"{criterio.valor:.3f} {criterio.unidad}"
+
+
 def escribir_informe(informe: Informe, carpeta: pathlib.Path) -> pathlib.Path:
     ruta = carpeta / "validacion-instrumento.json"
-    ruta.write_text(json.dumps(informe.a_dict(), indent=2, ensure_ascii=False), encoding="utf-8")
+    datos = informe.a_dict()
+    for criterio in datos["criterios"]:
+        criterio["valor"] = None if math.isnan(criterio["valor"]) else criterio["valor"]  # JSON no admite NaN
+    ruta.write_text(json.dumps(datos, indent=2, ensure_ascii=False), encoding="utf-8")
     return ruta

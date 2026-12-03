@@ -1,4 +1,4 @@
-"""Las mediciones de la prueba del instrumento: reposo, seis posiciones, giro de 360°, tiempo y GPS."""
+"""Las mediciones de la prueba del instrumento: reposo, giro de 360°, tiempo y GPS (posiciones: autocalibracion)."""
 from __future__ import annotations
 
 import numpy as np
@@ -22,18 +22,6 @@ def reposo(acel: pd.DataFrame, giro: pd.DataFrame, g_local: float, lim: Limites)
         Criterio("Sesgo del giroscopio", float(np.abs(w.mean(axis=0)).max()), lim.sesgo_giro_rads, "rad/s", _IEEE_GIRO),
         Criterio("Ruido del giroscopio", float(w.std(axis=0).max()), lim.ruido_giro_rads, "rad/s", _IEEE_GIRO),
     ]
-
-
-def seis_posiciones(medias: dict[str, np.ndarray], g_local: float, lim: Limites) -> tuple[list[Criterio], dict]:
-    """Con cada eje hacia arriba y hacia abajo: sesgo = (arriba + abajo) / 2 y escala = (arriba − abajo) / 2g."""
-    arriba = np.array([medias[f"{eje}-arriba"][i] for i, eje in enumerate(EJES)])
-    abajo = np.array([medias[f"{eje}-abajo"][i] for i, eje in enumerate(EJES)])
-    sesgo, escala = (arriba + abajo) / 2, (arriba - abajo) / (2 * g_local)
-    criterios = [
-        Criterio("Sesgo por eje", float(np.abs(sesgo).max()), lim.sesgo_acel_ms2, "m/s²", _IEEE_ACEL),
-        Criterio("Escala por eje", float(np.abs(escala - 1).max() * 100), lim.error_escala_pct, "%", _IEEE_ACEL),
-    ]
-    return criterios, {"sesgo_ms2": sesgo.round(4).tolist(), "escala": escala.round(4).tolist()}
 
 
 def giro_360(giro: pd.DataFrame, sesgo_z: float, lim: Limites) -> Criterio:

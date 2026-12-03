@@ -10,7 +10,7 @@ _CLAVES = {
     "AltitudReferenciaM": "altitud_referencia_m", "AsentarS": "asentar_s", "DuracionQuietoS": "duracion_quieto_s",
     "DuracionPosicionS": "duracion_posicion_s", "DuracionGiroS": "duracion_giro_s",
     "ErrorGravedadMaxMs2": "error_gravedad_ms2", "RuidoAcelMaxMs2": "ruido_acel_ms2",
-    "SesgoGiroMaxRads": "sesgo_giro_rads", "RuidoGiroMaxRads": "ruido_giro_rads", "SesgoAcelMaxMs2": "sesgo_acel_ms2",
+    "SesgoGiroMaxRads": "sesgo_giro_rads", "RuidoGiroMaxRads": "ruido_giro_rads", "SesgoAcelMaxMs2": "sesgo_acel_ms2", "QuietudMaxMs2": "quietud_ms2",
     "ErrorEscalaMaxPct": "error_escala_pct", "ErrorGiroMaxPct": "error_giro_pct",
     "FrecuenciaMinimaHz": "frecuencia_min_hz", "HuecosMaximoPct": "huecos_max_pct",
     "GpsPrecisionMaxM": "gps_precision_m", "GpsDispersion95MaxM": "gps_dispersion95_m", "VigenciaDias": "vigencia_dias",
@@ -29,6 +29,7 @@ class Limites:
     sesgo_giro_rads: float
     ruido_giro_rads: float
     sesgo_acel_ms2: float
+    quietud_ms2: float
     error_escala_pct: float
     error_giro_pct: float
     frecuencia_min_hz: float

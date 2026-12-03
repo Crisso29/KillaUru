@@ -20,11 +20,11 @@ internal object PruebaGuiada {
         PasoPrueba("quieto", "Boca arriba sobre la mesa. No lo toques ni muevas la mesa.", 60),
         PasoPrueba("z-arriba", "Boca arriba: la pantalla mira al cielo.", 10),
         PasoPrueba("z-abajo", "Boca abajo: la pantalla mira a la mesa.", 10),
-        PasoPrueba("x-arriba", "De canto, apoyado en su borde izquierdo (el derecho mira al cielo).", 10),
-        PasoPrueba("x-abajo", "De canto, apoyado en su borde derecho (el izquierdo mira al cielo).", 10),
-        PasoPrueba("y-arriba", "Parado, apoyado en su base (la cámara mira al cielo).", 10),
-        PasoPrueba("y-abajo", "De cabeza, apoyado en su parte de arriba (la base mira al cielo).", 10),
-        PasoPrueba("giro", "Boca arriba. Con el pitido, dale una vuelta completa sobre la mesa, despacio, y déjalo quieto.", 15),
+        PasoPrueba("x-arriba", "De canto, apoyado en un libro o una caja, con el borde derecho arriba.", 10),
+        PasoPrueba("x-abajo", "De canto, apoyado en un libro o una caja, con el borde izquierdo arriba.", 10),
+        PasoPrueba("y-arriba", "Parado sobre su base, apoyado en un libro o una caja, con la cámara arriba.", 10),
+        PasoPrueba("y-abajo", "De cabeza, apoyado en un libro o una caja, con la base arriba.", 10),
+        PasoPrueba("giro", "Boca arriba en la mesa. Con el pitido, gíralo sin levantarlo, como un volante, una vuelta completa, despacio, y suéltalo.", 15),
     )
     val DURACION_TOTAL_S = PASOS.sumOf { ACOMODAR_S + it.duracionS }
 

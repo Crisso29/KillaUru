@@ -9,7 +9,12 @@ import pytest
 
 from killauru_ml.instrumento.gravedad_local import gravedad_local
 from killauru_ml.instrumento.limites import Limites
-from killauru_ml.instrumento.validar import Informe, InstrumentoError, validar_instrumento
+from killauru_ml.instrumento.validar import (
+    Informe,
+    InstrumentoError,
+    lineas_informe,
+    validar_instrumento,
+)
 from tests.sinteticos_instrumento import Celular, crear_prueba_instrumento
 
 _LIMITES = Limites.leer(pathlib.Path("config/instrumento.yaml"))
@@ -93,6 +98,38 @@ def test_una_escala_mala_en_z_tambien_desvia_la_gravedad_en_reposo(tmp_path: pat
     informe = _validar(tmp_path, celular)
     # Assert
     assert "Gravedad en reposo" in _no_aptos(informe)
+
+
+def test_apoyado_inclinado_en_un_libro_sigue_midiendo_bien_sesgo_y_escala(tmp_path: pathlib.Path) -> None:
+    # Arrange: nadie logra dejar el celular derecho de canto; se apoya 15° en un libro
+    celular = Celular(inclinacion_grados=15, escala=(1.01, 0.99, 1.0), sesgo=(0.1, -0.1, 0.05))
+    # Act
+    informe = _validar(tmp_path, celular)
+    # Assert
+    assert _no_aptos(informe) == set()
+    assert informe.calibracion["escala"] == pytest.approx([1.01, 0.99, 1.0], abs=0.002)
+    assert informe.calibracion["sesgo_ms2"] == pytest.approx([0.1, -0.1, 0.05], abs=0.01)
+
+
+def test_si_el_celular_se_cae_mientras_mide_lo_dice(tmp_path: pathlib.Path) -> None:
+    # Arrange
+    celular = Celular(se_mueve_en=("x-arriba",))
+    # Act
+    informe = _validar(tmp_path, celular)
+    # Assert
+    assert "Quietud en las posiciones" in _no_aptos(informe)
+
+
+def test_si_no_se_pone_de_canto_ni_parado_faltan_ejes(tmp_path: pathlib.Path) -> None:
+    # Arrange: se quedó plano en los pasos de canto y parado
+    celular = Celular(sin_canto=True)
+    # Act
+    informe = _validar(tmp_path, celular)
+    # Assert: sin las seis direcciones el sesgo y la escala no se pueden medir; no se inventan números
+    assert "Direcciones cubiertas" in _no_aptos(informe)
+    assert {"Sesgo por eje", "Escala por eje"} <= _no_aptos(informe)
+    assert informe.calibracion == {"sesgo_ms2": None, "escala": None}
+    assert any("Escala por eje: sin medir" in linea for linea in lineas_informe(informe))
 
 
 def test_si_falta_un_paso_de_la_prueba_lo_dice(tmp_path: pathlib.Path) -> None:

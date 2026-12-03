@@ -40,6 +40,9 @@ class Celular:
     gps_precision_m: float = 5.0
     gps_dispersion_m: float = 2.0
     pasos_omitidos: tuple[str, ...] = ()
+    inclinacion_grados: float = 0.0        # apoyado en un libro: las seis posiciones no quedan derechas
+    se_mueve_en: tuple[str, ...] = ()      # pasos en los que el celular se cae o se mueve mientras mide
+    sin_canto: bool = False                # no se sostiene de canto ni parado: queda plano
 
 
 def crear_prueba_instrumento(directorio: pathlib.Path, celular: Celular | None = None) -> pathlib.Path:
@@ -50,9 +53,9 @@ def crear_prueba_instrumento(directorio: pathlib.Path, celular: Celular | None =
     meta = _meta("20261203-R00-C1", "R00", "C1", "AyacuchoVinchos", False) | {"fecha": "2026-12-03"}
     (carpeta / "meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
     rng = np.random.default_rng(1293)
-    direcciones, giro_z, marcas = _linea_de_tiempo(celular)
+    direcciones, giro_z, marcas, sacudida = _linea_de_tiempo(celular)
     t_ns = _T0_NS + np.rint(np.arange(len(direcciones), dtype=np.int64) * _NS_POR_S / celular.hz).astype(np.int64)
-    _escribir(carpeta / "acelerometro.csv", t_ns, _acelerometro(rng, direcciones, celular))
+    _escribir(carpeta / "acelerometro.csv", t_ns, _acelerometro(rng, direcciones, celular) + rng.normal(0, 1, direcciones.shape) * sacudida[:, None])
     _escribir(carpeta / "giroscopio.csv", t_ns, _giroscopio(rng, giro_z, celular))
     _gps(rng, t_ns, celular).to_csv(carpeta / "gps.csv", index=False)
     pd.DataFrame({"t_ns": [t_ns[i] for i, _ in marcas], "origen": [o for _, o in marcas]}).to_csv(
@@ -60,9 +63,10 @@ def crear_prueba_instrumento(directorio: pathlib.Path, celular: Celular | None =
     return carpeta
 
 
-def _linea_de_tiempo(celular: Celular) -> tuple[np.ndarray, np.ndarray, list[tuple[int, str]]]:
-    """Hacia dónde apunta la gravedad y cuánto gira el celular, muestra por muestra, y dónde va cada marca."""
-    direcciones: list[tuple[int, int, int]] = []
+def _linea_de_tiempo(celular: Celular) -> tuple[np.ndarray, np.ndarray, list[tuple[int, str]], np.ndarray]:
+    """Hacia dónde apunta la gravedad, cuánto gira y cuánto se sacude el celular, muestra por muestra, y las marcas."""
+    direcciones: list[tuple[float, float, float]] = []
+    sacudida: list[float] = []
     giro_z: list[float] = []
     marcas: list[tuple[int, str]] = []
     for paso, duracion_s, direccion in PASOS:
@@ -70,9 +74,21 @@ def _linea_de_tiempo(celular: Celular) -> tuple[np.ndarray, np.ndarray, list[tup
         inicio = int(_TRANSICION_S * celular.hz)
         if paso not in celular.pasos_omitidos:
             marcas.append((len(direcciones) + inicio, f"prueba-{paso}"))
-        direcciones += [direccion] * muestras
+        direcciones += [_puesto(paso, direccion, celular)] * muestras
+        sacudida += [1.5 if paso in celular.se_mueve_en else 0.0] * muestras
         giro_z += [0.0] * inicio + _giro(paso, muestras - inicio, celular.hz)
-    return np.array(direcciones, dtype=float), np.array(giro_z), marcas
+    return np.array(direcciones, dtype=float), np.array(giro_z), marcas, np.array(sacudida)
+
+
+def _puesto(paso: str, direccion: tuple[int, int, int], celular: Celular) -> tuple[float, float, float]:
+    """Cómo queda el celular: plano si no se sostiene de canto; inclinado si se apoya en un libro."""
+    if celular.sin_canto and paso[0] in "xy":
+        return (0.0, 0.0, 1.0)
+    if paso in ("quieto", "giro") or not celular.inclinacion_grados:
+        return direccion
+    angulo = np.radians(celular.inclinacion_grados)
+    hacia = np.array([0.0, 0.0, 1.0]) if paso[0] in "xy" else np.array([1.0, 0.0, 0.0])
+    return tuple(np.array(direccion) * np.cos(angulo) + hacia * np.sin(angulo))
 
 
 def _giro(paso: str, muestras: int, hz: float) -> list[float]:

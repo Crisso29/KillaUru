@@ -46,7 +46,7 @@ internal fun PerfilPantalla(
             estado.cargando -> CircularProgressIndicator()
             datos == null -> {
                 Aviso("warn", TonoAviso.AVISO, estado.error ?: "No se pudieron cargar tus datos.")
-                TextButton(onClick = alReintentar) { Text("Reintentar", fontWeight = FontWeight.Bold) }
+                TextButton(onClick = alReintentar) { Text("Reintentar", style = MaterialTheme.typography.labelLarge) }
             }
             else -> DatosCuenta(datos)
         }
@@ -55,7 +55,7 @@ internal fun PerfilPantalla(
         }
         BotonSecundario("Cerrar sesión", alCerrarSesion)
         TextButton(onClick = alEliminar, modifier = Modifier.fillMaxWidth()) {
-            Text("Eliminar mi cuenta", fontWeight = FontWeight.Bold, color = KillaUruTema.paleta.mal)
+            Text("Eliminar mi cuenta", style = MaterialTheme.typography.labelLarge, color = KillaUruTema.paleta.mal)
         }
     }
 }

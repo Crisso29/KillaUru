@@ -48,7 +48,7 @@ internal class NotificacionEstado(private val context: Context) {
         return when (indicador) {
             IndicadorEstado.Detectando -> if (pendientes > 0) "$pendientes por enviar" else "Detectando…"
             IndicadorEstado.EnPausa -> "En pausa"
-            IndicadorEstado.SinGps -> "Sin GPS"
+            IndicadorEstado.SinGps -> "Buscando señal GPS…"
             IndicadorEstado.ModoAhorro -> "Ahorro de batería"
             IndicadorEstado.SoloMapa -> "Solo ver el mapa"
             IndicadorEstado.SinPermiso -> "Sin permiso de ubicación"

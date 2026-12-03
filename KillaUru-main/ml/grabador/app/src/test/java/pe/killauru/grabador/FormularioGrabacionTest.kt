@@ -59,8 +59,18 @@ class FormularioGrabacionTest {
     }
 
     @Test fun `solo se inicia o detiene con el vehiculo detenido`() {
-        // Arrange + Act + Assert (FR-002: menos de 1 km/h)
+        // Arrange + Act + Assert (FR-002; en marcha = más de 5 km/h como RN-03)
         assertTrue(VehiculoDetenido.sePuedeTocar(velocidadKmh = 0.5f))
         assertFalse(VehiculoDetenido.sePuedeTocar(velocidadKmh = 5f))
+        assertFalse(VehiculoDetenido.sePuedeTocar(velocidadKmh = 30f))
+    }
+
+    @Test fun `detenido se puede parar aunque el gps marque unos km por hora de ruido`() {
+        // Arrange: con el carro parado, el GPS del C1 marcó entre 0 y 3,4 km/h (grabación 20261203-R01-C1)
+        val ruidoDelGps = 3.4f
+        // Act
+        val sePuede = VehiculoDetenido.sePuedeTocar(ruidoDelGps)
+        // Assert
+        assertTrue(sePuede)
     }
 }

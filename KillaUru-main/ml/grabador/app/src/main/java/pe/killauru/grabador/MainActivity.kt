@@ -19,6 +19,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
+import java.io.File
 import java.time.LocalDate
 import kotlin.math.roundToInt
 
@@ -58,6 +59,7 @@ internal class MainActivity : AppCompatActivity() {
     override fun onPause() {
         gps?.detener()
         gps = null
+        velocidadKmh = 0f // al volver no se usa una velocidad vieja: la próxima lectura del GPS la pone al día
         reloj.removeCallbacks(refrescar)
         super.onPause()
     }
@@ -121,14 +123,15 @@ internal class MainActivity : AppCompatActivity() {
     private fun valor(clave: String) = campos.getValue(clave).text.toString().trim()
 
     private fun iniciar() {
-        if (!VehiculoDetenido.sePuedeTocar(velocidadKmh)) return avisar("Detén el vehículo para iniciar.")
+        if (!VehiculoDetenido.sePuedeTocar(velocidadKmh)) return avisar("Detén el vehículo para iniciar (GPS: ${velocidadKmh.roundToInt()} km/h).")
         if (!tienePermisoUbicacion()) return pedirPermisos()
         val formulario = formulario()
         formulario.errores().firstOrNull()?.let { return avisar(it) }
+        val id = carpetaLibre(formulario)
         ContextCompat.startForegroundService(this, Intent(this, ServicioGrabacion::class.java)
             .setAction(ServicioGrabacion.ACCION_INICIAR)
-            .putExtra(ServicioGrabacion.EXTRA_ID, formulario.grabacionId(LocalDate.now()))
-            .putExtra(ServicioGrabacion.EXTRA_META, meta(formulario)))
+            .putExtra(ServicioGrabacion.EXTRA_ID, id)
+            .putExtra(ServicioGrabacion.EXTRA_META, meta(formulario, id)))
     }
 
     /** La prueba del instrumento usa el celular y el soporte llenados, como recorrido R00. */
@@ -137,16 +140,21 @@ internal class MainActivity : AppCompatActivity() {
         if (ServicioGrabacion.carpetaActual != null) return avisar("Detén la grabación antes de la prueba.")
         val prueba = formulario().paraPruebaDeInstrumento()
         prueba.errores().firstOrNull()?.let { return avisar(it) }
-        PruebaActivity.abrir(this, prueba.grabacionId(LocalDate.now()), meta(prueba))
+        val id = carpetaLibre(prueba)
+        PruebaActivity.abrir(this, id, meta(prueba, id))
     }
 
-    private fun meta(formulario: FormularioGrabacion): String = formulario.metadatos(
+    /** Nunca la carpeta de otra grabación del mismo día: la nueva sería `…-2` y no borra la anterior. */
+    private fun carpetaLibre(formulario: FormularioGrabacion): String =
+        formulario.grabacionId(LocalDate.now()) { File(getExternalFilesDir(null), it).exists() }
+
+    private fun meta(formulario: FormularioGrabacion, id: String): String = formulario.metadatos(
         LocalDate.now(), aparato(), grabadorVersion = BuildConfig.VERSION_NAME,
-        sensores = SensoresGrabacion.fichas(this), gpsProveedor = GpsGrabacion.proveedor(this),
+        sensores = SensoresGrabacion.fichas(this), gpsProveedor = GpsGrabacion.proveedor(this), grabacionId = id,
     ).toJson()
 
     private fun detener() {
-        if (!VehiculoDetenido.sePuedeTocar(velocidadKmh)) return avisar("Detén el vehículo para terminar.")
+        if (!VehiculoDetenido.sePuedeTocar(velocidadKmh)) return avisar("Detén el vehículo para terminar (GPS: ${velocidadKmh.roundToInt()} km/h).")
         stopService(Intent(this, ServicioGrabacion::class.java))
     }
 

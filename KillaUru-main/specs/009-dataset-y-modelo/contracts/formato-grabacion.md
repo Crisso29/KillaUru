@@ -1,6 +1,6 @@
 # Formato de una grabación (salida del grabador, entrada de `ingerir`)
 
-Una carpeta por celular y recorrido: `<AAAAMMDD>-<recorrido>-<celular>/`. Texto UTF-8, separador coma, punto decimal, encabezado en la primera línea. El grabador escribe por bloques de ~1 s (lo que entrega el lote de sensores) y hace `flush` en cada bloque.
+Una carpeta por celular y recorrido: `<AAAAMMDD>-<recorrido>-<celular>/`; si ya existe una ese día, la nueva lleva `-2`, `-3`… (nunca se sobrescribe). Texto UTF-8, separador coma, punto decimal, encabezado en la primera línea. El grabador escribe por bloques de ~1 s (lo que entrega el lote de sensores) y hace `flush` en cada bloque.
 
 ## `meta.json`
 

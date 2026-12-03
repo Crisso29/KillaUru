@@ -26,29 +26,41 @@ internal class OrquestadorServicio @Inject constructor(
     private var lectorGps: LectorGps? = null
     private var lectorBateria: LectorBateria? = null
 
-    private var ultimaUbicacion: Location? = null
+    @Volatile private var ultimaUbicacion: Location? = null
     private var categoria: CategoriaVehiculo? = null
     private var soloVerMapa = false
     private var tienePermiso = true
 
-    fun iniciar(scope: CoroutineScope) {
+    /** Enciende sensores y GPS; cada 5 s avisa por [onIndicador] el estado real para la notificación (FR-016). */
+    fun iniciar(scope: CoroutineScope, onIndicador: (IndicadorEstado) -> Unit = {}) {
         this.scope = scope
         scope.launch { cargarPrefs() }
         lectorBateria = LectorBateria(context).also { it.iniciar() }
-        val velKmH = { ultimaUbicacion?.speed?.times(3.6f) ?: 0f }
-        val buf = BufferVentanas(descomposicion = descomposicion, velocidadKmH = velKmH,
-            onVentana = { ventana ->
-                val loc = ultimaUbicacion ?: return@BufferVentanas
-                scope.launch { procesarConUbicacion(ventana, loc) }
-            })
-        buffer = buf
+        val buf = crearBuffer(scope).also { buffer = it }
+        val fila = FilaMuestras<Muestra>(scope) { buf.agregar(it.accel, it.gyro, it.utc) } // una a la vez, en orden
         lectorSensores = LectorSensores(context) { accel, gyro ->
-            scope.launch { buf.agregar(accel, gyro, reloj.ahoraConfiable() ?: Instant.EPOCH) }
+            fila.enviar(Muestra(accel, gyro, reloj.ahoraConfiable() ?: Instant.EPOCH))
         }.also { it.iniciar() }
         lectorGps = LectorGps(context) { loc ->
             ultimaUbicacion = loc
             detectarViaje.registrar(loc.speed * 3.6 > 5.0, Instant.ofEpochMilli(loc.time), 0.0)
         }.also { it.iniciar(true) }
+        scope.launch { while (isActive) { onIndicador(indicadorActual()); delay(INTERVALO_ESTADO_MS) } }
+    }
+
+    private fun crearBuffer(scope: CoroutineScope) = BufferVentanas(
+        descomposicion = descomposicion,
+        velocidadKmH = { ultimaUbicacion?.speed?.times(3.6f) ?: 0f },
+        onVentana = { ventana ->
+            val loc = ultimaUbicacion ?: return@BufferVentanas
+            scope.launch { procesarConUbicacion(ventana, loc) }
+        },
+    )
+
+    private fun indicadorActual(): IndicadorEstado {
+        val loc = ultimaUbicacion
+        val msDesdeFix = loc?.let { reloj.monotonico().toMillis() - it.elapsedRealtimeNanos / 1_000_000 }
+        return EstadoServicio.indicador(msDesdeFix, (loc?.speed ?: 0f) * 3.6f, tienePermiso, soloVerMapa)
     }
 
     private suspend fun cargarPrefs() {
@@ -68,6 +80,12 @@ internal class OrquestadorServicio @Inject constructor(
         val ahoraUtc = reloj.ahoraConfiable() ?: return
         procesarVentana.procesar(ventana, loc.latitude, loc.longitude,
             loc.accuracy.toDouble(), fixUtc, ahoraUtc)
+    }
+
+    private class Muestra(val accel: FloatArray, val gyro: FloatArray, val utc: Instant)
+
+    private companion object {
+        const val INTERVALO_ESTADO_MS = 5_000L
     }
 
     fun detener() {

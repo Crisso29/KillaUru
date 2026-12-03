@@ -31,6 +31,12 @@ internal data class FormularioGrabacion(
 
     fun grabacionId(fecha: LocalDate): String = "${fecha.format(DateTimeFormatter.BASIC_ISO_DATE)}-$recorrido-$celular"
 
+    /** El nombre de carpeta que aún no existe: el de siempre, o con `-2`, `-3`… para no borrar otra del mismo día. */
+    fun grabacionId(fecha: LocalDate, existe: (String) -> Boolean): String {
+        val base = grabacionId(fecha)
+        return generateSequence(1) { it + 1 }.map { if (it == 1) base else "$base-$it" }.first { !existe(it) }
+    }
+
     /** La prueba del instrumento se graba como recorrido R00, que nunca entra al dataset. */
     fun paraPruebaDeInstrumento() = copy(recorrido = RECORRIDO_PRUEBA)
 
@@ -40,8 +46,9 @@ internal data class FormularioGrabacion(
         grabadorVersion: String,
         sensores: Map<String, FichaSensor> = emptyMap(),
         gpsProveedor: String = "gps",
+        grabacionId: String = grabacionId(fecha),
     ) = Metadatos(
-        grabacionId = grabacionId(fecha),
+        grabacionId = grabacionId,
         recorrido = recorrido,
         grabadorVersion = grabadorVersion,
         celularAlias = celular,
@@ -71,7 +78,11 @@ internal data class FormularioGrabacion(
     }
 }
 
-/** FR-002: la grabación se inicia y se detiene solo con el vehículo detenido (menos de 1 km/h). */
+/** FR-002: la grabación se inicia y se detiene solo con el vehículo detenido (menos de 5 km/h). */
 internal object VehiculoDetenido {
-    fun sePuedeTocar(velocidadKmh: Float): Boolean = velocidadKmh < 1f
+    // En marcha = más de 5 km/h (RN-03). Con el carro parado el GPS marca hasta ~3,5 km/h de ruido: con el límite
+    // anterior de 1 km/h casi nunca dejaba detener la grabación (C1, 2026-12-03).
+    private const val KMH_EN_MARCHA = 5f
+
+    fun sePuedeTocar(velocidadKmh: Float): Boolean = velocidadKmh < KMH_EN_MARCHA
 }

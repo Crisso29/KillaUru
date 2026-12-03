@@ -12,8 +12,8 @@ android {
         applicationId = "pe.killauru.grabador"
         minSdk = 26          // Android 8.0 — R-001
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.1.2" // prueba del instrumento con voz; posiciones apoyadas en un libro
+        versionCode = 6
+        versionName = "1.1.4" // se puede detener con el ruido del GPS (< 5 km/h)
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

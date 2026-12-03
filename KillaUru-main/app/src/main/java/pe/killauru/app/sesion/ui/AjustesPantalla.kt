@@ -48,7 +48,7 @@ internal fun AjustesPantalla(
     LaunchedEffect(Unit) { viewModel.recargar() } // al volver de iniciar o cerrar sesión
     Surface(Modifier.fillMaxSize()) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 21.dp, vertical = 13.dp)) {
-            Text("Ajustes", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+            Text("Ajustes", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
             Deteccion(estado, viewModel)
             MapaSinConexion(estado, viewModel)
             CuentaYPrivacidad(estado, AccionesCuenta(onVerPerfil, onCrearCuenta, onIniciarSesion), onVerTerminos)

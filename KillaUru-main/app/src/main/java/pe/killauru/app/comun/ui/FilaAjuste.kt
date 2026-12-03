@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.sp
 internal fun TituloSeccion(texto: String) {
     Text(
         texto.uppercase(),
-        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp),
+        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 21.dp).semantics { heading() },
     )
@@ -47,14 +47,14 @@ internal fun FilaAjuste(
 ) {
     Column(modifier) {
         Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 55.dp)
+            modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp)
                 .then(if (alPulsar != null) Modifier.clickable(onClick = alPulsar) else Modifier)
                 .padding(vertical = 13.dp),
             horizontalArrangement = Arrangement.spacedBy(13.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(titulo, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Text(titulo, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold))
                 if (detalle != null) {
                     Text(detalle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

@@ -109,7 +109,7 @@ class PrimerUsoPantallasTest {
         compose.onNodeWithText("Permitir").performScrollTo().performClick()
         // Assert: un solo «Permitir» (el que falta) y pide justo ese permiso.
         assertEquals(listOf("notificaciones"), pedidos)
-        assertEquals(2, compose.onAllNodesWithText(" Permitido").fetchSemanticsNodes().size)
+        assertEquals(2, compose.onAllNodesWithText("Permitido").fetchSemanticsNodes().size)
     }
 
     /** FR-006: «sigue con lo que pueda»: negar todo no deja al conductor atascado en esta pantalla. */

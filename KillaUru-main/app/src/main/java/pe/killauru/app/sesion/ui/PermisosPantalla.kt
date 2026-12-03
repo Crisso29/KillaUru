@@ -5,21 +5,23 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import pe.killauru.app.comun.ui.BotonPrincipal
 import pe.killauru.app.comun.ui.IconosKillaUru
 import pe.killauru.app.comun.ui.PantallaApp
@@ -68,9 +70,9 @@ private fun FilaPermiso(icono: String, titulo: String, paraQue: String, sinEl: S
                 Icon(IconosKillaUru.de(icono), contentDescription = null, tint = paleta.killa, modifier = Modifier.size(20.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text(titulo, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Text(paraQue, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Sin él: $sinEl", fontSize = 13.sp, color = paleta.tinta3)
+                Text(titulo, style = MaterialTheme.typography.titleMedium)
+                Text(paraQue, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Sin él: $sinEl", style = MaterialTheme.typography.bodySmall, color = paleta.tinta3)
                 EstadoPermiso(concedido, alPedir)
             }
         }
@@ -85,11 +87,12 @@ private fun EstadoPermiso(concedido: Boolean, alPedir: () -> Unit) {
     if (concedido) {
         Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(IconosKillaUru.de("check"), contentDescription = null, tint = paleta.ok, modifier = Modifier.size(16.dp))
-            Text(" Permitido", color = paleta.ok, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Spacer(Modifier.width(4.dp))
+            Text("Permitido", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = paleta.ok)
         }
     } else {
-        OutlinedButton(onClick = alPedir, modifier = Modifier.padding(top = 8.dp)) {
-            Text("Permitir", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        Button(onClick = alPedir, modifier = Modifier.padding(top = 8.dp).heightIn(min = 48.dp)) { // menta: es una acción
+            Text("Permitir", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.ExtraBold))
         }
     }
 }

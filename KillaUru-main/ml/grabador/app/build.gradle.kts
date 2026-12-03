@@ -12,8 +12,8 @@ android {
         applicationId = "pe.killauru.grabador"
         minSdk = 26          // Android 8.0 — R-001
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0" // meta.json con sensores y gpsProveedor; prueba del instrumento
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -41,6 +41,7 @@ dependencies {
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.video)
     implementation(libs.litert)
+    implementation(libs.play.services.location) // mismo proveedor de ubicación que la app (LectorGps)
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.json) // org.json real: el de android.jar no funciona en pruebas JVM

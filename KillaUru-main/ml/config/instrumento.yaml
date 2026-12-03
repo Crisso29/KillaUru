@@ -1,0 +1,42 @@
+# Validación del instrumento (celular + Grabador) — protocolo/validacion-instrumento.md
+# Un celular graba dataset solo si su prueba más reciente sale APTO en todos los criterios.
+
+# Gravedad de referencia: fórmula de Somigliana (WGS84) con la latitud del GPS, menos 0,3086 mGal/m de altitud.
+AltitudReferenciaM: 2761          # Huamanga (Ayacucho), donde se hace la prueba
+
+# Pasos de la prueba guiada (el Grabador pone una marca «prueba-<paso>» al empezar cada uno)
+AsentarS: 1.0                     # se descarta el primer segundo: la mano se retira y el celular se asienta
+DuracionQuietoS: 60               # boca arriba sobre la mesa, sin tocar
+DuracionPosicionS: 10             # cada una de las 6 caras (x, y, z hacia arriba y hacia abajo)
+DuracionGiroS: 15                 # una vuelta completa sobre la mesa, boca arriba
+
+# Reposo (IEEE Std 1293 para acelerómetros, IEEE Std 1431 para giroscopios MEMS)
+ErrorGravedadMaxMs2: 0.30         # | |a| medida − g local |; 0,30 m/s² ≈ 3 %
+RuidoAcelMaxMs2: 0.05             # desviación estándar por eje en reposo
+SesgoGiroMaxRads: 0.02            # media por eje en reposo (≈ 1,1 °/s)
+RuidoGiroMaxRads: 0.01            # desviación estándar por eje en reposo
+
+# Seis posiciones (IEEE Std 1293): sesgo = (arriba + abajo) / 2; escala = (arriba − abajo) / 2g
+SesgoAcelMaxMs2: 0.25
+ErrorEscalaMaxPct: 2.0
+
+# Giro de 360° (IEEE Std 1431): ∫ω dt contra 2π
+ErrorGiroMaxPct: 3.0
+
+# Tiempo de muestreo (FR-007, R-002): los mismos límites que ingerir
+FrecuenciaMinimaHz: 45.0
+HuecosMaximoPct: 1.0
+
+# GPS quieto (RN-11)
+GpsPrecisionMaxM: 20.0            # mediana de precision_m
+GpsDispersion95MaxM: 20.0         # 95 % de los fixes a menos de esto de la mediana
+
+# Una prueba APTO vale este tiempo; después se repite (caídas, actualizaciones, otro soporte)
+VigenciaDias: 90
+
+# Golpe de sincronización (R-003): tres golpes con los nudillos en el tablero, vehículo detenido, primeros 2 min
+GolpeVentanaS: 120
+GolpeUmbralMs2: 3.0               # sacudida sobre la gravedad; el motor en ralentí no llega a 1 m/s²
+GolpeIntervaloMinS: 0.2           # entre un golpe y el siguiente
+GolpeIntervaloMaxS: 1.5
+SincroniaMaxMs: 20                # los tres desfases entre celulares coinciden a ±20 ms (1 muestra a 50 Hz)

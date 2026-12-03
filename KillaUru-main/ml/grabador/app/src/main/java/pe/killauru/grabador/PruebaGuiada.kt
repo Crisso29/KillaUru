@@ -1,0 +1,57 @@
+package pe.killauru.grabador
+
+/** Un paso de la prueba del instrumento: qué hacer con el celular y cuántos segundos se mide. */
+internal data class PasoPrueba(val nombre: String, val instruccion: String, val duracionS: Int)
+
+internal enum class FasePrueba { ACOMODAR, MEDIR, TERMINADA }
+
+/** Dónde va la prueba: el paso, si se acomoda o se mide, y cuántos segundos le quedan a esa fase. */
+internal data class MomentoPrueba(val paso: PasoPrueba?, val fase: FasePrueba, val restanteS: Int)
+
+/**
+ * La prueba guiada del instrumento (ml/protocolo/validacion-instrumento.md). Los nombres y las duraciones son los de
+ * `ml/config/instrumento.yaml`; si cambian allá, cambian aquí. Cada paso da [ACOMODAR_S] para poner el celular y luego
+ * mide; al empezar a medir se pone la marca `prueba-<paso>`.
+ */
+internal object PruebaGuiada {
+    const val ACOMODAR_S = 5
+    val PASOS = listOf(
+        PasoPrueba("quieto", "Boca arriba sobre la mesa. No lo toques ni muevas la mesa.", 60),
+        PasoPrueba("z-arriba", "Boca arriba: la pantalla mira al cielo.", 10),
+        PasoPrueba("z-abajo", "Boca abajo: la pantalla mira a la mesa.", 10),
+        PasoPrueba("x-arriba", "De canto, apoyado en su borde izquierdo (el derecho mira al cielo).", 10),
+        PasoPrueba("x-abajo", "De canto, apoyado en su borde derecho (el izquierdo mira al cielo).", 10),
+        PasoPrueba("y-arriba", "Parado, apoyado en su base (la cámara mira al cielo).", 10),
+        PasoPrueba("y-abajo", "De cabeza, apoyado en su parte de arriba (la base mira al cielo).", 10),
+        PasoPrueba("giro", "Boca arriba: dale una vuelta completa sobre la mesa, despacio, y déjalo quieto.", 15),
+    )
+    val DURACION_TOTAL_S = PASOS.sumOf { ACOMODAR_S + it.duracionS }
+
+    fun momento(ms: Long): MomentoPrueba {
+        var inicioMs = 0L
+        for (paso in PASOS) {
+            val medirMs = inicioMs + ACOMODAR_S * 1_000L
+            val finMs = medirMs + paso.duracionS * 1_000L
+            if (ms < medirMs) return MomentoPrueba(paso, FasePrueba.ACOMODAR, segundos(medirMs - ms))
+            if (ms < finMs) return MomentoPrueba(paso, FasePrueba.MEDIR, segundos(finMs - ms))
+            inicioMs = finMs
+        }
+        return MomentoPrueba(null, FasePrueba.TERMINADA, 0)
+    }
+
+    /** Las marcas cuyo inicio de medición cayó entre la lectura anterior del reloj (excluida) y esta (incluida). */
+    fun marcasEntre(desdeMs: Long, hastaMs: Long): List<String> = iniciosDeMedicion()
+        .filter { (_, inicioMs) -> inicioMs in (desdeMs + 1)..hastaMs }
+        .map { (paso, _) -> "prueba-${paso.nombre}" }
+
+    private fun iniciosDeMedicion(): List<Pair<PasoPrueba, Long>> {
+        var inicioMs = 0L
+        return PASOS.map { paso ->
+            val medirMs = inicioMs + ACOMODAR_S * 1_000L
+            inicioMs = medirMs + paso.duracionS * 1_000L
+            paso to medirMs
+        }
+    }
+
+    private fun segundos(ms: Long) = ((ms + 999) / 1_000).toInt()
+}

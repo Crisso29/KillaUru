@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 
 from killauru_ml.comun.huella import sha256_archivo
+from killauru_ml.instrumento.registro import RegistroInstrumentos
 from killauru_ml.lectura.catalogo import FilaCatalogo, agregar_fila
 from killauru_ml.lectura.grabacion import Grabacion, GrabacionError, leer_grabacion
 from killauru_ml.lectura.integridad import ResultadoIntegridad, verificar_integridad
@@ -37,15 +38,17 @@ def ingerir(
     carpeta: pathlib.Path,
     ruta_catalogo: pathlib.Path | None = None,
     subir: bool = False,
+    instrumentos: RegistroInstrumentos | None = None,
 ) -> FilaCatalogo:
-    """Verifica la grabación, calcula SHA-256 y registra en el catálogo; si es apta y se pide, la sube a R2."""
+    """Verifica la grabación y su instrumento, calcula SHA-256 y la registra; si es apta y se pide, la sube a R2."""
     opciones_catalogo = {"ruta": ruta_catalogo} if ruta_catalogo else {}
+    instrumentos = instrumentos or RegistroInstrumentos.por_defecto()
     try:
         grabacion = leer_grabacion(carpeta)
     except GrabacionError as error:
         fila = _fila_no_legible(carpeta, error)
     else:
-        fila = _fila_verificada(carpeta, grabacion)
+        fila = _fila_verificada(carpeta, grabacion, instrumentos)
     agregar_fila(fila, **opciones_catalogo)
     if subir and fila.estado == "Apta":
         _subir_a_r2(carpeta)
@@ -60,10 +63,11 @@ def _fila_no_legible(carpeta: pathlib.Path, error: GrabacionError) -> FilaCatalo
     )
 
 
-def _fila_verificada(carpeta: pathlib.Path, grabacion: Grabacion) -> FilaCatalogo:
-    """Fila con la integridad medida, la huella sin el video y los alias (nunca datos personales) del meta.json."""
+def _fila_verificada(carpeta: pathlib.Path, grabacion: Grabacion, instrumentos: RegistroInstrumentos) -> FilaCatalogo:
+    """Fila con la integridad medida, el instrumento validado, la huella sin el video y los alias del meta.json."""
     resultado = _verificar(grabacion)
     meta = grabacion.meta
+    motivos = [motivo.value for motivo in resultado.motivos] + instrumentos.motivos_de(meta)
     return FilaCatalogo(
         grabacion_id=meta.get("grabacionId", carpeta.name),
         recorrido=meta.get("recorrido", ""),
@@ -74,8 +78,8 @@ def _fila_verificada(carpeta: pathlib.Path, grabacion: Grabacion) -> FilaCatalog
         hz_efectivo=resultado.hz_efectivo,
         huecos_pct=resultado.huecos_pct,
         sha256=_huella_sin_video(carpeta),
-        estado=resultado.estado.value,
-        motivo=",".join(motivo.value for motivo in resultado.motivos),
+        estado="NoApta" if motivos else "Apta",
+        motivo=",".join(motivos),
     )
 
 

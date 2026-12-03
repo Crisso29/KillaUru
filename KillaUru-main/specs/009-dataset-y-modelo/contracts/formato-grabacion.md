@@ -12,11 +12,15 @@ Una carpeta por celular y recorrido: `<AAAAMMDD>-<recorrido>-<celular>/`. Texto 
   "soporte": { "tipo": "rejilla", "posicion": "centro-tablero" },
   "tramo": { "kmInicio": 268.0, "kmFin": 335.073, "sentido": "VinchosAyacucho" },
   "fecha": "2026-10-26", "esCelularVideo": false,
-  "parametros": { "samplingPeriodUs": 20000, "maxReportLatencyUs": 1000000, "gpsIntervaloMs": 1000 }
+  "sensores": {
+    "acelerometro": { "nombre": "LSM6DSO Accelerometer", "fabricante": "STMicroelectronics", "resolucion": 0.0024, "rangoMaximo": 78.45, "retardoMinimoUs": 2000 },
+    "giroscopio": { "nombre": "LSM6DSO Gyroscope", "fabricante": "STMicroelectronics", "resolucion": 0.0012, "rangoMaximo": 34.9, "retardoMinimoUs": 2000 }
+  },
+  "parametros": { "samplingPeriodUs": 20000, "maxReportLatencyUs": 1000000, "gpsIntervaloMs": 1000, "gpsProveedor": "fused" }
 }
 ```
 
-`categoria` solo admite `Liviano` (RN-18, S-06); `soporte.tipo` ∈ {`rejilla`, `parabrisas`, `tablero`, `cd`}. No hay campos para nombres, placas ni identificadores del aparato (FR-005).
+`categoria` solo admite `Liviano` (RN-18, S-06); `soporte.tipo` ∈ {`rejilla`, `parabrisas`, `tablero`, `cd`}. No hay campos para nombres, placas ni identificadores del aparato (FR-005). `sensores` es la ficha del chip (`Sensor.getName/getVendor/getResolution/getMaximumRange/getMinDelay`), no identifica al celular. `gpsProveedor` ∈ {`fused` (Play Services, como la app), `gps`}. El recorrido `R00` es la prueba del instrumento (`ml/protocolo/validacion-instrumento.md`).
 
 ## Archivos de datos
 
@@ -25,7 +29,7 @@ Una carpeta por celular y recorrido: `<AAAAMMDD>-<recorrido>-<celular>/`. Texto 
 | `acelerometro.csv` | `t_ns,x,y,z` | ns (`elapsedRealtimeNanos`), m/s² con gravedad (`TYPE_ACCELEROMETER`) |
 | `giroscopio.csv` | `t_ns,x,y,z` | ns, rad/s (`TYPE_GYROSCOPE`) |
 | `gps.csv` | `t_ns,utc_ms,lat,lon,precision_m,velocidad_ms,rumbo` | `utc_ms` = `Location.time` (hora del GPS, RF-03) |
-| `marcas.csv` | `t_ns,origen` | `copiloto` o `sincronizacion` |
+| `marcas.csv` | `t_ns,origen` | `copiloto`, `sincronizacion` o `prueba-<paso>` (inicio de cada medición de la prueba del instrumento) |
 | `video.mp4`, `video.json` | `{ "t_ns_primer_cuadro": …, "fps": 30 }` | solo con `esCelularVideo = true` |
 
 ## Verificaciones de `ingerir` (FR-007)
@@ -33,5 +37,6 @@ Una carpeta por celular y recorrido: `<AAAAMMDD>-<recorrido>-<celular>/`. Texto 
 1. Están los cinco archivos (y los dos de video si `esCelularVideo`); `meta.json` cumple este formato.
 2. `t_ns` crece en cada archivo; frecuencia efectiva ≥ 45 Hz; huecos > 200 ms en ≤ 1 % del tiempo.
 3. Hay GPS con `precision_m` ≤ 20 m (RN-11) en ≥ 80 % del tiempo en marcha; si no → `SinGps`.
-4. Se detecta el golpe de sincronización en los primeros 2 min (aviso, no error).
-5. Se calcula el SHA-256 del `.tar` sin video y se escribe la fila del catálogo.
+4. El celular tiene una prueba del instrumento APTO vigente y no es una prueba (R00); si no → `InstrumentoSinValidar` o `PruebaInstrumento`.
+5. El golpe de sincronización (tres golpes en los primeros 2 min) lo busca `sincronizar`, aparte de `ingerir`.
+6. Se calcula el SHA-256 del `.tar` sin video y se escribe la fila del catálogo.

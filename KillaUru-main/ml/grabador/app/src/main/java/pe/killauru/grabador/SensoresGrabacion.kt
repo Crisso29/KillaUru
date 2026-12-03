@@ -38,4 +38,15 @@ internal class SensoresGrabacion(
     }
 
     override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) = Unit
+
+    companion object {
+        /** La ficha de cada sensor que se graba, para el `meta.json` (validación del instrumento). */
+        fun fichas(context: Context): Map<String, FichaSensor> {
+            val gestor = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+            return buildMap {
+                gestor.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { put("acelerometro", FichaSensor.de(it)) }
+                gestor.getDefaultSensor(Sensor.TYPE_GYROSCOPE)?.let { put("giroscopio", FichaSensor.de(it)) }
+            }
+        }
+    }
 }

@@ -31,7 +31,16 @@ internal data class FormularioGrabacion(
 
     fun grabacionId(fecha: LocalDate): String = "${fecha.format(DateTimeFormatter.BASIC_ISO_DATE)}-$recorrido-$celular"
 
-    fun metadatos(fecha: LocalDate, aparato: Aparato, grabadorVersion: String) = Metadatos(
+    /** La prueba del instrumento se graba como recorrido R00, que nunca entra al dataset. */
+    fun paraPruebaDeInstrumento() = copy(recorrido = RECORRIDO_PRUEBA)
+
+    fun metadatos(
+        fecha: LocalDate,
+        aparato: Aparato,
+        grabadorVersion: String,
+        sensores: Map<String, FichaSensor> = emptyMap(),
+        gpsProveedor: String = "gps",
+    ) = Metadatos(
         grabacionId = grabacionId(fecha),
         recorrido = recorrido,
         grabadorVersion = grabadorVersion,
@@ -48,6 +57,8 @@ internal data class FormularioGrabacion(
         tramoSentido = sentido,
         fecha = fecha.toString(),
         esCelularVideo = false, // el celular de video (CameraX) queda para después
+        sensores = sensores,
+        gpsProveedor = gpsProveedor,
     )
 
     companion object {
@@ -56,6 +67,7 @@ internal data class FormularioGrabacion(
         private val ANIOS = 2015..2030
         const val KM_INICIO = 268.0 // tramo Ayacucho–Vinchos (FR-006)
         const val KM_FIN = 335.073
+        const val RECORRIDO_PRUEBA = "R00"
     }
 }
 

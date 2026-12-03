@@ -30,7 +30,8 @@ internal class ServicioGrabacion : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACCION_INICIAR -> iniciar(intent)
-            ACCION_MARCA -> marcas?.escribirMarca(SystemClock.elapsedRealtimeNanos(), "copiloto")
+            ACCION_MARCA -> marcas?.escribirMarca(SystemClock.elapsedRealtimeNanos(),
+                intent.getStringExtra(EXTRA_ORIGEN) ?: "copiloto") // o «prueba-<paso>» en la prueba guiada
             else -> if (carpetaActual == null) stopSelf() // reinicio del sistema sin datos: no abrir otra carpeta
         }
         return START_NOT_STICKY
@@ -90,6 +91,7 @@ internal class ServicioGrabacion : Service() {
         const val ACCION_MARCA = "pe.killauru.grabador.MARCA"
         const val EXTRA_ID = "grabacionId"
         const val EXTRA_META = "meta"
+        const val EXTRA_ORIGEN = "origen"
 
         /** Carpeta que se está grabando, o null si no graba; la pantalla la muestra. */
         @Volatile var carpetaActual: String? = null

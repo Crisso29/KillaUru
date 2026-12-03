@@ -33,6 +33,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Prueba del instrumento: guía los pasos y pone las marcas prueba-<paso> -->
+        <activity
+            android:name=".PruebaActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <!-- ServicioGrabacion — primer plano con tipo location (RF-01) -->
         <service
             android:name=".ServicioGrabacion"

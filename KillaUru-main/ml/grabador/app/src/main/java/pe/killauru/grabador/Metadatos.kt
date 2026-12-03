@@ -23,6 +23,8 @@ internal data class Metadatos(
     val tramoSentido: String,
     val fecha: String,
     val esCelularVideo: Boolean,
+    val sensores: Map<String, FichaSensor> = emptyMap(),
+    val gpsProveedor: String = "gps",
 ) {
     /** Serializa a JSON sin ningún identificador del aparato (FR-005). */
     fun toJson(): String = JSONObject().apply {
@@ -51,10 +53,12 @@ internal data class Metadatos(
         })
         put("fecha", fecha)
         put("esCelularVideo", esCelularVideo)
+        put("sensores", JSONObject().apply { sensores.forEach { (tipo, ficha) -> put(tipo, ficha.toJson()) } })
         put("parametros", JSONObject().apply {
             put("samplingPeriodUs", 20000)
             put("maxReportLatencyUs", 1000000)
             put("gpsIntervaloMs", 1000)
+            put("gpsProveedor", gpsProveedor) // fused (Play Services, como la app) o gps
         })
     }.toString()
 }

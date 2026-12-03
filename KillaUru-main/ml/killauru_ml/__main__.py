@@ -20,6 +20,7 @@ def _parser() -> argparse.ArgumentParser:
                                      description="Pipeline KillaUru ML — etapas del dataset y el modelo")
     etapas = parser.add_subparsers(dest="etapa", required=True)
     _agregar_datos(etapas)
+    _agregar_instrumento(etapas)
     _agregar_modelo(etapas)
     return parser
 
@@ -30,12 +31,25 @@ def _agregar_datos(etapas: argparse._SubParsersAction) -> None:
     ingerir.add_argument("carpeta", help="Ruta a la carpeta de grabación")
     ingerir.add_argument("--subir", action="store_true", help="Subir a R2 privado tras ingerir")
     ingerir.add_argument("--catalogo", default=None, help="Ruta alternativa del catálogo")
+    ingerir.add_argument("--instrumentos", default=None, help="Ruta alternativa del registro de instrumentos")
     etapas.add_parser("candidatos", help="Lista picos candidatos para etiquetar")
     validar = etapas.add_parser("validar-etiquetas", help="Valida archivos de etiquetas")
     validar.add_argument("archivo", help="Ruta al archivo JSON de etiquetas")
     etapas.add_parser("acuerdo", help="Calcula κ de Cohen del doble etiquetado")
     etapas.add_parser("ventanas", help="Genera ventanas de 500 ms (data-model §5)")
     etapas.add_parser("particion", help="Verifica la partición declarada en config/particion.yaml")
+
+
+def _agregar_instrumento(etapas: argparse._SubParsersAction) -> None:
+    """Validación del celular como instrumento de medida y alineación de relojes entre celulares."""
+    instrumento = etapas.add_parser("validar-instrumento", help="Valida un celular con la prueba guiada del Grabador")
+    instrumento.add_argument("carpeta", help="Carpeta de la prueba del instrumento")
+    instrumento.add_argument("--config", default="config", help="Carpeta con instrumento.yaml")
+    instrumento.add_argument("--registrar", nargs="?", const="", default=None,
+                             help="Anota el resultado en datos/instrumentos.csv (o en la ruta dada)")
+    sincronizar = etapas.add_parser("sincronizar", help="Desfase entre celulares por el golpe de sincronización")
+    sincronizar.add_argument("carpetas", nargs="+", help="Carpetas del mismo recorrido; la primera es la referencia")
+    sincronizar.add_argument("--config", default="config", help="Carpeta con instrumento.yaml")
 
 
 def _agregar_modelo(etapas: argparse._SubParsersAction) -> None:
@@ -54,11 +68,56 @@ def _agregar_modelo(etapas: argparse._SubParsersAction) -> None:
 
 
 def _etapa_ingerir(args: argparse.Namespace) -> int:
+    from killauru_ml.instrumento.registro import RegistroInstrumentos
     from killauru_ml.lectura.ingerir import ingerir
     catalogo = pathlib.Path(args.catalogo) if args.catalogo else None
-    fila = ingerir(pathlib.Path(args.carpeta), ruta_catalogo=catalogo, subir=args.subir)
+    registro = RegistroInstrumentos.por_defecto(pathlib.Path(args.instrumentos) if args.instrumentos else None)
+    fila = ingerir(pathlib.Path(args.carpeta), ruta_catalogo=catalogo, subir=args.subir, instrumentos=registro)
     print(f"{fila.grabacion_id}: {fila.estado} {fila.motivo}")
     return 0 if fila.estado == "Apta" else 1
+
+
+def _etapa_validar_instrumento(args: argparse.Namespace) -> int:
+    """0 = APTO (graba dataset); 1 = NO APTO o prueba incompleta. Deja validacion-instrumento.json en la carpeta."""
+    from killauru_ml.instrumento.limites import Limites
+    from killauru_ml.instrumento.validar import (
+        InstrumentoError,
+        escribir_informe,
+        lineas_informe,
+        validar_instrumento,
+    )
+    carpeta = pathlib.Path(args.carpeta)
+    try:
+        informe = validar_instrumento(carpeta, Limites.leer(pathlib.Path(args.config) / "instrumento.yaml"))
+    except InstrumentoError as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+        return 1
+    print("\n".join(lineas_informe(informe)))
+    escribir_informe(informe, carpeta)
+    if args.registrar is not None:
+        _registrar(informe, args.registrar)
+    return 0 if informe.apto else 1
+
+
+def _registrar(informe, ruta: str) -> None:
+    """Anota la prueba en el registro de instrumentos que consulta `ingerir`."""
+    import datetime
+
+    from killauru_ml.instrumento.registro import RUTA_REGISTRO, registrar
+    registrar(datetime.date.fromisoformat(informe.fecha), informe.celular, informe.marca_modelo,
+              informe.grabacion_id, informe.apto, pathlib.Path(ruta) if ruta else RUTA_REGISTRO)
+
+
+def _etapa_sincronizar(args: argparse.Namespace) -> int:
+    """0 = todos los celulares alineados a ±20 ms; 1 = falta el golpe en alguno o no coinciden."""
+    from killauru_ml.instrumento.sincronizar import sincronizar_carpetas
+    from killauru_ml.senal.sincronia import ParametrosGolpe
+    parametros = ParametrosGolpe.leer(pathlib.Path(args.config) / "instrumento.yaml")
+    lineas, errores = sincronizar_carpetas([pathlib.Path(c) for c in args.carpetas], parametros)
+    print("\n".join(lineas))
+    for error in errores:
+        print(f"ERROR: {error}", file=sys.stderr)
+    return 1 if errores else 0
 
 
 def _etapa_particion(_args: argparse.Namespace) -> int:
@@ -107,6 +166,8 @@ def _etapa_puerta(args: argparse.Namespace) -> int:
 
 _ETAPAS: dict[str, Callable[[argparse.Namespace], int]] = {
     "ingerir": _etapa_ingerir,
+    "validar-instrumento": _etapa_validar_instrumento,
+    "sincronizar": _etapa_sincronizar,
     "particion": _etapa_particion,
     "validar-etiquetas": _etapa_validar_etiquetas,
     "estado": _etapa_estado,
@@ -115,7 +176,15 @@ _ETAPAS: dict[str, Callable[[argparse.Namespace], int]] = {
 }
 
 
+def _salida_utf8() -> None:
+    """La consola de Windows usa cp1252 y no sabe escribir «≥» ni «²» de los informes."""
+    for flujo in (sys.stdout, sys.stderr):
+        if hasattr(flujo, "reconfigure"):
+            flujo.reconfigure(encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
+    _salida_utf8()
     args = _parser().parse_args(argv)
     etapa = _ETAPAS.get(args.etapa)
     if etapa is None:

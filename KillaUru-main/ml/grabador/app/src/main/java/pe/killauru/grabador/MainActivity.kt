@@ -77,6 +77,7 @@ internal class MainActivity : AppCompatActivity() {
         campo("anio", "Año de lanzamiento del celular", "2024", numerico = true)
         addView(boton("Iniciar grabación") { iniciar() })
         addView(boton("Detener grabación") { detener() })
+        addView(boton("Prueba del instrumento (3 min)") { probarInstrumento() })
         marca = boton("MARCA") { marcar() }.apply { minimumHeight = 360; textSize = 32f }
         addView(marca)
     }
@@ -124,13 +125,25 @@ internal class MainActivity : AppCompatActivity() {
         if (!tienePermisoUbicacion()) return pedirPermisos()
         val formulario = formulario()
         formulario.errores().firstOrNull()?.let { return avisar(it) }
-        val hoy = LocalDate.now()
-        val meta = formulario.metadatos(hoy, aparato(), grabadorVersion = BuildConfig.VERSION_NAME)
         ContextCompat.startForegroundService(this, Intent(this, ServicioGrabacion::class.java)
             .setAction(ServicioGrabacion.ACCION_INICIAR)
-            .putExtra(ServicioGrabacion.EXTRA_ID, formulario.grabacionId(hoy))
-            .putExtra(ServicioGrabacion.EXTRA_META, meta.toJson()))
+            .putExtra(ServicioGrabacion.EXTRA_ID, formulario.grabacionId(LocalDate.now()))
+            .putExtra(ServicioGrabacion.EXTRA_META, meta(formulario)))
     }
+
+    /** La prueba del instrumento usa el celular y el soporte llenados, como recorrido R00. */
+    private fun probarInstrumento() {
+        if (!tienePermisoUbicacion()) return pedirPermisos()
+        if (ServicioGrabacion.carpetaActual != null) return avisar("Detén la grabación antes de la prueba.")
+        val prueba = formulario().paraPruebaDeInstrumento()
+        prueba.errores().firstOrNull()?.let { return avisar(it) }
+        PruebaActivity.abrir(this, prueba.grabacionId(LocalDate.now()), meta(prueba))
+    }
+
+    private fun meta(formulario: FormularioGrabacion): String = formulario.metadatos(
+        LocalDate.now(), aparato(), grabadorVersion = BuildConfig.VERSION_NAME,
+        sensores = SensoresGrabacion.fichas(this), gpsProveedor = GpsGrabacion.proveedor(this),
+    ).toJson()
 
     private fun detener() {
         if (!VehiculoDetenido.sePuedeTocar(velocidadKmh)) return avisar("Detén el vehículo para terminar.")

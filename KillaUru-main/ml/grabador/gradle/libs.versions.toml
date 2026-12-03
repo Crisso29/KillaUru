@@ -10,6 +10,7 @@ litert = "1.0.1"
 junit = "4.13.2"
 kotlinTest = "2.0.21"
 json = "20240303"
+playServicesLocation = "21.3.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -26,6 +27,8 @@ litert = { group = "com.google.ai.edge.litert", name = "litert", version.ref = "
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 kotlin-test = { group = "org.jetbrains.kotlin", name = "kotlin-test", version.ref = "kotlinTest" }
 json = { group = "org.json", name = "json", version.ref = "json" }
+# Ubicación combinada de Google Play Services, como la app
+play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

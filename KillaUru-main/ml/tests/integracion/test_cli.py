@@ -10,6 +10,7 @@ import pytest
 
 from killauru_ml.__main__ import main
 from tests.sinteticos import crear_grabacion
+from tests.sinteticos_instrumento import registro_con_c1_validado
 
 
 def _etiquetas(tmp_path: pathlib.Path, etiquetas: list[dict]) -> str:
@@ -41,7 +42,8 @@ def test_ingerir_grabacion_apta_sale_con_0(tmp_path: pathlib.Path) -> None:
     # Arrange
     carpeta = crear_grabacion(tmp_path / "grabaciones")
     # Act
-    codigo = main(["ingerir", str(carpeta), "--catalogo", str(tmp_path / "catalogo.csv")])
+    codigo = main(["ingerir", str(carpeta), "--catalogo", str(tmp_path / "catalogo.csv"),
+                   "--instrumentos", str(registro_con_c1_validado(tmp_path))])
     # Assert
     assert codigo == 0
 

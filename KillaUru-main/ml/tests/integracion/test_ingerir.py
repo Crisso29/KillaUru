@@ -5,17 +5,20 @@ cambie. Patrón AAA.
 """
 import pathlib
 
+from killauru_ml.instrumento.registro import RegistroInstrumentos
 from killauru_ml.lectura.catalogo import leer_catalogo
 from killauru_ml.lectura.ingerir import ingerir
 from tests.sinteticos import crear_grabacion
+from tests.sinteticos_instrumento import registro_con_c1_validado
 
 
 def test_grabacion_buena_queda_apta_en_el_catalogo(tmp_path: pathlib.Path) -> None:
     # Arrange
     carpeta = crear_grabacion(tmp_path / "grabaciones", duracion_s=60)
     catalogo = tmp_path / "catalogo.csv"
+    instrumentos = RegistroInstrumentos(registro_con_c1_validado(tmp_path))
     # Act
-    fila = ingerir(carpeta, ruta_catalogo=catalogo)
+    fila = ingerir(carpeta, ruta_catalogo=catalogo, instrumentos=instrumentos)
     # Assert — 60 s a 8,33 m/s = 60 s en marcha; la fila escrita es la devuelta
     assert (fila.estado, fila.motivo, fila.celular, fila.recorrido) == ("Apta", "", "C1", "R01")
     assert abs(fila.horas - 60 / 3600) < 1e-9

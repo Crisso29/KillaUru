@@ -44,7 +44,8 @@
 - [ ] Soportes fijos, celulares verticales
 - [ ] GPS activo y con señal (esperar fix antes de salir)
 - [ ] `meta.json` llenado con alias de celular, vehículo, tramo y sentido
-- [ ] Golpe de sincronización al inicio: el copiloto da un golpe firme sobre el tablero para alinear los `t_ns` de los tres celulares (el grabador lo detecta automáticamente)
+- [ ] Cada celular con su prueba del instrumento APTO y vigente (`protocolo/validacion-instrumento.md`)
+- [ ] Golpe de sincronización al inicio, con el vehículo detenido y los tres celulares grabando: el copiloto da tres golpes secos con los nudillos en el tablero, separados medio segundo. Después se alinean en la computadora con `python -m killauru_ml sincronizar` (el Grabador no lo detecta solo)
 - [ ] Uno de los tres celulares con `esCelularVideo = true` y cámara activa
 
 ---

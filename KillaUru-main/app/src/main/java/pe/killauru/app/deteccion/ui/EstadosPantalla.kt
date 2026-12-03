@@ -27,7 +27,7 @@ internal fun EstadosPantalla(
             Spacer(Modifier.height(24.dp))
             if (indicador != IndicadorEstado.SinServicio) {
                 OutlinedButton(onClick = onDetener) {
-                    Text("Detener")
+                    Text("Detener", style = MaterialTheme.typography.labelLarge)
                 }
             }
         }

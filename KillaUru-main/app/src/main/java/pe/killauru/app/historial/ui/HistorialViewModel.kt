@@ -30,6 +30,9 @@ internal class HistorialViewModel @Inject constructor(
         cargar()
     }
 
+    /** Al volver a la pestaña (p. ej. tras iniciar o cerrar sesión en «Cuenta») se relee: la pestaña guarda su ViewModel. */
+    fun recargar() = cargar()
+
     private fun cargar() {
         viewModelScope.launch {
             val registrado = repoSesion.obtener() != null

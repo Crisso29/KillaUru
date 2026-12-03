@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -45,7 +44,7 @@ internal fun SinMapaPantalla(ui: PantallaDescargaUi, alDescargar: () -> Unit, al
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Image(painterResource(R.drawable.ilustracion_sin_mapa), contentDescription = null)
-        Text("Aún no tienes el mapa", style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+        Text("Aún no tienes el mapa", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
         Text("Conéctate a Wi-Fi para descargarlo$peso. Mientras tanto la detección sigue guardando lo que encuentra.",
             textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         AccionesDescarga(ui, alDescargar, alUsarMoviles)
@@ -56,13 +55,13 @@ internal fun SinMapaPantalla(ui: PantallaDescargaUi, alDescargar: () -> Unit, al
 private fun AccionesDescarga(ui: PantallaDescargaUi, alDescargar: () -> Unit, alUsarMoviles: () -> Unit) {
     val descarga = ui.descarga
     if (descarga is EstadoDescarga.Descargando) {
-        Text("Descargando… ${descarga.porcentaje} %", fontWeight = FontWeight.Bold)
+        Text("Descargando… ${descarga.porcentaje} %", style = MaterialTheme.typography.titleMedium)
         LinearProgressIndicator(progress = { descarga.porcentaje / 100f }, modifier = Modifier.fillMaxWidth())
     } else {
         BotonPrincipal("Descargar ahora", alDescargar)
     }
     if (!ui.usarDatosMoviles) {
-        TextButton(onClick = alUsarMoviles) { Text("Usar datos móviles", fontWeight = FontWeight.Bold) }
+        TextButton(onClick = alUsarMoviles) { Text("Usar datos móviles", style = MaterialTheme.typography.labelLarge) }
     }
 }
 

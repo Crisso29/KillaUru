@@ -19,7 +19,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import pe.killauru.app.R
@@ -27,6 +26,7 @@ import pe.killauru.app.comun.ui.BotonPrincipal
 import pe.killauru.app.comun.ui.FilaAjuste
 import pe.killauru.app.comun.ui.PantallaApp
 import pe.killauru.app.comun.ui.Paso
+import pe.killauru.app.comun.ui.tema.FuenteDatos
 import pe.killauru.app.mapa.dominio.EstadoDescarga
 import pe.killauru.app.sesion.ui.PASOS_PRIMER_USO
 
@@ -51,7 +51,7 @@ internal fun MapaSinConexionPantalla(
 ) {
     Image(painterResource(R.drawable.ilustracion_mapa_sin_conexion), contentDescription = null, contentScale = ContentScale.Crop,
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)))
-    Text("Descarga el mapa para usarlo sin señal", style = MaterialTheme.typography.headlineMedium,
+    Text("Descarga el mapa para usarlo sin señal", style = MaterialTheme.typography.headlineLarge,
         modifier = Modifier.semantics { heading() })
     Text("En muchos tramos no hay cobertura. Con el mapa en tu celular todo sigue funcionando.",
         style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -68,8 +68,8 @@ private fun ProgresoMapa(estado: EstadoDescarga) = Column(verticalArrangement = 
     val porcentaje = TextosDescarga.porcentaje(estado)
     val peso = TextosDescarga.peso(TextosDescarga.bytes(estado)).let { if (it.isEmpty()) "" else " · $it" }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text("Corredor PE-28A · $LONGITUD_KM km$peso", fontWeight = FontWeight.Bold)
-        Text("$porcentaje %", fontWeight = FontWeight.Bold)
+        Text("Corredor PE-28A · $LONGITUD_KM km$peso", style = MaterialTheme.typography.titleMedium)
+        Text("$porcentaje %", style = MaterialTheme.typography.titleMedium.copy(fontFamily = FuenteDatos))
     }
     LinearProgressIndicator(progress = { porcentaje / 100f }, modifier = Modifier.fillMaxWidth())
     Text(TextosDescarga.nota(estado), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

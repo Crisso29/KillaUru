@@ -6,7 +6,14 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 
-/** FR-008: barra de navegación inferior con Mapa, Mis viajes y Ajustes, con los íconos del prototipo. */
+/** Las tres pestañas: su ruta, su ícono del prototipo y su nombre. «Cuenta» lleva la persona de Mi perfil. */
+internal enum class PestanaBarra(val ruta: Rutas, val icono: String, val texto: String) {
+    MAPA(Rutas.Mapa, "map", "Mapa"),
+    VIAJES(Rutas.Historial, "hist", "Mis viajes"),
+    CUENTA(Rutas.Ajustes, "user", "Cuenta"),
+}
+
+/** FR-008: barra de navegación inferior con Mapa, Mis viajes y Cuenta. */
 @Composable
 internal fun BarraInferior(
     rutaActual: String,
@@ -15,17 +22,17 @@ internal fun BarraInferior(
     onAjustes: () -> Unit,
 ) {
     NavigationBar {
-        ElementoBarra(rutaActual == Rutas.Mapa.ruta, onMapa, IconosKillaUru.de("map"), "Mapa")
-        ElementoBarra(rutaActual == Rutas.Historial.ruta, onHistorial, IconosKillaUru.de("hist"), "Mis viajes")
-        ElementoBarra(rutaActual == Rutas.Ajustes.ruta, onAjustes, IconosKillaUru.de("gear"), "Cuenta")
+        ElementoBarra(PestanaBarra.MAPA, rutaActual, onMapa)
+        ElementoBarra(PestanaBarra.VIAJES, rutaActual, onHistorial)
+        ElementoBarra(PestanaBarra.CUENTA, rutaActual, onAjustes)
     }
 }
 
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.ElementoBarra(
-    seleccionado: Boolean, onClick: () -> Unit,
-    icono: androidx.compose.ui.graphics.vector.ImageVector, texto: String,
+    pestana: PestanaBarra, rutaActual: String, onClick: () -> Unit,
 ) {
-    NavigationBarItem(selected = seleccionado, onClick = onClick,
-        icon = { Icon(icono, contentDescription = texto) }, label = { Text(texto) })
+    NavigationBarItem(selected = rutaActual == pestana.ruta.ruta, onClick = onClick,
+        icon = { Icon(IconosKillaUru.de(pestana.icono), contentDescription = pestana.texto) },
+        label = { Text(pestana.texto) })
 }
